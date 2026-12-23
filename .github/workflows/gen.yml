@@ -1,0 +1,60 @@
+name: gen
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "prompt"
+        required: false
+        default: "a slow cinematic shot of rain falling on green banana leaves, soft morning light"
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install diffusers transformers accelerate imageio imageio-ffmpeg safetensors
+      - name: generate
+        run: |
+          mkdir -p out
+          cat > gen.py <<'PY'
+          import os, time, subprocess, torch, numpy as np
+          os.makedirs("out", exist_ok=True)
+          cores = os.cpu_count() or 2
+          ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+          torch.set_num_threads(cores)
+          print("cores", cores, "ram_gb", round(ram, 1), flush=True)
+          dtype = torch.float32 if ram >= 12 else torch.float16
+          from diffusers import DiffusionPipeline
+          t0 = time.time()
+          pipe = DiffusionPipeline.from_pretrained("ali-vilab/text-to-video-ms-1.7b", torch_dtype=dtype)
+          pipe.to("cpu")
+          pipe.enable_attention_slicing()
+          print("loaded", round(time.time() - t0, 1), flush=True)
+          p = "a slow cinematic shot of rain falling on green banana leaves, soft morning light"
+          t = time.time()
+          frames = pipe(prompt=p, num_frames=16, num_inference_steps=8, height=256, width=256, guidance_scale=9.0).frames[0]
+          print("generated", len(frames), "frames in", round(time.time() - t, 1), flush=True)
+          arr = np.stack([np.array(f.convert("RGB") if hasattr(f, "convert") else f) for f in frames])
+          import imageio.v3 as iio
+          iio.imwrite("out/raw_256.mp4", arr, fps=8, codec="libx264", pixelformat="yuv420p")
+          subprocess.run(["ffmpeg", "-y", "-i", "out/raw_256.mp4", "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-movflags", "+faststart", "out/clip_1080x1920.mp4"], check=False)
+          print(os.listdir("out"), flush=True)
+          PY
+          sed -i 's/^          //' gen.py
+          python gen.py
+      - name: save result to repo
+        run: |
+          git config user.name "reel-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f out/
+          git commit -m "generated clip" || echo none
+          git push
