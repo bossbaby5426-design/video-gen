@@ -1,0 +1,70 @@
+{
+ "accent_col": [
+  250,
+  238,
+  220
+ ],
+ "accent_style": "bars",
+ "align": "left",
+ "bg_flip": false,
+ "bg_hue": 40,
+ "bg_tint": [
+  255,
+  200,
+  120,
+  0.1
+ ],
+ "body_scale": 1.08,
+ "camera": "pan_down",
+ "cast": {
+  "glasses": false,
+  "hair": [
+   40,
+   28,
+   24
+  ],
+  "hair_style": "short",
+  "long_hair": false,
+  "moustache": false,
+  "pants": [
+   44,
+   52,
+   44
+  ],
+  "shirt": [
+   240,
+   120,
+   150
+  ],
+  "shirt_d": [
+   201,
+   100,
+   126
+  ],
+  "skin": [
+   228,
+   176,
+   132
+  ],
+  "skin_d": [
+   196,
+   151,
+   113
+  ]
+ },
+ "date": "2026-12-28",
+ "font": "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf",
+ "frame": "none",
+ "grade": "ember_fade",
+ "grain": 2.0,
+ "pose": "phone",
+ "scene": "morning",
+ "shadow": 0.006,
+ "size_scale": 1.0,
+ "slot": "08",
+ "spacing": 1.06,
+ "stroke": 0.0,
+ "style": "sketch",
+ "vignette": 0.32,
+ "y_shift": 0.022
+}
