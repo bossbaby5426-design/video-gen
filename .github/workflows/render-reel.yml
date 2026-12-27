@@ -1,0 +1,99 @@
+name: render-reel
+
+# Instagram Reel renderer for @bossbaby25567 — runs on the GitHub Actions runner,
+# never in the sandbox. Reads the day's script (reel_script.json) and template
+# (reel_template.json) from the repo, renders 1080x1920 H.264 + AAC on the 4 vCPU
+# runner (no GPU), verifies it, and uploads the MP4 as an artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "IST slot: 08 / 13 / 20 (names the artifact)"
+        required: true
+        default: "08"
+      date:
+        description: "date YYYY-MM-DD (names the artifact)"
+        required: true
+        default: "2026-12-28"
+      workers:
+        description: "parallel render processes (4 vCPU runner)"
+        required: false
+        default: "4"
+      seed:
+        description: "accepted for the run record; the render is deterministic"
+        required: false
+        default: "1"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg + Tamil / Latin fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core fonts-liberation
+          sudo apt-get install -y -qq fonts-lohit-taml || true
+
+      - name: Install python deps
+        run: python -m pip install --quiet --upgrade pip pillow numpy onnxruntime
+
+      - name: Fetch the display font (Catamaran Black, SIL OFL 1.1)
+        run: |
+          mkdir -p fonts
+          curl -sL -m 120 -o fonts/Catamaran-Black.ttf \
+            https://raw.githubusercontent.com/thamizha/tamil-fonts/master/open-sourced/Catamaran-Black.ttf
+          ls -l fonts/Catamaran-Black.ttf
+
+      - name: Fetch the Tamil voice model (indic-tiny-tts, CC-BY 4.0)
+        run: |
+          git clone --depth 1 https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil hf-tts
+          python - <<'PY'
+          import os, subprocess
+          root = "hf-tts"
+          n = 0
+          for dp, _, fs in os.walk(root):
+              if "/.git" in dp:
+                  continue
+              for f in fs:
+                  q = os.path.join(dp, f)
+                  if os.path.getsize(q) < 200 and open(q, "rb").read(60).startswith(b"version https://git-lfs"):
+                      rel = os.path.relpath(q, root)
+                      if rel.endswith(".safetensors") or rel.startswith("assets/"):
+                          continue
+                      subprocess.run(["curl", "-sL", "-o", q,
+                                      "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/main/" + rel], check=True)
+                      n += 1
+          print("lfs files fetched:", n)
+          PY
+
+      - name: Render the reel (voice -> frames -> encode -> mux)
+        run: |
+          python render_reel.py \
+            --script reel_script.json \
+            --template reel_template.json \
+            --out out/reel_${{ inputs.date }}_${{ inputs.slot }}.mp4 \
+            --workers ${{ inputs.workers }} \
+            --seed ${{ inputs.seed }}
+
+      - name: Verify the file
+        run: |
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate \
+            -of default=noprint_wrappers=1 out/reel_${{ inputs.date }}_${{ inputs.slot }}.mp4
+          ffmpeg -hide_banner -i out/reel_${{ inputs.date }}_${{ inputs.slot }}.mp4 \
+            -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+
+      - name: Upload the MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ inputs.date }}-${{ inputs.slot }}-${{ github.run_number }}
+          path: out/reel_${{ inputs.date }}_${{ inputs.slot }}.mp4
+          retention-days: 14
+          if-no-files-found: error
