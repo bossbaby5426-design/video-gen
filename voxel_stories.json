@@ -1,0 +1,77 @@
+{
+  "note": "Minecraft-style isometric voxel Shorts (11:00 IST slot) - its OWN story bank. Never share a story with the story reels (story-ledger.json), the body explainers (body-topic-ledger.json) or the friend Short. One story a day, no subject repeated within 14 days. Each story: 6 beats (beats[0..4] = screen lines + spoken Tamil line; beats[5] = end card, only the spoken subscribe line). 'set' names the voxel scene the renderer builds for it - only sets that exist in render_voxel.py can be rendered.",
+  "used": [
+    {
+      "date": "2026-12-28",
+      "id": "velappan_well",
+      "title": "விடாமுயற்சி வெற்றி தரும்",
+      "subject": "dry well, rock, spring"
+    }
+  ],
+  "stories": [
+    {
+      "id": "velappan_well",
+      "set": "well",
+      "title": "விடாமுயற்சி வெற்றி தரும்",
+      "subject": "dry well, rock, spring",
+      "moral": "விடாமுயற்சி வெற்றி தரும்.",
+      "beats": [
+        {
+          "screen": [
+            "இரண்டு மாதம்",
+            "ஒரே பாறை!"
+          ],
+          "vo": "இரண்டு மாதம், ஒரே பாறையை வெட்டினார்! ஊரே சிரித்தது."
+        },
+        {
+          "screen": [
+            "ஊரின் கிணறு வறண்டது",
+            "அடியில் பெரிய பாறை"
+          ],
+          "vo": "ஊரின் கிணறு வறண்டு போனது. கிணற்றடியில் ஒரு பெரிய பாறை. அதை வெட்டினா தண்ணீர் வரும் என்றார் வேலப்பன்."
+        },
+        {
+          "screen": [
+            "தினமும் வெட்டினார்",
+            "ஊரே சிரித்தது"
+          ],
+          "vo": "தினமும் காலையில் இறங்கி, பாறையை வெட்டினார். காலையிலிருந்து மாலை வரை. ஊரே சிரித்தது."
+        },
+        {
+          "screen": [
+            "பாறை உடைந்தது!",
+            "ஊற்று பீறிட்டது!"
+          ],
+          "vo": "ஒரு நாள் பாறை உடைந்தது! உள்ளே இருந்து ஊற்று பீறிட்டது!"
+        },
+        {
+          "screen": [
+            "விடாமுயற்சி வெற்றி தரும்!",
+            "கிணறு நிறைந்தது!"
+          ],
+          "vo": "கிணறு முழுக்க தண்ணீர். சிரித்தவர்கள் வாய் அடங்கியது. விடாமுயற்சி வெற்றி தரும்!"
+        },
+        {
+          "screen": [],
+          "vo": "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
+        }
+      ]
+    }
+  ],
+  "planned": [
+    {
+      "id": "temple_bell",
+      "title": "கோயில் மணி",
+      "subject": "temple bell and the poor man",
+      "set": "temple",
+      "ready": false
+    },
+    {
+      "id": "seed_tree",
+      "title": "ஒரு விதை",
+      "subject": "a boy plants a mango seed",
+      "set": "garden",
+      "ready": false
+    }
+  ]
+}
