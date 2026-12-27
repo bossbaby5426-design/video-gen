@@ -28,7 +28,17 @@ W, H = int(1080 * SS), int(1920 * SS)
 FPS = 30
 OW = int(5 * SS)          # outline width
 
-F_BOLD_FALLBACK = "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf"
+def _first_font(*paths):
+    for _p in paths:
+        if os.path.exists(_p):
+            return _p
+    return paths[-1]
+
+
+F_BOLD_FALLBACK = _first_font(
+    "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf",
+    "/usr/share/fonts/truetype/lohit-tamil/Lohit-Tamil.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf")
 HERE = os.path.dirname(os.path.abspath(__file__))
 F_DISPLAY = os.path.join(HERE, "fonts", "Catamaran-Black.ttf")
 F_DISPLAY_URL = ("https://raw.githubusercontent.com/thamizha/tamil-fonts/master/"
@@ -50,9 +60,21 @@ def _pick_display_font():
 
 
 F_BOLD = _pick_display_font()
-F_SLANT = "/usr/share/fonts/truetype/noto/NotoSerifTamilSlanted-Regular.ttf"
-F_LAT = "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf"
-F_LAT2 = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+F_SLANT = _first_font(
+    "/usr/share/fonts/truetype/noto/NotoSerifTamilSlanted-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSerifTamilSlanted-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSerifTamil-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf")
+F_LAT = _first_font(
+    "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSansNarrow-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+F_LAT2 = _first_font(
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 
 # ------------------------------------------------ looks (grade bank, from looks.py)
 LOOKS = [
