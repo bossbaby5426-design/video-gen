@@ -1444,6 +1444,26 @@ def music_bed(n, sr, duration):
     return y
 
 
+def _sfx(kind, sr):
+    """tiny synthesized sound effect: dig / water / bird"""
+    rng = np.random.default_rng(abs(hash(kind)) % 9999)
+    if kind == "dig":
+        n = int(0.18 * sr)
+        y = rng.standard_normal(n).astype(np.float32) * np.exp(-np.linspace(0, 6, n))
+        y += 0.5 * np.sin(2 * np.pi * 95 * np.arange(n) / sr) * np.exp(-np.linspace(0, 8, n))
+    elif kind == "water":
+        n = int(1.1 * sr)
+        t = np.arange(n) / sr
+        y = rng.standard_normal(n).astype(np.float32) * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 6.5 * t))) * np.exp(-t * 1.2)
+    else:
+        n = int(0.32 * sr)
+        t = np.arange(n) / sr
+        f = 2500 + 900 * np.sin(2 * np.pi * 9 * t)
+        y = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 8)
+    y = y.astype(np.float32)
+    return (y / (float(np.max(np.abs(y))) or 1.0) * 0.14).astype(np.float32)
+
+
 def build_audio(story, duration, scale, out_wav):
     """6 Tamil clips at the beat starts + the music bed -> 16-bit mono wav"""
     d = ensure_tts()
@@ -1462,6 +1482,12 @@ def build_audio(story, duration, scale, out_wav):
             i + 1, len(wav) / sr, starts[i], starts[i + 1] if i < 5 else duration), flush=True)
         if len(wav) / sr > (starts[i + 1] if i < 5 else duration) - starts[i]:
             print("  WARNING: clip %d overruns its beat window" % (i + 1), flush=True)
+    for s_ in story.get("sfx", []):
+        clip = _sfx(s_["kind"], sr)
+        st = int(float(s_["t"]) * scale * sr)
+        en = min(n, st + len(clip))
+        if en > st:
+            track[st:en] += clip[:en - st]
     fade = int(sr * 0.005)
     for a in starts:
         st = int(a * sr)
