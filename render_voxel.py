@@ -1486,8 +1486,15 @@ _G = {}
 
 
 def _init_worker(story, scale, outdir):
-    _G["sc"] = build_scene()
-    _G["parts"] = Particles()
+    _G["set"] = story.get("set", "well")
+    if _G["set"] == "garden":
+        import set_garden
+        _G["garden"] = set_garden
+        _G["sc"] = None
+        _G["parts"] = None
+    else:
+        _G["sc"] = build_scene()
+        _G["parts"] = Particles()
     _G["cap"] = Captions(story, scale)
     _G["scale"] = scale
     _G["outdir"] = outdir
@@ -1499,7 +1506,10 @@ def _render_chunk(rng):
     scale, outdir = _G["scale"], _G["outdir"]
     for i in range(a, b):
         t_new = i / FPS
-        img = render_frame(t_new / scale, sc, parts)
+        if _G.get("set") == "garden":
+            img = _G["garden"].render(t_new / scale)
+        else:
+            img = render_frame(t_new / scale, sc, parts)
         img = cap.draw(img, t_new)
         img.save(os.path.join(outdir, "f_%05d.png" % i))
     return b - a
@@ -1561,9 +1571,13 @@ def main():
 
     if args.stills:
         os.makedirs("out/stills", exist_ok=True)
+        gset = None
+        if story.get("set", "well") == "garden":
+            import set_garden as gset
         for ts in args.stills.split(","):
             t_new = float(ts)
-            img = cap.draw(render_frame(t_new / scale, sc, parts), t_new)
+            frame = gset.render(t_new / scale) if gset is not None else render_frame(t_new / scale, sc, parts)
+            img = cap.draw(frame, t_new)
             p = "out/stills/still_%05.2f.png" % t_new
             img.save(p)
             print("still", p, flush=True)
