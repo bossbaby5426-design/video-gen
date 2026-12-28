@@ -645,55 +645,228 @@ def ground(d, y, detail=True):
     d.rectangle(S(0, H - 220, W, H), fill=dark)
 
 
-HOUSE_LAMPS = [600 + i * 92.5 for i in range(5)]
+# ------------------------------------------------------------ the cast
+# The crow (காக்கை) and the fox (நரி) of this Short, drawn fresh.
+LEAF1 = (66, 144, 70)
+LEAF2 = (48, 112, 56)
+LEAF3 = (86, 164, 88)
+BARK = (108, 74, 46)
+BARK_D = (80, 54, 34)
+CROW_DK = (30, 32, 50)
+CROW_MD = (46, 48, 72)
+CROW_LT = (64, 66, 96)
+CROW_BK = (240, 180, 62)
+CROW_BK_D = (208, 146, 42)
+FOX = (228, 122, 40)
+FOX_D = (192, 94, 28)
+FOX_C = (255, 240, 214)
+SNACK = (242, 198, 96)
+SNACK_D = (196, 148, 54)
+
+
+def R(k, *v):
+    return tuple(int(x * k) for x in v)
+
+
+def tree(d, k, tx, base, crown_cy, crown_r, trunk_top=None):
+    """trunk plus a cluster of crown circles. crown_cy is the crown centre."""
+    tt = trunk_top if trunk_top is not None else crown_cy
+    d.polygon(R(k, tx - 30, tt, tx + 30, tt, tx + 54, base, tx - 54, base), fill=BARK)
+    d.polygon(R(k, tx - 54, base - 34, tx + 54, base - 34, tx + 70, base, tx - 70, base),
+              fill=BARK_D)
+    d.rectangle(R(k, tx - 30, tt - 16, tx + 30, tt + 22), fill=BARK_D)
+    # crown, darker behind, lighter in front
+    d.ellipse(R(k, tx - crown_r * 0.95, crown_cy - crown_r * 0.35,
+                tx + crown_r * 0.95, crown_cy + crown_r * 0.95), fill=LEAF2)
+    d.ellipse(R(k, tx - crown_r * 1.20, crown_cy - crown_r * 0.20,
+                tx + crown_r * 0.20, crown_cy + crown_r * 0.80), fill=LEAF1)
+    d.ellipse(R(k, tx - crown_r * 0.30, crown_cy - crown_r * 1.00,
+                tx + crown_r * 1.05, crown_cy + crown_r * 0.30), fill=LEAF1)
+    d.ellipse(R(k, tx - crown_r * 0.80, crown_cy - crown_r * 0.95,
+                tx + crown_r * 0.10, crown_cy - crown_r * 0.05), fill=LEAF3)
+
+
+def branch(d, k, x0, x1, y, w=17):
+    d.line(R(k, x0, y, x1, y), fill=BARK, width=int(w * k))
+    d.line(R(k, x0, y + w * 0.55, x1, y + w * 0.55), fill=BARK_D, width=int(w * 0.35 * k))
+
+
+def crow(d, k, cx, cy, s=1.0, beak=0.0, tilt=0.0, bob=0.0, blink=0.0, wing=0.0):
+    """a crow facing right, perched: (cx, cy) is where its feet stand."""
+    by = cy - 76 * s + bob * 6 * s
+    # legs
+    for lx in (-26, 20):
+        d.line(R(k, cx + lx * s, by + 40 * s, cx + lx * s, cy), fill=(54, 42, 38),
+               width=max(2, int(8 * s * k)))
+    # tail
+    d.polygon(R(k, cx - 50 * s, by - 34 * s, cx - 156 * s, by - 78 * s - wing * 14 * s,
+                cx - 166 * s, by - 14 * s, cx - 44 * s, by + 26 * s), fill=CROW_DK)
+    # body
+    d.ellipse(R(k, cx - 80 * s, by - 66 * s, cx + 80 * s, by + 64 * s), fill=CROW_DK)
+    # wing
+    d.ellipse(R(k, cx - 56 * s, by - 40 * s, cx + 24 * s, by + 44 * s), fill=CROW_MD)
+    d.arc(R(k, cx - 54 * s, by - 36 * s, cx + 20 * s, by + 30 * s), 100, 250,
+          fill=CROW_LT, width=max(2, int(5 * s * k)))
+    # neck + head
+    hx = cx + 60 * s + tilt * 22 * s
+    hy = by - 100 * s + bob * 8 * s + tilt * 8 * s
+    d.polygon(R(k, cx + 6 * s, by - 24 * s, cx + 18 * s, by - 78 * s,
+                cx + 78 * s, by - 62 * s, cx + 40 * s, by + 16 * s), fill=CROW_DK)
+    d.ellipse(R(k, hx - 47 * s, hy - 47 * s, hx + 47 * s, hy + 47 * s), fill=CROW_DK)
+    # crest feather
+    d.polygon(R(k, hx - 30 * s, hy - 40 * s, hx - 54 * s, hy - 58 * s,
+                hx - 16 * s, hy - 46 * s), fill=CROW_DK)
+    # beak: two halves that open with `beak` (0..1)
+    bx = hx + 30 * s
+    op = 0.55 * beak
+    d.polygon(R(k, bx, hy - 6 * s, bx + 70 * s, hy - 14 * s - 46 * s * op, bx, hy + 4 * s),
+              fill=CROW_BK)
+    d.polygon(R(k, bx, hy + 4 * s, bx + 70 * s, hy + 10 * s + 46 * s * op, bx, hy + 16 * s),
+              fill=CROW_BK_D)
+    # eye
+    ex, ey = hx + 16 * s, hy - 12 * s
+    if blink > 0.5:
+        d.line(R(k, ex - 13 * s, ey, ex + 13 * s, ey), fill=(230, 230, 236),
+               width=max(2, int(6 * s * k)))
+    else:
+        d.ellipse(R(k, ex - 15 * s, ey - 15 * s, ex + 15 * s, ey + 15 * s), fill=(250, 250, 252))
+        d.ellipse(R(k, ex - 7 * s, ey - 7 * s, ex + 9 * s, ey + 9 * s), fill=(20, 20, 28))
+    return (bx + 70 * s, hy - 6 * s)
+
+
+def snack(d, k, cx, cy, s=1.0, sq=0.0):
+    """the golden பலகாரம் held in the beak; `sq` > 0 squashes it on landing."""
+    rx, ry = 34 * s * (1 + sq), 30 * s * (1 - 0.75 * sq)
+    d.ellipse(R(k, cx - rx, cy - ry, cx + rx, cy + ry), fill=SNACK)
+    d.ellipse(R(k, cx - rx * 0.88, cy + ry * 0.28, cx + rx * 0.88, cy + ry * 1.12), fill=SNACK_D)
+    d.ellipse(R(k, cx - rx * 0.52, cy - ry * 0.72, cx - rx * 0.06, cy - ry * 0.26),
+              fill=(255, 232, 170))
+
+
+def fox(d, k, cx, cy, s=1.0, tail=0.0, ear=0.0, paw=0.0, mouth=0.0, look=0.0, blink=0.0):
+    """a fox facing right, standing: (cx, cy) is the ground under its feet."""
+    by = cy - 96 * s
+    # tail (behind), swings with `tail`
+    ty = by - 34 * s + tail * 22 * s
+    d.ellipse(R(k, cx - 210 * s, ty - 52 * s, cx - 62 * s, ty + 54 * s), fill=FOX_D)
+    d.ellipse(R(k, cx - 226 * s, ty - 46 * s, cx - 150 * s, ty + 22 * s), fill=FOX_C)
+    # legs
+    for lx in (-44, 40):
+        d.rectangle(R(k, cx + lx * s - 17 * s, by + 30 * s, cx + lx * s + 17 * s, cy), fill=FOX_D)
+    # body
+    d.ellipse(R(k, cx - 96 * s, by - 76 * s, cx + 96 * s, by + 78 * s), fill=FOX)
+    d.ellipse(R(k, cx - 20 * s, by - 4 * s, cx + 88 * s, by + 76 * s), fill=FOX_C)
+    # raised front paw
+    px0, py0 = cx + 60 * s, by - 10 * s
+    px1 = cx + (86 + 26 * paw) * s
+    py1 = by - (90 + 40 * paw) * s
+    d.line(R(k, px0, py0, px1, py1), fill=FOX, width=max(3, int(26 * s * k)))
+    d.ellipse(R(k, px1 - 22 * s, py1 - 22 * s, px1 + 22 * s, py1 + 22 * s), fill=FOX)
+    d.ellipse(R(k, px1 - 10 * s, py1 - 10 * s, px1 + 12 * s, py1 + 12 * s), fill=FOX_D)
+    # head
+    hx = cx + 74 * s + look * 10 * s
+    hy = by - 118 * s - look * 14 * s
+    d.ellipse(R(k, hx - 58 * s, hy - 54 * s, hx + 58 * s, hy + 54 * s), fill=FOX)
+    # ears
+    d.polygon(R(k, hx - 44 * s, hy - 40 * s, hx - 30 * s, hy - 96 * s - ear * 12 * s,
+                hx - 2 * s, hy - 44 * s), fill=FOX)
+    d.polygon(R(k, hx + 6 * s, hy - 44 * s, hx + 36 * s, hy - 96 * s - ear * 12 * s,
+                hx + 48 * s, hy - 34 * s), fill=FOX)
+    d.polygon(R(k, hx - 34 * s, hy - 48 * s, hx - 28 * s, hy - 78 * s - ear * 8 * s,
+                hx - 14 * s, hy - 50 * s), fill=(250, 206, 190))
+    d.polygon(R(k, hx + 14 * s, hy - 50 * s, hx + 32 * s, hy - 78 * s - ear * 8 * s,
+                hx + 38 * s, hy - 42 * s), fill=(250, 206, 190))
+    # snout
+    d.polygon(R(k, hx + 30 * s, hy - 6 * s, hx + 96 * s, hy + 6 * s + mouth * 10 * s,
+                hx + 30 * s, hy + 30 * s), fill=FOX_C)
+    d.ellipse(R(k, hx + 78 * s, hy - 4 * s, hx + 104 * s, hy + 22 * s), fill=(40, 30, 34))
+    if mouth > 0.05:
+        d.polygon(R(k, hx + 40 * s, hy + 20 * s, hx + 86 * s, hy + 30 * s + 22 * s * mouth,
+                    hx + 40 * s, hy + 44 * s + 10 * s * mouth), fill=(150, 48, 48))
+    # eye
+    ex, ey = hx + 20 * s, hy - 12 * s
+    if blink > 0.5:
+        d.line(R(k, ex - 14 * s, ey, ex + 14 * s, ey), fill=(60, 30, 24),
+               width=max(2, int(6 * s * k)))
+    else:
+        d.ellipse(R(k, ex - 13 * s, ey - 13 * s, ex + 13 * s, ey + 13 * s), fill=(255, 252, 244))
+        d.ellipse(R(k, ex - 6 * s, ey - 5 * s, ex + 8 * s, ey + 9 * s), fill=(26, 18, 16))
+    return (hx + 92 * s, hy + 14 * s)
+
+
+def sound_arcs(d, k, cx, cy, t, n=3, r0=90, span=300, spread=1.0):
+    """three curved waves leaving the fox's mouth toward the crow."""
+    for j in range(n):
+        p = ((t * 0.85 + j * 0.25) % 1.0)
+        r = r0 + p * span * spread
+        a = int(235 * (1 - p) ** 0.7)
+        if a <= 6:
+            continue
+        d.arc(R(k, cx - r, cy - r, cx + r, cy + r), -62, -6,
+              fill=(255, 250, 232, a), width=max(4, int(20 * (1 - 0.55 * p) * k)))
+
+
+def crow_facing_left(img, cx, cy, s=1.0, **kw):
+    """the same crow, mirrored so it looks down at the fox on its left."""
+    w, h = int(460 * s), int(420 * s)
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    fxp, fyp = cx - w * 0.55, cy - h * 0.88
+    tip = crow(d, 1, w * 0.55, h * 0.88, s, **kw)
+    lay = lay.transpose(Image.FLIP_LEFT_RIGHT)
+    img.alpha_composite(lay, (int(fxp), int(fyp)))
+    return (fxp + (w - tip[0]), fyp + tip[1])
+
 
 # ------------------------------------------------------------ scene builders
 def scene1_base():
+    """wide: tree left, branch, ground"""
     im, d = new_art()
     celestial(d)
-    gopuram(d, 250, 1230, 330, 420)
+    d.ellipse(S(-260, 940, 560, 1360), fill=HILL1)
+    d.ellipse(S(520, 980, 1420, 1400), fill=HILL2)
     ground(d, 1220)
-    # platform for the lamps
-    d.rounded_rectangle(S(180, 1186, 900, 1232), radius=16, fill=PLATFORM)
-    gold_lamp(d, 700, 1186, 1.15, lit=False)
-    clay_lamp(d, 380, 1186, 1.25, lit=False)
+    tree(d, SS, 250, 1226, 800, 186)
+    branch(d, SS, 250, 620, 880)
     return done(im)
 
 
-def scene2_base(lit=True, windows_lit=True):
+def scene2_base():
+    """close-up on the crow: branch across the frame, crown at the left edge"""
     im, d = new_art()
     celestial(d)
-    # far hills
-    d.ellipse(S(-200, 860, 700, 1300), fill=HILL1)
-    d.ellipse(S(520, 880, 1400, 1320), fill=HILL2)
-    hut(d, 70, 400, 1010, 1240)
-    rich_house(d, 560, 1030, 700, 1240, lamps_lit=lit, windows_lit=windows_lit)
+    d.ellipse(S(-260, 1010, 520, 1400), fill=HILL1)
+    d.ellipse(S(560, 1040, 1420, 1420), fill=HILL2)
     ground(d, 1240)
-    woman(d, 300, 1240, 1.25, arm_up=True)
-    # the small lamp she is lighting
-    clay_lamp(d, 440, 1240, 0.95, lit=False)
+    tree(d, SS, 120, 1246, 800, 214)
+    branch(d, SS, 120, 830, 1010, 24)
     return done(im)
 
 
 def scene3_base():
-    im = scene2_base(lit=False, windows_lit=False)
-    return im
+    """the fox below, the crow up on the right"""
+    im, d = new_art()
+    celestial(d)
+    d.ellipse(S(-220, 980, 520, 1380), fill=HILL1)
+    d.ellipse(S(560, 1000, 1400, 1400), fill=HILL2)
+    ground(d, 1240)
+    tree(d, SS, 1080, 1246, 700, 158)
+    branch(d, SS, 1080, 690, 860, 20)
+    return done(im)
 
 
 def scene4_base():
-    im, d = new_art()
-    celestial(d)
-    ground(d, 1180)
-    d.rounded_rectangle(S(180, 1140, 900, 1200), radius=18, fill=PLATFORM)
-    clay_lamp(d, 540, 1140, 2.4, lit=False)
-    return done(im)
+    """the same wide as the hook - the snack falls"""
+    return scene1_base()
 
 
 def scene5_base():
-    im, d = new_art()
-    ground(d, 1420)
-    clay_lamp(d, 540, 1420, 1.5, lit=False)
-    return done(im)
+    """end card: the wide scene, veiled"""
+    return scene1_base()
+
+
+def scene_bg():
+    return None
 
 
 # ------------------------------------------------------------------ text
@@ -729,15 +902,15 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["தங்க விளக்கு அணைந்தது", "மண் விளக்கு அணையவே இல்லை!"],
-    "b2": ["ஊரிலே பெரிய பணக்காரர்", "ஏழைப் பெண்ணுக்கோ ஒரு மண் அகல்"],
-    "b3": ["காற்று வீசியது", "குடிசை விளக்கு மட்டும் எரிந்தது"],
-    "b4": ["அன்போடு ஏற்ற ஒளி", "அணையாது"],
+    "b1": ["வாயில் பலகாரம்!", "நரி கேட்டது: பாடு!"],
+    "b2": ["மரத்தில் காக்கை", "வாயில் சுவையான பலகாரம்"],
+    "b3": ["'உன் குரல் இனிமை!'", "நரி புகழ்ந்து பேசியது"],
+    "b4": ["புகழ்ச்சிக்கு மயங்காதே!"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
 L = {
-    "hook": hook_layer(TEXT["b1"], 98),
+    "hook": hook_layer(TEXT["b1"], 94),
     "b2": line_layer(TEXT["b2"], 74),
     "b3": line_layer(TEXT["b3"], 74),
     "b4": line_layer(TEXT["b4"], 92, fill=ACCENT),
@@ -767,15 +940,20 @@ def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
 
 
 BG = {}
+VEIL = Image.new("RGBA", (W, H), (255, 247, 226, 176))
 
 
 def build_bgs():
     build_cloud_layer()
     BG[1] = scene1_base()
-    BG[2] = scene2_base(lit=True)
+    BG[2] = scene2_base()
     BG[3] = scene3_base()
     BG[4] = scene4_base()
     BG[5] = scene5_base()
+
+
+def blink_at(t, times, w=0.10):
+    return 1.0 if any(abs(t - bt) < w for bt in times) else 0.0
 
 
 def frame(i):
@@ -788,11 +966,13 @@ def frame(i):
         birds(img, t)
         stars(img, t, STARS1)
         ambient(img, t)
-        tl = t
-        # the small clay lamp is alive, the golden one is out
-        add_glow(img, GLOW_S, 380, 1090, 0.55 + 0.10 * math.sin(t * 3.1))
-        clay_lamp(ImageDraw.Draw(img, "RGBA"), 380, 1186, 1.25, lit=True, t=t)
-        smoke(img, 700, 990, tl, n=5, h=150, alpha=110)
+        d = ImageDraw.Draw(img, "RGBA")
+        bob = math.sin(t * 2.6)
+        tip = crow(d, 1, 470, 880, 1.0, beak=0.0, bob=bob,
+                   tilt=math.sin(t * 1.7) * 0.30, blink=blink_at(t, [1.35]))
+        snack(d, 1, tip[0] + 22, tip[1] + 4, 1.0 + 0.03 * math.sin(t * 6))
+        fox(d, 1, 782, 1240, 1.0, tail=math.sin(t * 2.4), ear=abs(math.sin(t * 3.1)),
+            paw=0.55 + 0.08 * math.sin(t * 2.2), look=0.6, blink=blink_at(t, [2.05]))
         img = camera(img, t)
         centered(img, L["hook"], TEXT_AT)          # frame 0 is the thumbnail: no fade
 
@@ -803,15 +983,15 @@ def frame(i):
         stars(img, t, STARS2)
         ambient(img, t)
         tl = t - BEAT_T[1][0]
-        # the rich man's five brass lamps burning
-        for k, lx in enumerate(HOUSE_LAMPS):
-            flame(img, lx, 584, 15, 30, t, seed=k * 1.3, strength=0.8)
-            add_glow(img, GLOW_S, lx, 560, 0.14)
-        # her one clay lamp
-        add_glow(img, GLOW_S, 440, 1150, 0.50 + 0.08 * math.sin(t * 3.0))
-        clay_lamp(ImageDraw.Draw(img, "RGBA"), 440, 1240, 0.95, lit=True, t=t, seed=2.0)
+        d = ImageDraw.Draw(img, "RGBA")
+        bob = math.sin(tl * 2.2) * 0.8
+        tip = crow(d, 1, 520, 1010, 1.8, beak=0.0, bob=bob,
+                   tilt=math.sin(tl * 1.3) * 0.28, blink=blink_at(t, [4.5, 6.9]))
+        snack(d, 1, tip[0] + 34, tip[1] + 6, 1.7 + 0.05 * math.sin(tl * 5))
+        fox(d, 1, 892, 1240, 0.78, tail=math.sin(tl * 2.3), ear=abs(math.sin(tl * 2.8)),
+            paw=0.5, look=0.7, blink=blink_at(t, [5.9]))
         img = fade_in(camera(img, t), tl)
-        beat_text(img, L["b2"], TEXT_AT + 30, tl)
+        beat_text(img, L["b2"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[3][0]:                                 # ---------- 3 turn
         img.alpha_composite(BG[3])
@@ -821,23 +1001,16 @@ def frame(i):
         ambient(img, t)
         tl = t - BEAT_T[2][0]
         d = ImageDraw.Draw(img, "RGBA")
-        # wind strokes sweeping across the sky
-        for k in range(6):
-            ph = (tl * 0.85 + k * 0.17) % 1.0
-            y0 = 512 + k * 30 + math.sin(tl * 2 + k) * 6
-            x0 = -260 + ph * 1500
-            for j in range(2):
-                yy = y0 + j * 12
-                d.arc((x0, yy, x0 + 300, yy + 110), 200, 330,
-                      fill=(170, 198, 255, 95 - j * 30), width=4)
-        # the brass lamps now out, smoke rising
-        for k, lx in enumerate(HOUSE_LAMPS):
-            smoke(img, lx, 574, tl, n=4, h=120, alpha=90)
-        # her lamp still burning, glow larger
-        add_glow(img, GLOW_L, 440, 1120, 0.62 + 0.10 * math.sin(t * 2.6))
-        clay_lamp(ImageDraw.Draw(img, "RGBA"), 440, 1240, 0.95, lit=True, t=t, seed=2.0)
+        # the fox calls up to the crow: mouth opens, waves rise to the branch
+        m = 0.5 + 0.5 * math.sin(tl * 7.4)
+        mouth = fox(d, 1, 452, 1240, 1.58, tail=math.sin(tl * 2.6) * 0.9,
+                    ear=abs(math.sin(tl * 3.4)), paw=0.9 + 0.12 * math.sin(tl * 5.0),
+                    mouth=m, look=0.9, blink=blink_at(t, [10.6]))
+        sound_arcs(d, 1, mouth[0] - 10, mouth[1] + 10, tl)
+        crow_facing_left(img, 860, 860, 0.95, beak=0.0, bob=math.sin(tl * 2.0) * 0.9,
+                         tilt=-0.35 + math.sin(tl * 1.6) * 0.25, blink=blink_at(t, [11.8]))
         img = fade_in(camera(img, t), tl)
-        beat_text(img, L["b3"], TEXT_AT + 30, tl)
+        beat_text(img, L["b3"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[4][0]:                                 # ---------- 4 moral
         img.alpha_composite(BG[4])
@@ -846,10 +1019,24 @@ def frame(i):
         stars(img, t, STARS4)
         ambient(img, t)
         tl = t - BEAT_T[3][0]
-        add_glow(img, GLOW_L, 540, 1040, 0.80 + 0.12 * math.sin(t * 2.4))
-        clay_lamp(ImageDraw.Draw(img, "RGBA"), 540, 1140, 2.4, lit=True, t=t, seed=1.1)
+        d = ImageDraw.Draw(img, "RGBA")
+        # the crow opens its beak to sing - and the snack drops
+        op = ease_out((tl - 0.25) / 0.35)
+        tip = crow(d, 1, 470, 880, 1.0, beak=op, bob=math.sin(t * 2.2) * 0.6,
+                   tilt=0.25 * op, blink=0.0)
+        fox(d, 1, 782, 1240, 1.0, tail=math.sin(tl * 3.0) * 1.2, ear=abs(math.sin(tl * 4.0)),
+            paw=0.9 + 0.1 * math.sin(tl * 6.0), mouth=0.8 if tl > 1.8 else 0.25, look=0.9)
+        if tl < 0.55:
+            snack(d, 1, tip[0] + 20, tip[1] + 4, 1.0)
+        else:
+            p = min(1.0, (tl - 0.55) / 1.25)
+            sx = tip[0] + 20 + (858 - tip[0] - 20) * p
+            sy = tip[1] + 4 + (1206 - tip[1] - 4) * (p ** 1.7)
+            land = tl - 1.80
+            sq = 0.34 * (1 - land / 0.45) if 0 <= land < 0.45 else 0.0
+            snack(d, 1, sx, sy + 16 * sq, 1.0 + 0.06 * math.sin(p * 9.0) * (1 - p), sq=sq)
         img = fade_in(camera(img, t), tl)
-        beat_text(img, L["b4"], TEXT_AT + 60, tl)
+        beat_text(img, L["b4"], TEXT_AT + 40, tl)
 
     else:                                                  # ---------- 5 end card
         img.alpha_composite(BG[5])
@@ -858,9 +1045,14 @@ def frame(i):
         birds(img, t)
         stars(img, t, STARS1)
         ambient(img, t)
-        add_glow(img, GLOW_L, 540, 1330, 0.55 + 0.08 * math.sin(t * 2.8))
-        clay_lamp(ImageDraw.Draw(img, "RGBA"), 540, 1420, 1.5, lit=True, t=t, seed=0.4)
-        img = fade_in(camera(img, t), tl)
+        d = ImageDraw.Draw(img, "RGBA")
+        tip = crow(d, 1, 470, 880, 1.0, beak=0.5, bob=math.sin(t * 2.2) * 0.6,
+                   tilt=0.15, blink=blink_at(t, [18.4]))
+        fox(d, 1, 782, 1240, 1.0, tail=math.sin(t * 2.6) * 0.8, ear=abs(math.sin(t * 2.0)),
+            paw=0.7, look=0.8)
+        snack(d, 1, 858, 1206, 1.0)
+        img.alpha_composite(VEIL)                 # the scene stays, veiled, behind the card
+        img = fade_in(camera(img, t), tl, dur=0.20)
         e = ease_out(tl / 0.35)
         centered(img, L["end1"], 380, dy=int(30 * (1 - e)), alpha=e)
         e2 = ease_out((tl - 0.25) / 0.30)
@@ -879,6 +1071,23 @@ def frame(i):
             centered(img, L["end5"], 1020, dy=int(24 * (1 - e5)), alpha=e5)
 
     return img.convert("RGB")
+
+
+def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
+    """red SUBSCRIBE pill"""
+    ww, hh = int(w * k), int(h * k)
+    if ww < 10 or hh < 10:
+        return
+    lay = Image.new("RGBA", (ww + 20, hh + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((10, 10, 10 + ww, 10 + hh), radius=hh // 2, fill=RED_PILL + (255,))
+    d.rounded_rectangle((10 + 6, 10 + 6, 10 + ww - 6, 10 + hh - 6), radius=hh // 2,
+                        outline=(255, 120, 110, 255), width=4)
+    f = F(LAT_B, int(size * k))
+    tw = text_w(txt, f)
+    d.text((10 + (ww - tw) // 2 - f.getbbox(txt)[0], 10 + (hh - (f.getbbox(txt)[3] - f.getbbox(txt)[1])) // 2 - f.getbbox(txt)[1]),
+           txt, font=f, fill=WHITE + (255,))
+    img.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
 
 
 def render_frames(a=0, b=NF):
@@ -970,10 +1179,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "தங்க விளக்கு அணைந்தது! மண் விளக்கு அணையவே இல்லை!",
-    "ஊரிலே பெரிய பணக்காரர். ஏழைப் பெண்ணுக்கோ ஒரு மண் அகல்.",
-    "காற்று வீசியது. குடிசை விளக்கு மட்டும் எரிந்தது.",
-    "அன்போடு ஏற்ற ஒளி அணையாது!",
+    "காக்கை வாயில் ஒரு பலகாரம்! அதை நரி பார்த்தது.",
+    "மரத்தில் ஒரு காக்கை. வாயில் சுவையான பலகாரம்.",
+    "நரி கீழே நின்று, உன் குரல் ரொம்ப இனிமை, பாடு என்றது.",
+    "புகழ்ச்சிக்கு மயங்காதே!",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
 ]
 
