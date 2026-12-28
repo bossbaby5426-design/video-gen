@@ -638,7 +638,7 @@ def build_audio():
 def encode():
     vo, norm = OUT / "vo.wav", OUT / "vo_norm.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(vo),
-                    "-af", "loudnorm=I=-13:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "2", str(norm)],
+                    "-af", "loudnorm=I=-11.5:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "2", str(norm)],
                    check=True)
     mp4 = OUT / "friend_short.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error",
