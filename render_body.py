@@ -547,7 +547,7 @@ def render_frames(a=0, b=NF):
 
 
 # ------------------------------------------------------------------ audio
-MUSIC_GAIN = 0.17
+MUSIC_GAIN = 0.32
 
 
 def music_bed(n, sr):
