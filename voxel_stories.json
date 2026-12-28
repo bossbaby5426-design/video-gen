@@ -6,6 +6,12 @@
       "id": "velappan_well",
       "title": "விடாமுயற்சி வெற்றி தரும்",
       "subject": "dry well, rock, spring"
+    },
+    {
+      "date": "2026-12-28",
+      "id": "kumaran_river",
+      "title": "நேர்மை சிறந்த பண்பு",
+      "subject": "woodcutter, river, golden axe, silver axe, iron axe"
     }
   ],
   "stories": [
@@ -203,6 +209,120 @@
         },
         {
           "t": 36.5,
+          "kind": "bird"
+        }
+      ]
+    },
+    {
+      "id": "kumaran_river",
+      "set": "river",
+      "title": "நேர்மை சிறந்த பண்பு",
+      "subject": "woodcutter, river, golden axe, silver axe, iron axe",
+      "moral": "நேர்மை சிறந்த பண்பு.",
+      "cast": [
+        {
+          "id": "kumaran",
+          "name": "குமரன்",
+          "role": "woodcutter",
+          "look": "40s village man, saffron turban, maroon shirt, white veshti, black moustache, swings an iron axe",
+          "voice": "male",
+          "speed": 0.97
+        },
+        {
+          "id": "devadhai",
+          "name": "நதித் தேவதை",
+          "role": "river goddess",
+          "look": "tall woman rising out of the river, magenta sari with a gold border, long black hair, gold crown, holds a golden axe",
+          "voice": "female",
+          "speed": 1.02
+        }
+      ],
+      "beats": [
+        {
+          "screen": [
+            "கோடரி ஆற்றில்",
+            "விழுந்தது!"
+          ],
+          "vo": "கோடரி ஆற்றில் விழுந்தது! அது தண்ணீரில் போய்விட்டது!",
+          "speaker": "kumaran"
+        },
+        {
+          "screen": [
+            "குமரன் விறகு வெட்டினான்",
+            "கோடரி நழுவி விழுந்தது"
+          ],
+          "vo": "குமரன் காட்டில் விறகு வெட்டினான். திடீர்னு கோடரி கையிலிருந்து நழுவி ஆற்றில் விழுந்தது!",
+          "speaker": "kumaran"
+        },
+        {
+          "screen": [
+            "தண்ணீரில் தேவதை!",
+            "தங்கக் கோடரி காட்டினாள்"
+          ],
+          "vo": "அப்போ தண்ணீரிலிருந்து ஒரு தேவதை எழுந்தாள். இது உன் கோடரியா? என்று தங்கக் கோடரியைக் காட்டினாள்.",
+          "speaker": "devadhai"
+        },
+        {
+          "screen": [
+            "அது என் கோடரி இல்லை!",
+            "என் இரும்புக் கோடரி தான்!"
+          ],
+          "vo": "இல்லை! அது என் கோடரி இல்லை. என் இரும்புக் கோடரி தான் என் கோடரி!",
+          "speaker": "kumaran"
+        },
+        {
+          "screen": [
+            "நேர்மைக்கு பரிசு",
+            "மூன்றும் அவனுக்கே!"
+          ],
+          "vo": "நேர்மைக்கு பரிசு! தேவதை மூன்று கோடரியையும் அவனுக்கே கொடுத்தாள்!",
+          "speaker": "devadhai"
+        },
+        {
+          "screen": [],
+          "vo": "நேர்மை சிறந்த பண்பு. தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
+          "speaker": "kumaran"
+        }
+      ],
+      "sfx": [
+        {
+          "t": 0.9,
+          "kind": "dig"
+        },
+        {
+          "t": 5.9,
+          "kind": "dig"
+        },
+        {
+          "t": 6.9,
+          "kind": "dig"
+        },
+        {
+          "t": 7.9,
+          "kind": "dig"
+        },
+        {
+          "t": 8.9,
+          "kind": "dig"
+        },
+        {
+          "t": 11.3,
+          "kind": "water"
+        },
+        {
+          "t": 13.9,
+          "kind": "water"
+        },
+        {
+          "t": 15.6,
+          "kind": "bird"
+        },
+        {
+          "t": 24.0,
+          "kind": "bird"
+        },
+        {
+          "t": 30.0,
           "kind": "bird"
         }
       ]
