@@ -1473,13 +1473,18 @@ def build_audio(story, duration, scale, out_wav):
     n = int(sr * duration)
     track = np.zeros(n, np.float32)
     starts = [b * scale for b in BEAT_FRACTIONS]
+    cast = {c.get("id"): c for c in story.get("cast", [])}
     for i, b in enumerate(story["beats"]):
-        wav = np.asarray(tts.synthesize(b["vo"], voice="male", speed=1.0), dtype=np.float32).reshape(-1)
+        who = cast.get(b.get("speaker") or "", {})
+        voice = who.get("voice", "male")
+        speed = float(who.get("speed", 1.0))
+        wav = np.asarray(tts.synthesize(b["vo"], voice=voice, speed=speed), dtype=np.float32).reshape(-1)
         st = int(starts[i] * sr)
         en = min(n, st + len(wav))
         track[st:en] += wav[:en - st]
-        print("voice %d: %.2f s at %.2f s (beat ends %.2f s)" % (
-            i + 1, len(wav) / sr, starts[i], starts[i + 1] if i < 5 else duration), flush=True)
+        print("voice %d [%s %s x%.2f]: %.2f s at %.2f s (beat ends %.2f s)" % (
+            i + 1, b.get("speaker", "-"), voice, speed,
+            len(wav) / sr, starts[i], starts[i + 1] if i < 5 else duration), flush=True)
         if len(wav) / sr > (starts[i + 1] if i < 5 else duration) - starts[i]:
             print("  WARNING: clip %d overruns its beat window" % (i + 1), flush=True)
     for s_ in story.get("sfx", []):
@@ -1513,9 +1518,8 @@ _G = {}
 
 def _init_worker(story, scale, outdir):
     _G["set"] = story.get("set", "well")
-    if _G["set"] == "garden":
-        import set_garden
-        _G["garden"] = set_garden
+    if _G["set"] in ("garden", "river"):
+        _G["mod"] = __import__("set_" + _G["set"])
         _G["sc"] = None
         _G["parts"] = None
     else:
@@ -1532,8 +1536,8 @@ def _render_chunk(rng):
     scale, outdir = _G["scale"], _G["outdir"]
     for i in range(a, b):
         t_new = i / FPS
-        if _G.get("set") == "garden":
-            img = _G["garden"].render(t_new / scale)
+        if _G.get("mod") is not None:
+            img = _G["mod"].render(t_new / scale)
         else:
             img = render_frame(t_new / scale, sc, parts)
         img = cap.draw(img, t_new)
@@ -1598,8 +1602,8 @@ def main():
     if args.stills:
         os.makedirs("out/stills", exist_ok=True)
         gset = None
-        if story.get("set", "well") == "garden":
-            import set_garden as gset
+        if story.get("set", "well") in ("garden", "river"):
+            gset = __import__("set_" + story.get("set", "well"))
         for ts in args.stills.split(","):
             t_new = float(ts)
             frame = gset.render(t_new / scale) if gset is not None else render_frame(t_new / scale, sc, parts)
