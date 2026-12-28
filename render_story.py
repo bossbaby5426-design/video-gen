@@ -725,9 +725,10 @@ def crow(d, k, cx, cy, s=1.0, beak=0.0, tilt=0.0, bob=0.0, blink=0.0, wing=0.0):
               fill=CROW_BK_D)
     # eye
     ex, ey = hx + 16 * s, hy - 12 * s
-    if blink > 0.5:
-        d.line(R(k, ex - 13 * s, ey, ex + 13 * s, ey), fill=(230, 230, 236),
-               width=max(2, int(6 * s * k)))
+    if blink > 0.5:                      # a squint: a thin lid, not a bar
+        d.ellipse(R(k, ex - 15 * s, ey - 6 * s, ex + 15 * s, ey + 6 * s), fill=(250, 250, 252))
+        d.line(R(k, ex - 15 * s, ey, ex + 15 * s, ey), fill=(30, 32, 50),
+               width=max(2, int(4 * s * k)))
     else:
         d.ellipse(R(k, ex - 15 * s, ey - 15 * s, ex + 15 * s, ey + 15 * s), fill=(250, 250, 252))
         d.ellipse(R(k, ex - 7 * s, ey - 7 * s, ex + 9 * s, ey + 9 * s), fill=(20, 20, 28))
@@ -785,9 +786,10 @@ def fox(d, k, cx, cy, s=1.0, tail=0.0, ear=0.0, paw=0.0, mouth=0.0, look=0.0, bl
                     hx + 40 * s, hy + 44 * s + 10 * s * mouth), fill=(150, 48, 48))
     # eye
     ex, ey = hx + 20 * s, hy - 12 * s
-    if blink > 0.5:
-        d.line(R(k, ex - 14 * s, ey, ex + 14 * s, ey), fill=(60, 30, 24),
-               width=max(2, int(6 * s * k)))
+    if blink > 0.5:                      # a squint: a thin lid, not a bar
+        d.ellipse(R(k, ex - 13 * s, ey - 5 * s, ex + 13 * s, ey + 5 * s), fill=(255, 252, 244))
+        d.line(R(k, ex - 13 * s, ey, ex + 13 * s, ey), fill=(120, 58, 26),
+               width=max(2, int(4 * s * k)))
     else:
         d.ellipse(R(k, ex - 13 * s, ey - 13 * s, ex + 13 * s, ey + 13 * s), fill=(255, 252, 244))
         d.ellipse(R(k, ex - 6 * s, ey - 5 * s, ex + 8 * s, ey + 9 * s), fill=(26, 18, 16))
