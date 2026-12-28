@@ -67,7 +67,7 @@ TEXT = {
     "b3": ["திடீர்னு கீழ இறங்கும்", "காத்து உள்ளே பாயும்"],
     "b4": ["குரல் வளையம் மூடும்", "அதுதான் விக்கல்!"],
     "b5": ["தண்ணீர் குடிங்க", "மூச்சை பிடிச்சு வையுங்க"],
-    "tags": ["விக்கல்", "உதரவிதானம்", "இறங்கும்", "குரல் வளையம்", "தீர்வு"],
+    "tags": ["விக்கல்", "உதரவிதானம்", "இறங்கும்", "குரல் வளையம்", "எளிய வழி"],
     "count": "விக்கல்",
     "label_dia": "உதரவிதானம்",
     "label_cord": "குரல் வளையம்",
@@ -76,7 +76,8 @@ TEXT = {
     "end2": "@bossbaby449",
     "end3": "Follow on Instagram",
     "end4": "@bossbaby25567",
-    "end5": "தினமும் புதிய கதைகள்",
+    "end5": "தினமும் புதிய தகவல்",
+    "label_lung": "நுரையீரல்",
 }
 
 _fc = {}
@@ -212,6 +213,7 @@ def build_layers():
     d["b5"] = text_layer(TEXT["b5"], 20, WHITE, stroke=2, max_w=238)
     d["tag"] = [text_layer([t], 11, YELLOW, stroke=1, max_w=200) for t in TEXT["tags"]]
     d["count"] = text_layer([TEXT["count"]], 11, WHITE, stroke=1, max_w=120)
+    d["label_lung"] = text_layer([TEXT["label_lung"]], 12, YELLOW, stroke=2, max_w=150)
     d["label_dia"] = text_layer([TEXT["label_dia"]], 12, YELLOW, stroke=2, max_w=150)
     d["label_cord"] = text_layer([TEXT["label_cord"]], 12, YELLOW, stroke=2, max_w=150)
     d["pop"] = text_layer([TEXT["pop"]], 26, YELLOW, stroke=3, max_w=150)
@@ -394,7 +396,7 @@ def camera(im, t):
     z = 1.0 + 0.05 * (t / DUR)
     w = int(round(LW / z))
     h = int(round(LH / z))
-    x0 = (LW - w) // 2 + int(round(5 * (t / DUR)))
+    x0 = (LW - w) // 2 + int(round(3 * (t / DUR)))
     y0 = (LH - h) // 2
     x0 = max(0, min(LW - w, x0))
     y0 = max(0, min(LH - h, y0))
@@ -420,7 +422,7 @@ def frame(i):
     anat = BASE.convert("RGBA")
 
     h, drop, e = diaphragm_pose(t)
-    k = 1.0 + 0.06 * e + 0.015 * math.sin(2 * math.pi * t / 4.0)
+    k = 1.0 + 0.06 * e + 0.02 * math.sin(2 * math.pi * t / 4.0)
     closed = cords_closed(t)
 
     draw_lungs(anat, k)
@@ -432,29 +434,28 @@ def frame(i):
     jolt = 3 if e > 0.85 else 0
     img.alpha_composite(anat, (0, -jolt))
 
-    cnt = hic_count(t)
-    flash = any(0 <= t - t0 < 0.35 for t0 in HIC)
-    hud(img, beat, tl, t, cnt, flash)
-
-    if beat == 0:
-        put(img, L["b1"], 56)                        # hook on screen at frame 0
-    elif beat == 1:
-        beat_text(img, L["b2"], 56, tl)
-        # label the diaphragm and point at it
-        a = ease_out((tl - 0.6) / 0.4)
+    # ---------------- scene-space labels: they follow the anatomy ----------
+    if beat == 1:
+        # "below the lungs ..." - name the lungs first
+        a = ease_out((tl - 0.30) / 0.40)
+        if a > 0:
+            lay = L["label_lung"]
+            lx = int(4 - 14 * (1 - a))
+            img.alpha_composite(lay, (lx, 206))
+            arrow_label(img, lay, lx + lay.width + 2, 216, 96, 248, a)
+        # "... a muscle, the diaphragm"
+        a = ease_out((tl - 1.90) / 0.40)
         if a > 0:
             lay = L["label_dia"]
             img.alpha_composite(lay, (int(20 - 16 * (1 - a)), int(404)))
             arrow_label(img, lay, 70 + lay.width, 404, 96, 392 - int(h), a)
     elif beat == 2:
-        beat_text(img, L["b3"], 56, tl)
         a = ease_out((tl - 0.4) / 0.4)
         if a > 0:
             lay = L["label_dia"]
             img.alpha_composite(lay, (int(20 - 16 * (1 - a)), int(404)))
             arrow_label(img, lay, 70 + lay.width, 404, 96, 392 - int(h), a)
     elif beat == 3:
-        beat_text(img, L["b4"], 56, tl)
         # ring the vocal cords
         d = ImageDraw.Draw(img, "RGBA")
         a = ease_out((tl - 0.3) / 0.4)
@@ -465,28 +466,49 @@ def frame(i):
             img.alpha_composite(lay, (int(14 - 8 * (1 - a)), int(CORD_Y - 52)))
             arrow_label(img, lay, int(14 - 8 * (1 - a)) + lay.width, CORD_Y - 44, TR_X0 - 13, CORD_Y - 12, a)
     elif beat == 4:
-        beat_text(img, L["b5"], 56, tl)
-        # a glass of water on the left
+        # a glass of water on the left, a pause mark on the right
         a = ease_out((tl - 0.4) / 0.4)
         if a > 0:
             d = ImageDraw.Draw(img, "RGBA")
-            gx0, gy0 = 14, 388
+            gx0, gy0 = 18, 388
             d.rectangle((gx0, gy0, gx0 + 44, gy0 + 62), fill=(190, 220, 236, int(60 * a)),
                         outline=WHITE + (int(255 * a),), width=2)
             d.rectangle((gx0 + 3, gy0 + 24, gx0 + 41, gy0 + 59),
                         fill=AIR + (int(200 * a),))
             d.rectangle((gx0 + 3, gy0 + 24, gx0 + 41, gy0 + 27),
                         fill=AIR_HI + (int(230 * a),))
-            # a pause mark beside it: hold the breath
-            px, py = 232, 396
+            px, py = 226, 396
             d.rectangle((px, py, px + 9, py + 46), fill=YELLOW + (int(255 * a),))
             d.rectangle((px + 17, py, px + 26, py + 46), fill=YELLOW + (int(255 * a),))
+
+    pop_text(img, t)
+
+    # ---------------- camera on the scene only -----------------------------
+    scene = camera(img.convert("RGB"), t).convert("RGBA")
+
+    # ---------------- screen-space overlay: HUD, beat text, end card -------
+    # Drawn after the camera, so the push-in can never crop the HUD or the type.
+    ov = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    cnt = hic_count(t)
+    flash = any(0 <= t - t0 < 0.35 for t0 in HIC)
+    hud(ov, beat, tl, t, cnt, flash)
+
+    if beat == 0:
+        put(ov, L["b1"], 56)                        # hook on screen at frame 0
+    elif beat == 1:
+        beat_text(ov, L["b2"], 56, tl)
+    elif beat == 2:
+        beat_text(ov, L["b3"], 56, tl)
+    elif beat == 3:
+        beat_text(ov, L["b4"], 56, tl)
+    elif beat == 4:
+        beat_text(ov, L["b5"], 56, tl)
     else:
         # end card
-        d = ImageDraw.Draw(img, "RGBA")
-        d.rectangle((0, 0, LW, LH), fill=(8, 10, 26, 150))
+        d = ImageDraw.Draw(ov, "RGBA")
+        d.rectangle((0, 0, LW, LH), fill=(8, 10, 26, 210))
         e1 = ease_out(tl / 0.35)
-        put(img, L["end1"], 150, dy=int(20 * (1 - e1)), alpha=e1)
+        put(ov, L["end1"], 150, dy=int(20 * (1 - e1)), alpha=e1)
         e2 = ease_out((tl - 0.25) / 0.30)
         if e2 > 0:
             kk = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
@@ -500,20 +522,20 @@ def frame(i):
             tw = text_w("SUBSCRIBE", f)
             dl.text((cx - tw // 2 - f.getbbox("SUBSCRIBE")[0], cy - 9), "SUBSCRIBE",
                     font=f, fill=WHITE + (255,))
-            img.alpha_composite(lay)
+            ov.alpha_composite(lay)
         e3 = ease_out((tl - 0.55) / 0.30)
         if e3 > 0:
-            put(img, L["end2"], 262, dy=int(16 * (1 - e3)), alpha=e3)
+            put(ov, L["end2"], 262, dy=int(16 * (1 - e3)), alpha=e3)
         e4 = ease_out((tl - 0.80) / 0.30)
         if e4 > 0:
-            put(img, L["end3"], 312, dy=int(16 * (1 - e4)), alpha=e4)
-            put(img, L["end4"], 342, dy=int(16 * (1 - e4)), alpha=e4)
+            put(ov, L["end3"], 312, dy=int(16 * (1 - e4)), alpha=e4)
+            put(ov, L["end4"], 342, dy=int(16 * (1 - e4)), alpha=e4)
         e5 = ease_out((tl - 1.05) / 0.30)
         if e5 > 0:
-            put(img, L["end5"], 392, dy=int(16 * (1 - e5)), alpha=e5)
+            put(ov, L["end5"], 392, dy=int(16 * (1 - e5)), alpha=e5)
 
-    pop_text(img, t)
-    return camera(img.convert("RGB"), t)
+    scene.alpha_composite(ov.resize((W, H), Image.NEAREST))
+    return scene.convert("RGB")
 
 
 def render_frames(a=0, b=NF):
@@ -525,7 +547,7 @@ def render_frames(a=0, b=NF):
 
 
 # ------------------------------------------------------------------ audio
-MUSIC_GAIN = 0.09
+MUSIC_GAIN = 0.17
 
 
 def music_bed(n, sr):
@@ -550,6 +572,22 @@ def music_bed(n, sr):
     return y
 
 
+def hic_sfx(n, sr):
+    """a short low thump on every hiccup, so the tick is heard as well as seen"""
+    y = np.zeros(n, np.float32)
+    dur = int(0.16 * sr)
+    seg = np.arange(dur, dtype=np.float32) / sr
+    f = 170.0 * np.exp(-seg / 0.05) + 70.0
+    ph = 2 * np.pi * np.cumsum(f) / sr
+    env = np.exp(-seg / 0.045)
+    burst = (0.8 * np.sin(ph) + 0.3 * np.sin(2 * ph)) * env
+    for t0 in HIC:
+        i0 = int(t0 * sr)
+        if i0 + dur <= n:
+            y[i0:i0 + dur] += burst.astype(np.float32)
+    return y
+
+
 def build_audio():
     names = ["h1", "h2", "h3", "h4", "h5", "h6"]
     sr = None
@@ -570,9 +608,10 @@ def build_audio():
         track[st:st + fade] *= np.linspace(0, 1, fade)
     peak = np.max(np.abs(track)) or 1.0
     vrms = float(np.sqrt((track ** 2).mean())) or 1.0
-    track = track / peak * 0.89 * 32767.0
+    track = track / peak * 0.75 * 32767.0
     bed = music_bed(len(track), sr)
-    track = track + bed * (vrms / peak) * 0.89 * 32767.0 * MUSIC_GAIN
+    track = track + bed * (vrms / peak) * 0.75 * 32767.0 * MUSIC_GAIN
+    track = track + hic_sfx(len(track), sr) * 0.75 * 32767.0 * 0.30
     track = np.clip(track, -32767, 32767)
     w = wave.open(str(OUT / "vo.wav"), "wb")
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
@@ -603,12 +642,12 @@ def encode():
 # together with the beat texts. `python3 render_body.py voice` synthesises
 # out/h1..h6.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "விக்கல் வருது! அது எப்படி வருது தெரியுமா?",
-    "மூச்சுக்குழாய் திடீர்னு சுருங்குது.",
-    "உதரவிதானம் ஒரே நேரத்துல குதிக்குது.",
-    "குரல் வாய் கதவு அடைபடுது. விக்!",
-    "தண்ணீர் குடிங்க, மூச்சை பிடிச்சு விடுங்க.",
-    "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
+    "விக்கல் வந்தா நிற்கவே மாட்டேங்குதா? ஒண்ணு போனா இன்னொண்ணு!",
+    "நுரையீரலுக்கு கீழே ஒரு தசை இருக்கு. அதன் பேரு உதரவிதானம். அது மூச்சு விடும்போது மெதுவா ஏறி இறங்கும்.",
+    "திடீர்னு அது கீழ இறங்கும். அப்போ காத்து உள்ளே பாயும்.",
+    "உடனே குரல் வளையம் படார்னு மூடும். அதுதான் அந்த விக் சத்தம்!",
+    "கொஞ்சம் தண்ணீர் குடிங்க. இல்லைனா மூச்சை பிடிச்சு வையுங்க. அப்போ அது கொஞ்சம் அடங்கும்.",
+    "தினமும் புதிய தகவல். சப்ஸ்கிரைப் பண்ணுங்க!",
 ]
 
 
