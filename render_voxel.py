@@ -1579,8 +1579,8 @@ def main():
     ap.add_argument("--no-audio", action="store_true")
     args = ap.parse_args()
 
-    if not (45.0 <= args.duration <= 50.0):
-        raise SystemExit("duration must be 45-50 s (got %s)" % args.duration)
+    if not (38.0 <= args.duration <= 50.0):
+        raise SystemExit("duration must be 38-50 s (got %s)" % args.duration)
 
     global SEED
     SEED = int(args.seed)
