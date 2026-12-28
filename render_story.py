@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "dusk")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "night")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -490,582 +490,323 @@ def beat_text(img, layer, y, tl, dur=0.32):
     centered(img, layer, y, dy=int(26 * (1 - e)), alpha=e)
 
 
-def gopuram(d, cx, base_y, w, h):
-    """south-indian temple tower silhouette with a lit doorway."""
-    tiers = 5
-    y = base_y
-    tw = w
-    for i in range(tiers):
-        th = h / tiers
-        x0, x1 = cx - tw / 2, cx + tw / 2
-        d.rectangle(S(x0, y - th, x1, y), fill=GOP_DARK)
-        d.rectangle(S(x0 - 8, y - th, x1 + 8, y - th + 14), fill=GOP_BAND)
-        y -= th
-        tw *= 0.80
-    # kalasam
-    d.ellipse(S(cx - 18, y - 46, cx + 18, y - 6), fill=GOLD_D)
-    d.polygon(S(cx - 8, y - 46, cx, y - 92, cx + 8, y - 46), fill=GOLD_D)
-    # lit doorway
-    dw, dh = w * 0.22, h * 0.34
-    d.rectangle(S(cx - dw / 2, base_y - dh, cx + dw / 2, base_y), fill=DOOR_LIT)
-    d.pieslice(S(cx - dw / 2, base_y - dh - dw / 2, cx + dw / 2, base_y - dh + dw / 2),
-               180, 360, fill=DOOR_LIT)
-    d.rectangle(S(cx - dw / 2 - 10, base_y - dh - 6, cx - dw / 2, base_y), fill=GOLD_D)
-    d.rectangle(S(cx + dw / 2, base_y - dh - 6, cx + dw / 2 + 10, base_y), fill=GOLD_D)
+
+# ------------------------------------------------------ the night bedroom
+# One room, one stage, lit three ways: the lamp dies (hook), the lamp burns
+# warm (setup), the moon takes over (turn + moral). Everything the eye sees
+# is drawn here - wall gradient, plank floor, rug, window with its own
+# masked star field, curtains, bed, child, bedside table, lamp.
+
+WALL_TOP = (14, 18, 44)
+WALL_BOT = (32, 36, 78)
+FLOOR_TOP = (56, 36, 48)
+FLOOR_BOT = (28, 18, 28)
+FLOOR_Y = 1400
+WX0, WY0, WX1, WY1 = 652, 588, 1006, 1000
+GLASS = (22, 32, 72)
+WOOD, WOOD_D, WOOD_L = (116, 74, 48), (70, 44, 30), (156, 108, 72)
+BLANKET, BLANKET_L = (162, 62, 66), (208, 108, 110)
+SHEET = (238, 230, 218)
+SKIN2 = (190, 120, 80)
+LAMP_SHADE_OFF = (118, 96, 86)
+LAMP_SHADE_ON = (255, 224, 148)
+
+# the four glass panes (frame 26 px, mullion 14 px)
+PANES = [(678, 614, 822, 787), (836, 614, 980, 787),
+         (678, 801, 822, 974), (836, 801, 980, 974)]
 
 
-def clay_lamp(d, cx, cy, s=1.0, lit=True, t=0.0, seed=0.0):
-    """agal vilakku: terracotta bowl with a spout on the right."""
-    w = 150 * s
-    d.polygon(S(cx - w / 2, cy - 10 * s, cx + w / 2, cy - 10 * s,
-                cx + w / 2 + 46 * s, cy - 40 * s, cx + w / 2 + 8 * s, cy + 18 * s),
-              fill=TERRA_D)
-    d.ellipse(S(cx - w / 2, cy - 34 * s, cx + w / 2, cy + 30 * s), fill=TERRA)
-    d.ellipse(S(cx - w / 2 + 12 * s, cy - 26 * s, cx + w / 2 - 12 * s, cy - 4 * s),
-              fill=(206, 122, 78))
-    # wick
-    d.line(S(cx - 8 * s, cy - 26 * s, cx - 2 * s, cy - 44 * s), fill=(40, 30, 26),
-           width=int(5 * s))
-    if lit:
-        flame(d, cx - 4 * s, cy - 40 * s, 30 * s, 62 * s, t, seed)
+def S2(*v):
+    return tuple(int(x * SS) for x in v)
 
 
-def gold_lamp(d, cx, cy, s=1.0, lit=False):
-    """tall brass kuthu vilakku."""
-    d.ellipse(S(cx - 46 * s, cy - 16 * s, cx + 46 * s, cy + 16 * s), fill=GOLD_D)
-    d.rectangle(S(cx - 9 * s, cy - 190 * s, cx + 9 * s, cy), fill=GOLD_D)
-    d.ellipse(S(cx - 22 * s, cy - 120 * s, cx + 22 * s, cy - 86 * s), fill=GOLD)
-    d.ellipse(S(cx - 52 * s, cy - 214 * s, cx + 52 * s, cy - 186 * s), fill=GOLD_D)
-    d.ellipse(S(cx - 46 * s, cy - 224 * s, cx + 46 * s, cy - 196 * s), fill=GOLD)
-    if lit:
-        flame(d, cx, cy - 220 * s, 26 * s, 54 * s, 0.0)
+def _pane_stars(seed=5, per=7):
+    rnd = random.Random(seed)
+    pts = []
+    for (x0, y0, x1, y1) in PANES:
+        for _ in range(per):
+            pts.append((rnd.randint(x0 + 10, x1 - 10), rnd.randint(y0 + 10, y1 - 10),
+                        rnd.choice([2, 2, 3, 3, 4])))
+    return pts
 
 
-def woman(d, cx, base_y, s=1.0, arm_up=True):
-    """a woman in a saree with jewellery, flat vector."""
-    # saree body (trapezoid) with gold border
-    d.polygon(S(cx - 46 * s, base_y - 190 * s, cx + 46 * s, base_y - 190 * s,
-                cx + 62 * s, base_y, cx - 62 * s, base_y), fill=MAROON)
-    d.polygon(S(cx - 62 * s, base_y - 22 * s, cx + 62 * s, base_y - 22 * s,
-                cx + 62 * s, base_y, cx - 62 * s, base_y), fill=GOLD)
-    # pallu over the left shoulder
-    d.polygon(S(cx + 10 * s, base_y - 196 * s, cx + 52 * s, base_y - 150 * s,
-                cx + 62 * s, base_y - 20 * s, cx + 30 * s, base_y - 40 * s), fill=MAROON_D)
-    d.line(S(cx + 12 * s, base_y - 196 * s, cx + 56 * s, base_y - 24 * s), fill=GOLD,
-           width=int(5 * s))
-    # neck + head
-    d.rectangle(S(cx - 10 * s, base_y - 214 * s, cx + 10 * s, base_y - 186 * s), fill=SKIN)
-    d.ellipse(S(cx - 34 * s, base_y - 274 * s, cx + 34 * s, base_y - 204 * s), fill=SKIN)
-    # hair + bun
-    d.pieslice(S(cx - 38 * s, base_y - 284 * s, cx + 38 * s, base_y - 208 * s),
-               180, 360, fill=HAIR)
-    d.ellipse(S(cx - 16 * s, base_y - 300 * s, cx + 16 * s, base_y - 268 * s), fill=HAIR)
-    # face marks: bindi, eyes, smile
-    d.ellipse(S(cx - 5 * s, base_y - 258 * s, cx + 5 * s, base_y - 248 * s), fill=RED_PILL)
-    d.ellipse(S(cx - 20 * s, base_y - 244 * s, cx - 8 * s, base_y - 234 * s), fill=DARK)
-    d.ellipse(S(cx + 8 * s, base_y - 244 * s, cx + 20 * s, base_y - 234 * s), fill=DARK)
-    d.arc(S(cx - 12 * s, base_y - 232 * s, cx + 12 * s, base_y - 214 * s), 20, 160,
-          fill=(120, 40, 30), width=int(4 * s))
-    # earrings + necklace
-    d.ellipse(S(cx - 38 * s, base_y - 234 * s, cx - 26 * s, base_y - 214 * s), fill=GOLD)
-    d.ellipse(S(cx + 26 * s, base_y - 234 * s, cx + 38 * s, base_y - 214 * s), fill=GOLD)
-    d.arc(S(cx - 22 * s, base_y - 208 * s, cx + 22 * s, base_y - 172 * s), 0, 180,
-          fill=GOLD, width=int(6 * s))
-    # arm
-    if arm_up:
-        d.line(S(cx + 40 * s, base_y - 170 * s, cx + 96 * s, base_y - 206 * s),
-               fill=SKIN, width=int(16 * s))
-    else:
-        d.line(S(cx + 40 * s, base_y - 170 * s, cx + 70 * s, base_y - 96 * s),
-               fill=SKIN, width=int(16 * s))
+WIN_STARS = _pane_stars()
+GLOW_COOL = glow_sprite(260, (150, 176, 255), 2.6)
 
 
-def rich_house(d, x0, x1, top, base, lamps_lit=True, windows_lit=True):
-    d.rectangle(S(x0, top, x1, base), fill=HOUSE)
-    # parapet
-    d.rectangle(S(x0 - 14, top - 26, x1 + 14, top + 6), fill=HOUSE_HI)
-    # pillars
-    for px in (x0 + 18, x0 + (x1 - x0) // 2 - 12, x1 - 44):
-        d.rectangle(S(px, top + 20, px + 28, base), fill=PILLAR)
-    # doorway
-    dw = (x1 - x0) * 0.30
-    dx = (x0 + x1) / 2
-    col = DOOR_LIT if windows_lit else DOOR_DARK
-    d.rectangle(S(dx - dw / 2, base - 300, dx + dw / 2, base), fill=col)
-    d.pieslice(S(dx - dw / 2, base - 300 - dw / 2, dx + dw / 2, base - 300 + dw / 2),
-               180, 360, fill=col)
-    # windows
-    for wx in (x0 + 60, x1 - 130):
-        d.rectangle(S(wx, top + 120, wx + 70, top + 200),
-                    fill=WIN_LIT if windows_lit else WIN_DARK)
-    # a row of small brass lamps along the parapet
-    n = 5
-    xs = [x0 + 40 + i * ((x1 - x0 - 80) / (n - 1)) for i in range(n)]
-    for i, lx in enumerate(xs):
-        gold_lamp(d, lx, top - 26, 0.42, lit=False)
-    return xs, top - 26
+def room_img():
+    """wall gradient down to the floor line, then the floor gradient."""
+    h, w = H * SS, W * SS
+    ys = np.arange(h, dtype=np.float32) / SS
+    t = np.clip(ys / FLOOR_Y, 0, 1)[:, None]
+    top = np.array(WALL_TOP, np.float32)
+    bot = np.array(WALL_BOT, np.float32)
+    col = (top * (1 - t) + bot * t).astype(np.uint8)
+    arr = np.zeros((h, w, 3), np.uint8)
+    arr[:] = col[:, None, :]
+    fy = int(FLOOR_Y * SS)
+    ft = np.clip((ys[fy:] - FLOOR_Y) / (H - FLOOR_Y), 0, 1)[:, None]
+    f0 = np.array(FLOOR_TOP, np.float32)
+    f1 = np.array(FLOOR_BOT, np.float32)
+    arr[fy:] = (f0 * (1 - ft) + f1 * ft).astype(np.uint8)[:, None, :]
+    im = Image.fromarray(arr, "RGB")
+    return im, ImageDraw.Draw(im, "RGBA")
 
 
-def hut(d, x0, x1, top, base):
-    # wall
-    d.rectangle(S(x0, top, x1, base), fill=HUT_WALL)
-    d.rectangle(S(x0, top, x1, top + 16), fill=HUT_DOOR)
-    # thatched roof
-    d.polygon(S(x0 - 46, top + 4, (x0 + x1) / 2, top - 150, x1 + 46, top + 4),
-              fill=HUT_ROOF)
-    for i in range(6):
-        fx = x0 - 30 + i * ((x1 - x0 + 60) / 5)
-        d.line(S(fx, top - 6, fx - 8, top - 96), fill=HUT_DOOR, width=5)
-    # doorway
-    dx = (x0 + x1) / 2 + 20
-    d.rectangle(S(dx - 44, base - 150, dx + 44, base), fill=HUT_DOOR)
-    d.rectangle(S(dx - 44, base - 150, dx - 34, base), fill=HUT_ROOF)
-    d.rectangle(S(dx + 34, base - 150, dx + 44, base), fill=HUT_ROOF)
-
-
-def shade(c, k):
-    return tuple(max(0, min(255, int(v * k))) for v in c)
-
-
-def ground(d, y, detail=True):
-    """the ground band, with grass and pebbles so the bottom third is not a flat colour"""
-    d.rectangle(S(0, y, W, H), fill=GROUND)
-    d.rectangle(S(0, y, W, y + 6), fill=GROUND_EDGE)
-    if not detail:
-        return
-    rnd = random.Random(int(y))
-    light = shade(GROUND_EDGE, 1.18)
-    dark = shade(GROUND, 0.72)
-    for k in range(20):
-        gx = rnd.randint(24, W - 24)
-        gy = y + rnd.randint(16, 110)
-        gh = rnd.randint(14, 34)
-        for j in (-1, 0, 1):
-            d.line(S(gx, gy, gx + j * 9, gy - gh), fill=light, width=int(4 * SS))
-    for k in range(16):
-        px = rnd.randint(20, W - 20)
-        py = rnd.randint(y + 140, min(H - 60, y + 520))
-        r = rnd.randint(6, 15)
-        d.ellipse(S(px - r, py - r * 0.6, px + r, py + r * 0.6), fill=dark)
-    d.rectangle(S(0, H - 220, W, H), fill=dark)
-
-
-# ------------------------------------------------------------ the cast
-# The child (பிள்ளையார்), his father (சிவபாதர்) and Uma amma of this Short,
-# drawn fresh for a dusk temple-tank story.
-LEAF1 = (66, 144, 70)
-LEAF2 = (48, 112, 56)
-LEAF3 = (86, 164, 88)
-BARK = (108, 74, 46)
-BARK_D = (80, 54, 34)
-
-WATER_T = (206, 132, 128)      # the tank at dusk, far edge (catches the sunset)
-WATER_B = (44, 40, 86)         # the tank at dusk, near edge
-STONE = (152, 120, 122)
-STONE_D = (106, 82, 96)
-STONE_L = (188, 154, 148)
-CH_SKIN = (196, 132, 92)
-CH_SKIN_D = (160, 102, 72)
-DHOTI = (255, 246, 222)
-DHOTI_D = (212, 188, 148)
-MILK = (255, 250, 232)
-CUP_G = (244, 190, 70)
-CUP_D = (150, 104, 32)
-CUP_L = (255, 226, 150)
-NOTE_C = (255, 234, 152)
-
-
-def R(k, *v):
-    return tuple(int(x * k) for x in v)
-
-
-def Q(*v):
-    """1x pixel coordinates for the per-frame cast (the static art is drawn at SS=2)"""
-    return tuple(int(round(x)) for x in v)
-
-
-# ---------------------------------------------------------- the temple tank
-def far_bank(d, y, h=52):
-    """the far bank strip of the tank the gopuram stands on"""
-    d.rectangle(S(0, y - h, W, y), fill=shade(GROUND, 0.60))
-    d.rectangle(S(0, y - h, W, y - h + 9), fill=shade(GROUND_EDGE, 0.66))
-
-
-def far_tree(d, tx, base, r):
-    """a small dark tree on the far bank"""
-    c = shade(GROUND, 0.42)
-    d.line(S(tx, base, tx, base - r * 1.15), fill=shade(GROUND, 0.32), width=int(r * 0.17))
-    for dx, dy, rr in ((-0.55, -1.30, 0.70), (0.50, -1.36, 0.74), (0.0, -1.80, 0.68),
-                       (0.0, -1.18, 0.86)):
-        d.ellipse(S(tx + dx * r - rr * r, base + dy * r - rr * r * 0.82,
-                    tx + dx * r + rr * r, base + dy * r + rr * r * 0.82), fill=c)
-
-
-def water(d, y0, y1, sun_x=None):
-    """the tank: a dusk water band, wave dashes, and the sun's reflection column"""
-    h = y1 - y0
-    for i in range(h):
-        k = i / max(1, h - 1)
-        c = tuple(int(WATER_T[j] * (1 - k) + WATER_B[j] * k) for j in range(3))
-        d.line(S(0, y0 + i, W, y0 + i), fill=c)
+def plank_floor(d):
     rnd = random.Random(5)
-    for k in range(54):
-        wx = rnd.randint(-20, W - 60)
-        wy = y0 + rnd.randint(8, h - 8)
-        wl = rnd.randint(30, 120)
-        a = 55 + int(70 * (1 - (wy - y0) / max(1, h)))
-        d.line(S(wx, wy, wx + wl, wy), fill=(255, 226, 200, a), width=int(3 * SS))
-    if sun_x is not None:
-        for k in range(15):
-            p = k / 14
-            wy = y0 + 8 + p * (h - 24)
-            ww = 120 * (0.45 + 1.0 * p)
-            a = int(150 * (1 - 0.55 * p))
-            d.line(S(sun_x - ww / 2, wy, sun_x + ww / 2, wy),
-                   fill=CELESTIAL_COL + (a,), width=int(9 * SS))
+    d.rectangle(S2(0, FLOOR_Y - 26, W, FLOOR_Y), fill=(46, 50, 96, 255))
+    d.line(S2(0, FLOOR_Y - 26, W, FLOOR_Y - 26), fill=(62, 68, 122, 255), width=int(4 * SS))
+    y = FLOOR_Y
+    while y < H:
+        d.line(S2(0, y, W, y), fill=(24, 14, 22, 255), width=int(4 * SS))
+        x = rnd.randint(80, 260)
+        while x < W:
+            d.line(S2(x, y, x, min(H, y + 92)), fill=(24, 14, 22, 200), width=int(3 * SS))
+            x += rnd.randint(230, 400)
+        for _ in range(4):
+            gx = rnd.randint(0, W - 200)
+            gy = y + rnd.randint(14, 76)
+            d.line(S2(gx, gy, gx + rnd.randint(70, 180), gy),
+                   fill=(70, 46, 58, 130), width=int(2 * SS))
+        y += 92
 
 
-def tank_steps(d, y):
-    """the stone steps (படித்துறை) of the near bank - ledges, grass and pebbles"""
-    d.rectangle(S(0, y, W, H), fill=STONE_D)
-    d.rectangle(S(0, y, W, y + 12), fill=STONE_L)
-    for sy in (y + 104, y + 208):
-        d.rectangle(S(0, sy, W, sy + 12), fill=STONE_L)
-        d.rectangle(S(0, sy + 12, W, sy + 32), fill=shade(STONE_D, 0.76))
-    rnd = random.Random(int(y))
-    for k in range(16):
-        gx = rnd.randint(24, W - 24)
-        gy = y + rnd.randint(26, 170)
-        for j in (-1, 0, 1):
-            d.line(S(gx, gy, gx + j * 9, gy - 26), fill=shade(STONE_L, 1.10),
-                   width=int(4 * SS))
-    for k in range(14):
-        px = rnd.randint(20, W - 20)
-        py = rnd.randint(y + 40, min(H - 50, y + 300))
-        r = rnd.randint(6, 14)
-        d.ellipse(S(px - r, py - r * 0.6, px + r, py + r * 0.6), fill=shade(STONE_D, 0.68))
+def rug(d):
+    cx, cy = 540, 1668
+    d.ellipse(S2(cx - 430, cy - 118, cx + 430, cy + 118), fill=(88, 44, 56, 255))
+    d.ellipse(S2(cx - 370, cy - 96, cx + 370, cy + 96), fill=(116, 60, 70, 255))
+    d.ellipse(S2(cx - 290, cy - 72, cx + 290, cy + 72), fill=(88, 44, 56, 255))
+    d.ellipse(S2(cx - 210, cy - 50, cx + 210, cy + 50), fill=(140, 78, 84, 255))
+    d.ellipse(S2(cx - 120, cy - 26, cx + 120, cy + 26), fill=(96, 50, 60, 255))
+    for k in range(-8, 9):                       # fringe
+        fx = cx + k * 54
+        d.line(S2(fx, cy - 122, fx, cy - 100), fill=(176, 132, 120, 200), width=int(4 * SS))
 
 
-def step_block(d, x0, x1, y):
-    """a stone landing in the corner of the frame (the child sits on it)"""
-    d.rectangle(S(x0, y, x1, H), fill=STONE_D)
-    d.rectangle(S(x0, y, x1, y + 14), fill=STONE_L)
-    d.rectangle(S(x0, y + 84, x1, y + 98), fill=shade(STONE_D, 0.74))
+def window(d):
+    # glass + the moon (the stars are drawn per frame, inside the panes only)
+    d.rectangle(S2(WX0 + 20, WY0 + 20, WX1 - 20, WY1 - 20), fill=GLASS + (255,))
+    mx, my, mr = 912, 700, 44
+    d.ellipse(S2(mx - mr, my - mr, mx + mr, my + mr), fill=CELESTIAL_COL + (255,))
+    d.ellipse(S2(mx - mr + 30, my - mr - 16, mx + mr + 30, my + mr - 16), fill=GLASS + (255,))
+    # frame: outer border, mullions, sill
+    d.rectangle(S2(WX0, WY0, WX1, WY0 + 26), fill=WOOD + (255,))
+    d.rectangle(S2(WX0, WY1 - 26, WX1, WY1), fill=WOOD + (255,))
+    d.rectangle(S2(WX0, WY0, WX0 + 26, WY1), fill=WOOD + (255,))
+    d.rectangle(S2(WX1 - 26, WY0, WX1, WY1), fill=WOOD + (255,))
+    cx, cy = (WX0 + WX1) // 2, (WY0 + WY1) // 2
+    d.rectangle(S2(cx - 7, WY0, cx + 7, WY1), fill=WOOD + (255,))
+    d.rectangle(S2(WX0, cy - 7, WX1, cy + 7), fill=WOOD + (255,))
+    d.line(S2(WX0, WY0, WX1, WY0), fill=WOOD_L + (255,), width=int(4 * SS))
+    d.line(S2(WX0, WY0, WX0, WY1), fill=WOOD_L + (255,), width=int(4 * SS))
+    d.rectangle(S2(WX0 - 22, WY1, WX1 + 22, WY1 + 22), fill=WOOD_L + (255,))
+    d.rectangle(S2(WX0 - 22, WY1 + 16, WX1 + 22, WY1 + 24), fill=WOOD_D + (255,))
 
 
-# --------------------------------------------------------------- the people
-def child(d, cx, base_y, s=1.0, arms=0.0, mouth=0.0, tear=0.0, tilt=0.0, bob=0.0,
-          blink=0.0, smile=0.0):
-    """the three-year-old: bare chest, white dhoti, topknot. (cx, base_y) = his feet."""
-    by = base_y + bob * 6 * s
-    hx = cx + tilt * 9 * s
-    # legs
-    for lx in (-22, 22):
-        d.line(Q(cx + lx * s, by - 84 * s, cx + lx * s, by), fill=CH_SKIN_D,
-               width=int(20 * s))
-    # dhoti with a gold hem
-    d.polygon(Q(cx - 44 * s, by - 134 * s, cx + 44 * s, by - 134 * s,
-                cx + 60 * s, by - 64 * s, cx - 60 * s, by - 64 * s), fill=DHOTI)
-    d.polygon(Q(cx - 57 * s, by - 82 * s, cx + 57 * s, by - 82 * s,
-                cx + 60 * s, by - 64 * s, cx - 60 * s, by - 64 * s), fill=DHOTI_D)
-    # torso
-    d.rounded_rectangle(Q(cx - 40 * s, by - 198 * s, cx + 40 * s, by - 120 * s),
-                        radius=int(26 * s), fill=CH_SKIN)
-    # arms
-    for sg in (-1, 1):
-        ax0, ay0 = cx + sg * 34 * s, by - 184 * s
-        ax1 = cx + sg * (54 + 46 * arms) * s
-        ay1 = by - (184 + 82 * arms) * s
-        d.line(Q(ax0, ay0, ax1, ay1), fill=CH_SKIN, width=int(19 * s))
-        d.ellipse(Q(ax1 - 13 * s, ay1 - 13 * s, ax1 + 13 * s, ay1 + 13 * s), fill=CH_SKIN)
-    # head
-    d.ellipse(Q(hx - 52 * s, by - 300 * s, hx + 52 * s, by - 196 * s), fill=CH_SKIN)
-    # hair cap + topknot
-    d.pieslice(Q(hx - 54 * s, by - 306 * s, hx + 54 * s, by - 214 * s), 180, 360, fill=HAIR)
-    d.ellipse(Q(hx - 19 * s, by - 332 * s, hx + 19 * s, by - 292 * s), fill=HAIR)
-    # eyes
-    for sg in (-1, 1):
-        ex = hx + sg * 22 * s
-        if blink > 0.5:
-            d.line(Q(ex - 10 * s, by - 246 * s, ex + 10 * s, by - 246 * s), fill=DARK,
-                   width=int(5 * s))
-        else:
-            d.ellipse(Q(ex - 9 * s, by - 256 * s, ex + 9 * s, by - 238 * s), fill=DARK)
-    # mouth
-    m = max(0.0, mouth)
-    if m > 0.06:
-        d.ellipse(Q(hx - 18 * s, by - 234 * s, hx + 18 * s, by - 234 * s + 30 * s * m),
-                  fill=(96, 30, 34))
-    elif smile > 0.5:
-        d.arc(Q(hx - 16 * s, by - 236 * s, hx + 16 * s, by - 210 * s), 20, 160,
-              fill=(120, 44, 36), width=int(5 * s))
-    else:
-        d.line(Q(hx - 12 * s, by - 222 * s, hx + 12 * s, by - 222 * s),
-               fill=(120, 44, 36), width=int(5 * s))
-    # tears
-    if tear > 0:
-        for sg in (-1, 1):
-            ty = by - 240 * s + tear * 46 * s
-            d.ellipse(Q(hx + sg * 30 * s - 6 * s, ty - 10 * s, hx + sg * 30 * s + 6 * s,
-                        ty + 10 * s), fill=(196, 236, 255))
+def wall_picture(d):
+    """a small framed picture on the left wall so it is not a blank slab"""
+    x0, y0, x1, y1 = 96, 640, 268, 826
+    d.rectangle(S2(x0 - 12, y0 - 12, x1 + 12, y1 + 12), fill=WOOD + (255,))
+    d.rectangle(S2(x0, y0, x1, y1), fill=(40, 54, 104, 255))
+    d.ellipse(S2(x0 + 52, y0 + 34, x0 + 104, y0 + 86), fill=(250, 236, 190, 255))  # moon
+    d.polygon(S2(x0, y1, x0 + 62, y1 - 74, x1, y1), fill=(30, 44, 88, 255))        # hills
+    d.polygon(S2(x0 + 96, y1, x0 + 140, y1 - 46, x1, y1), fill=(24, 36, 76, 255))
+    d.rectangle(S2(x0 - 4, y0 - 4, x1 + 4, y0), fill=WOOD_L + (255,))
 
 
-def father(d, cx, wl, s=1.0, arm=0.0, bob=0.0, tilt=0.0):
-    """a man bathing, chest-deep: (cx, wl) is the waterline under him."""
-    y = wl + bob * 5 * s
-    hx = cx + tilt * 8 * s
-    # chest and shoulders above the water
-    d.polygon(Q(cx - 68 * s, y, cx - 60 * s, y - 118 * s, cx + 60 * s, y - 118 * s,
-                cx + 68 * s, y), fill=CH_SKIN)
-    for sg in (-1, 1):
-        d.ellipse(Q(cx + sg * 58 * s - 30 * s, y - 138 * s, cx + sg * 58 * s + 30 * s,
-                    y - 88 * s), fill=CH_SKIN)
-    d.rectangle(Q(cx - 22 * s, y - 148 * s, cx + 22 * s, y - 114 * s), fill=CH_SKIN_D)
-    # head
-    d.ellipse(Q(hx - 52 * s, y - 252 * s, hx + 52 * s, y - 128 * s), fill=CH_SKIN)
-    # hair
-    d.pieslice(Q(hx - 54 * s, y - 260 * s, hx + 54 * s, y - 172 * s), 180, 360, fill=HAIR)
-    d.ellipse(Q(hx - 19 * s, y - 280 * s, hx + 19 * s, y - 248 * s), fill=HAIR)
-    # closed eyes, brows, moustache (he is deep in prayer)
-    for sg in (-1, 1):
-        ex = hx + sg * 20 * s
-        d.arc(Q(ex - 13 * s, y - 206 * s, ex + 13 * s, y - 184 * s), 10, 170,
-              fill=DARK, width=int(5 * s))
-        d.line(Q(ex - 14 * s, y - 218 * s, ex + 12 * s, y - 224 * s), fill=HAIR,
-               width=int(5 * s))
-    d.arc(Q(hx - 21 * s, y - 188 * s, hx + 21 * s, y - 158 * s), 20, 160, fill=HAIR,
-          width=int(9 * s))
-    # two-segment arms: elbows out, palms raised beside him, scooping the water up
-    hands = []
-    for sg in (-1, 1):
-        ex, ey = cx + sg * 104 * s, y - 150 * s
-        px, py = cx + sg * 116 * s, y - (196 + 74 * arm) * s
-        d.line(Q(cx + sg * 58 * s, y - 112 * s, ex, ey), fill=CH_SKIN, width=int(21 * s))
-        d.line(Q(ex, ey, px, py), fill=CH_SKIN, width=int(19 * s))
-        d.ellipse(Q(px - 18 * s, py - 18 * s, px + 18 * s, py + 18 * s), fill=CH_SKIN_D)
-        hands.append((px, py))
-    return hands
-
-
-def ripple(d, cx, cy, s, t, n=3):
-    """rings spreading on the water round a body"""
-    for k in range(n):
-        p = (t * 0.42 + k / n) % 1.0
-        rx = (96 + 150 * p) * s
-        ry = rx * 0.22
-        a = int(150 * (1 - p) ** 1.25)
-        if a > 6:
-            d.ellipse(Q(cx - rx, cy - ry, cx + rx, cy + ry),
-                      outline=(255, 232, 208, a), width=int(4 * max(1, s)))
-
-
-def splash(d, hands, t, s=1.0, n=8):
-    """droplets thrown up from the two raised palms"""
-    for hi, (hx, hy) in enumerate(hands):
-        for k in range(n):
-            p = ((t * 0.85) + k * 0.131 + hi * 0.07) % 1.0
-            ang = -math.pi / 2 + (k - 3.5) * 0.26 + (0.18 if hi else -0.18)
-            r = (30 + 130 * p) * s
-            x = hx + math.cos(ang) * r
-            y = hy - 18 * s + math.sin(ang) * r + 300 * p * p * s
-            a = int(230 * (1 - p) ** 1.15)
-            rr = (5 + 8 * (1 - p)) * s
-            if a > 8:
-                d.ellipse(Q(x - rr, y - rr, x + rr, y + rr), fill=(232, 242, 255, a))
-
-
-def cup(d, cx, cy, s=1.0):
-    """a golden cup (பொற்கிண்ணம்) of milk"""
-    w = 88 * s
-    d.polygon(Q(cx - w * 0.86, cy - 6 * s, cx + w * 0.86, cy - 6 * s,
-                cx + w * 0.52, cy + 62 * s, cx - w * 0.52, cy + 62 * s), fill=CUP_G)
-    d.ellipse(Q(cx - w * 0.52, cy + 44 * s, cx + w * 0.52, cy + 80 * s), fill=CUP_D)
-    d.ellipse(Q(cx - w * 0.9, cy - 30 * s, cx + w * 0.9, cy + 16 * s), fill=CUP_L)
-    d.ellipse(Q(cx - w * 0.72, cy - 24 * s, cx + w * 0.72, cy + 8 * s), fill=MILK)
-    d.arc(Q(cx - w * 0.9, cy - 30 * s, cx + w * 0.9, cy + 16 * s), 0, 180,
-          fill=CUP_D, width=int(5 * s))
-
-
-def uma_amma(d, cx, base_y, s=1.0, sway=0.0, reach=1.0, cup_dy=0.0, alpha=1.0):
-    """உமை அம்மை: maroon saree, gold crown, a golden cup held out to the child."""
-    a = int(255 * alpha)
-    if a < 8:
-        return
-    sw = sway * 6 * s
-    # saree
-    d.polygon(Q(cx - 74 * s, base_y - 340 * s, cx + 74 * s, base_y - 340 * s,
-                cx + 104 * s + sw, base_y, cx - 104 * s + sw, base_y), fill=MAROON + (a,))
-    d.polygon(Q(cx - 104 * s + sw, base_y - 34 * s, cx + 104 * s + sw, base_y - 34 * s,
-                cx + 104 * s + sw, base_y, cx - 104 * s + sw, base_y), fill=GOLD + (a,))
-    # pallu
-    d.polygon(Q(cx + 14 * s, base_y - 346 * s, cx + 70 * s, base_y - 286 * s,
-                cx + 92 * s + sw, base_y - 36 * s, cx + 40 * s + sw, base_y - 60 * s),
-              fill=MAROON_D + (a,))
-    d.line(Q(cx + 18 * s, base_y - 344 * s, cx + 80 * s + sw, base_y - 44 * s),
-           fill=GOLD + (a,), width=int(6 * s))
-    # torso + neck
-    d.rounded_rectangle(Q(cx - 58 * s, base_y - 404 * s, cx + 58 * s, base_y - 326 * s),
-                        radius=int(30 * s), fill=MAROON + (a,))
-    d.rectangle(Q(cx - 20 * s, base_y - 436 * s, cx + 20 * s, base_y - 398 * s),
-                fill=CH_SKIN + (a,))
-    # head
-    d.ellipse(Q(cx - 46 * s, base_y - 512 * s, cx + 46 * s, base_y - 386 * s),
-              fill=CH_SKIN + (a,))
-    # hair + bun
-    d.pieslice(Q(cx - 49 * s, base_y - 520 * s, cx + 49 * s, base_y - 414 * s), 180, 360,
-               fill=HAIR + (a,))
-    d.ellipse(Q(cx - 22 * s, base_y - 542 * s, cx + 22 * s, base_y - 500 * s),
-              fill=HAIR + (a,))
-    # gold crown (kireedam): band, tier, finial
-    d.rectangle(Q(cx - 36 * s, base_y - 528 * s, cx + 36 * s, base_y - 510 * s),
-                fill=CUP_L + (a,))
-    d.polygon(Q(cx - 30 * s, base_y - 528 * s, cx - 24 * s, base_y - 560 * s,
-                cx + 24 * s, base_y - 560 * s, cx + 30 * s, base_y - 528 * s),
-              fill=CUP_G + (a,))
-    d.rectangle(Q(cx - 26 * s, base_y - 566 * s, cx + 26 * s, base_y - 556 * s),
-                fill=CUP_L + (a,))
-    d.polygon(Q(cx - 14 * s, base_y - 566 * s, cx, base_y - 600 * s,
-                cx + 14 * s, base_y - 566 * s), fill=CUP_G + (a,))
-    # face
-    d.ellipse(Q(cx - 5 * s, base_y - 462 * s, cx + 5 * s, base_y - 452 * s),
-              fill=RED_PILL + (a,))
-    for sg in (-1, 1):
-        d.ellipse(Q(cx + sg * 19 * s - 8 * s, base_y - 448 * s, cx + sg * 19 * s + 8 * s,
-                    base_y - 432 * s), fill=DARK + (a,))
-    d.arc(Q(cx - 14 * s, base_y - 436 * s, cx + 14 * s, base_y - 410 * s), 20, 160,
-          fill=(120, 40, 30, a), width=int(4 * s))
-    # earrings + necklace
-    for sg in (-1, 1):
-        d.ellipse(Q(cx + sg * 40 * s - 9 * s, base_y - 440 * s, cx + sg * 40 * s + 9 * s,
-                    base_y - 414 * s), fill=GOLD + (a,))
-    d.arc(Q(cx - 26 * s, base_y - 416 * s, cx + 26 * s, base_y - 372 * s), 0, 180,
-          fill=GOLD + (a,), width=int(7 * s))
-    # the arm that holds the cup out to the child (she reaches to the left)
-    hx = cx - (86 + 92 * reach) * s
-    hy = base_y - (300 - 20 * reach) * s + cup_dy * s
-    d.line(Q(cx - 50 * s, base_y - 372 * s, hx, hy), fill=CH_SKIN + (a,),
-           width=int(20 * s))
-    # the other arm, down
-    d.line(Q(cx + 50 * s, base_y - 372 * s, cx + 78 * s, base_y - 276 * s),
-           fill=CH_SKIN + (a,), width=int(20 * s))
-    cup(d, hx, hy - 16 * s, s * 0.92)
-    return (hx, hy - 16 * s)
-
-
-def trident(d, cx, base_y, h=400, s=1.0):
-    """சூலம்: a tall trident standing on the water"""
-    d.line(Q(cx, base_y, cx, base_y - h), fill=CUP_G, width=int(11 * s))
-    d.ellipse(Q(cx - 26 * s, base_y - 14 * s, cx + 26 * s, base_y + 14 * s), fill=CUP_D)
-    ty = base_y - h
-    d.rectangle(Q(cx - 40 * s, ty - 16 * s, cx + 40 * s, ty + 4 * s), fill=CUP_D)
-    d.polygon(Q(cx - 15 * s, ty - 8 * s, cx, ty - 96 * s, cx + 15 * s, ty - 8 * s),
-              fill=CUP_L)
-    for sg in (-1, 1):
-        d.line(Q(cx + sg * 34 * s, ty - 6 * s, cx + sg * 34 * s, ty - 66 * s),
-               fill=CUP_L, width=int(11 * s))
-        d.polygon(Q(cx + sg * 34 * s - 13 * s, ty - 66 * s, cx + sg * 34 * s,
-                    ty - 104 * s, cx + sg * 34 * s + 13 * s, ty - 66 * s), fill=CUP_L)
-
-
-def music_note(d, cx, cy, s=1.0, a=255, col=NOTE_C):
-    """a quaver: head, stem, flag"""
-    r = 15 * s
-    d.ellipse(Q(cx - r, cy - r * 0.82, cx + r, cy + r * 0.82), fill=col + (a,))
-    d.line(Q(cx + r * 0.82, cy - r * 0.3, cx + r * 0.82, cy - r * 4.2), fill=col + (a,),
-           width=int(6 * s))
-    d.polygon(Q(cx + r * 0.82, cy - r * 4.2, cx + r * 3.0, cy - r * 3.1,
-                cx + r * 3.0, cy - r * 1.9, cx + r * 0.82, cy - r * 2.9), fill=col + (a,))
-
-
-def notes(d, cx, cy, t, n=5, s=1.0):
-    """song notes rising from the child's mouth"""
-    for k in range(n):
-        p = ((t * 0.52) + k / n) % 1.0
-        nx = cx + (k - (n - 1) / 2) * 52 + math.sin(p * 3.2 + k * 1.3) * (40 + 90 * p)
-        ny = cy - p * 470
-        a = int(255 * min(1.0, (1 - p) * 2.4) * min(1.0, p * 7))
-        if a > 8:
-            music_note(d, nx + 3, ny + 3, s, a // 3, (44, 26, 32))
-            music_note(d, nx, ny, s * (0.78 + 0.45 * p), a)
-
-
-def shimmer(img, t, y0, y1, n=20):
-    """light sliding on the tank surface"""
+def curtains(img, t):
+    """two drapes either side of the window, swaying a little"""
     d = ImageDraw.Draw(img, "RGBA")
-    span = max(1, y1 - y0)
-    for k in range(n):
-        yy = y0 + ((k * 61 + t * 30) % span)
-        xx = ((k * 137 + t * 62) % (W + 200)) - 100
-        ww = 60 + (k % 4) * 24
-        a = 55 + int(55 * (0.5 + 0.5 * math.sin(t * 2.0 + k)))
-        d.line((xx, yy, xx + ww, yy), fill=(255, 232, 206, a), width=4)
+    sw = math.sin(t * 1.1) * 9
+    for side in (0, 1):
+        if side == 0:
+            xa, xb = WX0 - 58, WX0 + 8
+        else:
+            xa, xb = WX1 - 8, WX1 + 58
+        top, bot = WY0 - 34, WY1 + 26
+        d.rectangle(S2(xa, top, xb, bot), fill=(96, 34, 62, 255))
+        for k in range(3):
+            fx = xa + 12 + k * 14
+            d.line(S2(fx, top, fx + sw * (0.4 + 0.3 * k), bot), fill=(72, 24, 46, 200),
+                   width=int(5 * SS))
+        d.rectangle(S2(min(xa, xb) - 6, top - 14, max(xa, xb) + 6, top), fill=WOOD_L + (255,))
+        d.rectangle(S2(min(xa, xb), bot, max(xa, xb), bot + 10), fill=(72, 24, 46, 255))
 
 
-# ------------------------------------------------------------ scene builders
-def scene1_base():
-    """hook: the wide tank - gopuram left, the setting sun, the child on the steps"""
-    im, d = new_art()
-    celestial(d, 800, 900, 96)
-    far_tree(d, 330, 1250, 74)
-    far_tree(d, 1000, 1250, 62)
-    far_bank(d, 1250)
-    gopuram(d, 200, 1250, 205, 420)
-    water(d, 1250, 1570, sun_x=800)
-    tank_steps(d, 1570)
+def bed_static(d):
+    # headboard
+    d.rounded_rectangle(S2(46, 930, 172, 1400), radius=int(34 * SS), fill=WOOD + (255,))
+    d.rounded_rectangle(S2(64, 960, 154, 1340), radius=int(22 * SS), fill=WOOD_D + (255,))
+    d.rounded_rectangle(S2(46, 930, 172, 1000), radius=int(34 * SS), fill=WOOD_L + (255,))
+    # legs + frame
+    d.rectangle(S2(96, 1380, 140, 1470), fill=WOOD_D + (255,))
+    d.rectangle(S2(700, 1380, 744, 1470), fill=WOOD_D + (255,))
+    d.rounded_rectangle(S2(60, 1206, 790, 1404), radius=int(18 * SS), fill=(84, 50, 40, 255))
+    d.rectangle(S2(74, 1230, 780, 1246), fill=WOOD_L + (255,))
+    # mattress + pillow
+    d.rounded_rectangle(S2(96, 1150, 776, 1236), radius=int(16 * SS), fill=SHEET + (255,))
+    d.rounded_rectangle(S2(96, 1206, 776, 1236), radius=int(12 * SS), fill=(208, 200, 192, 255))
+    d.rounded_rectangle(S2(168, 1052, 486, 1176), radius=int(34 * SS), fill=(244, 238, 230, 255))
+    d.rounded_rectangle(S2(168, 1130, 486, 1176), radius=int(24 * SS), fill=(224, 216, 208, 255))
+
+
+def table_lamp(d, lit):
+    # bedside table
+    d.rectangle(S2(806, 1250, 1000, 1284), fill=WOOD + (255,))
+    d.rectangle(S2(806, 1250, 1000, 1258), fill=WOOD_L + (255,))
+    d.rectangle(S2(822, 1284, 850, 1462), fill=WOOD_D + (255,))
+    d.rectangle(S2(956, 1284, 984, 1462), fill=WOOD_D + (255,))
+    d.rectangle(S2(850, 1300, 956, 1310), fill=(84, 50, 40, 255))
+    # lamp
+    d.ellipse(S2(842, 1226, 964, 1266), fill=WOOD_D + (255,))            # base
+    d.rectangle(S2(880, 1140, 926, 1240), fill=(196, 156, 92, 255))      # stem
+    shade = LAMP_SHADE_ON if lit else LAMP_SHADE_OFF
+    d.polygon(S2(846, 1046, 962, 1046, 996, 1148, 812, 1148), fill=shade + (255,))
+    d.line(S2(846, 1046, 962, 1046), fill=(255, 236, 190, 255) if lit else (150, 126, 112, 255),
+           width=int(5 * SS))
+    if lit:
+        d.ellipse(S2(866, 1128, 940, 1166), fill=(255, 246, 208, 255))
+    else:
+        d.ellipse(S2(866, 1128, 940, 1166), fill=(92, 74, 68, 255))
+
+
+def warm_overlay(im):
+    """a soft warm pool of lamp light over the whole room"""
+    w, h = im.size
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx = (xx - 900 * SS) / (1150 * SS)
+    dy = (yy - 1150 * SS) / (1250 * SS)
+    dd = np.clip(1 - np.sqrt(dx * dx + dy * dy), 0, 1) ** 1.9
+    arr = np.zeros((h, w, 4), np.uint8)
+    arr[..., 0], arr[..., 1], arr[..., 2] = 255, 178, 96
+    arr[..., 3] = (dd * 120).astype(np.uint8)
+    im.alpha_composite(Image.fromarray(arr, "RGBA"))
+
+
+def room_base(lit=False):
+    im0, d = room_img()
+    im = im0.convert("RGBA")
+    d = ImageDraw.Draw(im, "RGBA")
+    plank_floor(d)
+    rug(d)
+    wall_picture(d)
+    window(d)
+    bed_static(d)
+    table_lamp(d, lit)
+    if lit:
+        warm_overlay(im)
+        sp = GLOW_L
+        im.alpha_composite(sp, (int(900 * SS - sp.width / 2), int(1140 * SS - sp.height / 2)))
     return done(im)
 
 
-def scene2_base():
-    """setup: the father bathing in the tank, the child on the step at the right"""
-    im, d = new_art()
-    celestial(d, 770, 800, 90)
-    far_tree(d, 120, 1240, 62)
-    far_bank(d, 1240)
-    gopuram(d, 900, 1240, 195, 395)
-    water(d, 1240, 1920, sun_x=770)
-    step_block(d, 720, 1080, 1650)
-    return done(im)
+# ------------------------------------------------------------ the child
+def kid_head(r=96, eyes=0.0, smile=0.0, look=0.0):
+    """the child's head, drawn at 2x then shrunk; eyes open or shut."""
+    k = 2
+    n = int(r * 3.2) * k
+    c = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    cx = cy = n / 2
+    R = r * k
+    d.ellipse((cx - R, cy - R * 1.04, cx + R, cy + R * 0.98), fill=HAIR + (255,))
+    d.ellipse((cx - R * 0.86, cy - R * 0.78, cx + R * 0.86, cy + R * 0.94), fill=SKIN2 + (255,))
+    d.ellipse((cx - R * 0.92, cy - R * 1.04, cx + R * 0.92, cy - R * 0.20), fill=HAIR + (255,))
+    ey = cy + R * 0.14
+    for sx in (-1, 1):
+        ex = cx + sx * R * 0.34
+        if eyes > 0.5:
+            d.ellipse((ex - R * 0.17, ey - R * 0.19, ex + R * 0.17, ey + R * 0.19),
+                      fill=(250, 248, 244, 255))
+            d.ellipse((ex - R * 0.09 + look * R * 0.06, ey - R * 0.11,
+                       ex + R * 0.09 + look * R * 0.06, ey + R * 0.11), fill=DARK + (255,))
+        else:
+            d.arc((ex - R * 0.16, ey - R * 0.16, ex + R * 0.16, ey + R * 0.10),
+                  12, 168, fill=DARK + (255,), width=int(R * 0.07))
+    for sx in (-1, 1):
+        d.ellipse((cx + sx * R * 0.60 - R * 0.17, cy + R * 0.36 - R * 0.11,
+                   cx + sx * R * 0.60 + R * 0.17, cy + R * 0.36 + R * 0.11),
+                  fill=(214, 128, 92, 130))
+    my = cy + R * 0.52
+    if smile > 0.5:
+        d.arc((cx - R * 0.28, my - R * 0.24, cx + R * 0.28, my + R * 0.18),
+              18, 162, fill=DARK + (255,), width=int(R * 0.08))
+    else:
+        d.line((cx - R * 0.13, my, cx + R * 0.13, my), fill=DARK + (255,), width=int(R * 0.07))
+    return c.resize((n // k, n // k), Image.LANCZOS)
 
 
-def scene3_base():
-    """turn: Uma amma appears on the tank with the golden cup"""
-    im, d = new_art()
-    celestial(d, 400, 880, 88)
-    far_tree(d, 660, 1240, 70)
-    far_bank(d, 1240)
-    gopuram(d, 150, 1240, 170, 355)
-    water(d, 1240, 1920, sun_x=400)
-    step_block(d, 0, 430, 1700)          # the child stays on the bank, not on the water
-    return done(im)
+def kid(img, cx, cy, r=96, eyes=0.0, smile=0.0, tilt=0.0, look=0.0):
+    sp = kid_head(r, eyes, smile, look)
+    if abs(tilt) > 0.05:
+        sp = sp.rotate(tilt, resample=Image.BICUBIC)
+    img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy - sp.height / 2)))
 
 
-def scene4_base():
-    """moral: the child sings, the notes rise"""
-    im, d = new_art()
-    celestial(d, 250, 860, 92)
-    far_tree(d, 700, 1240, 66)
-    far_bank(d, 1240)
-    gopuram(d, 880, 1240, 200, 400)
-    water(d, 1240, 1620, sun_x=250)
-    tank_steps(d, 1620)
-    return done(im)
+def blanket(img, top_y, rise=0.0):
+    """the blanket: its top edge lifts and falls with the breath."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    x0, x1 = 250, 800
+    ty = top_y - rise
+    d.rounded_rectangle((x0, ty, x1, 1410), radius=34, fill=BLANKET + (255,))
+    d.rounded_rectangle((x0, ty, x1, ty + 40), radius=22, fill=BLANKET_L + (255,))
+    d.line((x0 + 26, ty + 96, x1 - 26, ty + 96), fill=(128, 46, 52, 255), width=7)
+    d.line((x0 + 26, ty + 132, x1 - 26, ty + 132), fill=(128, 46, 52, 255), width=5)
+    img.alpha_composite(lay)
 
 
-def scene5_base():
-    """end card: the tank pulled back - clean sky for the CTA block"""
-    im, d = new_art()
-    celestial(d, 860, 1300, 70)
-    far_tree(d, 430, 1510, 60)
-    far_tree(d, 660, 1510, 52)
-    far_bank(d, 1510)
-    gopuram(d, 190, 1510, 130, 250)
-    water(d, 1510, 1790, sun_x=860)
-    tank_steps(d, 1790)
-    return done(im)
+# ------------------------------------------------------------ the moonbeam
+def beam_layer(k=1.0):
+    """a soft, translucent shaft from the window down onto the bed and floor"""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    if k <= 0.01:
+        return lay
+    for i, (spread, a) in enumerate(((1.0, 24), (0.74, 28), (0.48, 34))):
+        x0a, x0b = WX0 + 26, WX1 - 26
+        xa = x0a - (x0a - 120) * spread
+        xb = x0b + (760 - x0b) * spread
+        pts = [(x0a, WY1 - 20), (x0b, WY1 - 20), (xb, 1560), (xa, 1560)]
+        d.polygon(pts, fill=(176, 200, 255, int(a * k)))
+    return lay
 
 
-def scene_bg():
-    return None
+def beam_dust(img, t, k=1.0):
+    if k <= 0.05:
+        return
+    d = ImageDraw.Draw(img, "RGBA")
+    rnd = random.Random(9)
+    for j in range(16):
+        px = rnd.uniform(0.05, 0.95)
+        py = rnd.uniform(0.0, 1.0)
+        p = (py + t * 0.06) % 1.0
+        x0 = WX0 + 26 + px * (WX1 - WX0 - 52)
+        x1 = 120 + px * 640
+        y0 = WY1 - 20
+        x = x0 + (x1 - x0) * p
+        y = y0 + (1560 - y0) * p
+        a = int(150 * k * (0.5 + 0.5 * math.sin(t * 2.4 + j * 1.9)))
+        r = 3 + (j % 3)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(214, 228, 255, a))
+
+
+def win_stars(img, t, k=1.0):
+    if k <= 0.01:
+        return
+    d = ImageDraw.Draw(img, "RGBA")
+    for i, (x, y, r) in enumerate(WIN_STARS):
+        tw = 0.45 + 0.55 * math.sin(t * (1.4 + (i % 5) * 0.4) + i * 1.7)
+        a = int(210 * k * max(0.0, tw))
+        if a > 4:
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 220, a))
+
+
+def moon_glow(img, t, k=1.0):
+    if k <= 0.02:
+        return
+    add_glow(img, GLOW_COOL, 912, 700, 0.42 * k * (0.85 + 0.15 * math.sin(t * 2.1)))
 
 
 # ------------------------------------------------------------------ text
@@ -1101,23 +842,23 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["குளக்கரையில் அழுகை", "'அப்பா! அப்பா!'"],
-    "b2": ["அப்பா குளிக்கப் போனார்", "கரையில் அழுத குழந்தை"],
-    "b3": ["உமை அம்மை வந்தாள்", "பொற்கிண்ணத்தில் பால்!"],
-    "b4": ["தூய உள்ளத்துக்கு", "அருள் நெருக்கம்!"],
+    "b1": ["இரவு விளக்கு அணைந்தது!", "இருட்டில் பயம்"],
+    "b2": ["தினமும் இரவு", "அந்த சின்ன விளக்கு"],
+    "b3": ["ஜன்னல் வழியே", "நிலா தெரிந்தது!"],
+    "b4": ["இருட்டில் பயமே இல்லை!", "பயம் மனதில் தான்"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
 L = {
-    "hook": hook_layer(TEXT["b1"], 94),
+    "hook": hook_layer(TEXT["b1"], 92),
     "b2": line_layer(TEXT["b2"], 74),
     "b3": line_layer(TEXT["b3"], 74),
-    "b4": line_layer(TEXT["b4"], 92, fill=ACCENT),
+    "b4": line_layer(TEXT["b4"], 88, fill=ACCENT),
     "end1": latin_layer(["New Shorts daily on YouTube"], 62),
     "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
     "end3": latin_layer(["Follow on Instagram"], 52),
     "end4": latin_layer(["@bossbaby25567"], 58, fill=ACCENT),
-    "end5": line_layer(["தினமும் புதிய கதைகள்"], 54, fill=SOFT),
+    "end5": line_layer(["தினமும் புதிய கதைகள்"], 54, fill=(232, 236, 255)),
 }
 
 
@@ -1133,22 +874,19 @@ def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
                         outline=(255, 120, 110, 255), width=4)
     f = F(LAT_B, int(size * k))
     tw = text_w(txt, f)
-    d.text((10 + (ww - tw) // 2 - f.getbbox(txt)[0], 10 + (hh - (f.getbbox(txt)[3] - f.getbbox(txt)[1])) // 2 - f.getbbox(txt)[1]),
+    d.text((10 + (ww - tw) // 2 - f.getbbox(txt)[0],
+            10 + (hh - (f.getbbox(txt)[3] - f.getbbox(txt)[1])) // 2 - f.getbbox(txt)[1]),
            txt, font=f, fill=WHITE + (255,))
     img.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
 
 
 BG = {}
-VEIL = Image.new("RGBA", (W, H), (255, 247, 226, 176))
+VEIL_DARK = Image.new("RGBA", (W, H), (6, 10, 28, 176))
 
 
 def build_bgs():
-    build_cloud_layer()
-    BG[1] = scene1_base()
-    BG[2] = scene2_base()
-    BG[3] = scene3_base()
-    BG[4] = scene4_base()
-    BG[5] = scene5_base()
+    BG["dark"] = room_base(False)
+    BG["lit"] = room_base(True)
 
 
 def blink_at(t, times, w=0.10):
@@ -1160,135 +898,90 @@ def frame(i):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
 
     if t < BEAT_T[1][0]:                                   # ---------- 1 hook
-        img.alpha_composite(BG[1])
-        draw_clouds(img, t)
-        birds(img, t)
-        stars(img, t, STARS1)
-        ambient(img, t)
-        shimmer(img, t, 1250, 1560)
-        d = ImageDraw.Draw(img, "RGBA")
-        # the child on the temple steps: arms thrown up, crying for his father
-        child(d, 520, 1660, 1.35, arms=0.74 + 0.26 * math.sin(t * 6.2),
-              mouth=0.70 + 0.28 * math.sin(t * 9.0), tear=(t * 0.9) % 1.0,
-              tilt=math.sin(t * 2.2) * 0.5, bob=math.sin(t * 3.1))
+        tl = t
+        k = 0.0
+        img.alpha_composite(BG["dark"])                    # the lamp is already out at frame 0
+        win_stars(img, t, 1.0)
+        moon_glow(img, t, 1.0)
+        curtains(img, t)
+        blanket(img, 1188, 8 * math.sin(t * 5.2))
+        kid(img, 330, 1046 + 3 * math.sin(t * 5.2), 96, eyes=1.0, smile=0.0,
+            tilt=-7 + 5 * math.sin(t * 2.6), look=1.0)
         img = camera(img, t)
-        centered(img, L["hook"], TEXT_AT)          # frame 0 is the thumbnail: no fade
+        centered(img, L["hook"], TEXT_AT)                  # frame 0 is the thumbnail: no fade
 
     elif t < BEAT_T[2][0]:                                 # ---------- 2 setup
-        img.alpha_composite(BG[2])
-        draw_clouds(img, t)
-        birds(img, t)
-        stars(img, t, STARS2)
-        ambient(img, t)
         tl = t - BEAT_T[1][0]
-        shimmer(img, t, 1240, 1900)
-        d = ImageDraw.Draw(img, "RGBA")
-        # the father scoops the tank water over himself - arms rise, splash, rings
-        arm = 0.5 + 0.5 * math.sin(tl * 2.9 - 0.5)
-        ripple(d, 400, 1562, 1.5, tl)
-        hands = father(d, 400, 1560, 1.5, arm=arm, bob=math.sin(tl * 1.5) * 0.6,
-                       tilt=math.sin(tl * 1.1) * 0.4)
-        splash(d, hands, tl, 1.5)
-        # the child on the stone landing, still crying
-        child(d, 890, 1650, 1.0, arms=0.80 + 0.20 * math.sin(tl * 5.2),
-              mouth=0.62 + 0.30 * math.sin(tl * 7.0), tear=(tl * 0.9) % 1.0,
-              tilt=math.sin(tl * 2.0) * 0.4, bob=math.sin(tl * 3.0))
+        img.alpha_composite(BG["lit"])
+        win_stars(img, t, 0.35)
+        curtains(img, t)
+        add_glow(img, GLOW_S, 900, 1120, 0.30 + 0.14 * math.sin(tl * 3.2))
+        br = math.sin(tl * 2.1)
+        blanket(img, 1188, 13 * br)
+        kid(img, 330, 1054 + 5 * br, 96, eyes=0.0, smile=1.0, tilt=4 + 2.5 * br)
         img = fade_in(camera(img, t), tl)
         beat_text(img, L["b2"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[3][0]:                                 # ---------- 3 turn
-        img.alpha_composite(BG[3])
-        draw_clouds(img, t)
-        birds(img, t)
-        stars(img, t, STARS2)
-        ambient(img, t)
         tl = t - BEAT_T[2][0]
-        shimmer(img, t, 1240, 1900)
-        app = ease_out(tl / 0.50)                       # she comes out of the light
-        add_glow(img, GLOW_L, 640, 1220, 0.52 * app * (0.85 + 0.15 * math.sin(tl * 2.4)))
-        d = ImageDraw.Draw(img, "RGBA")
-        trident(d, 940, 1760, 400, 1.0)
-        reach = 0.55 + 0.45 * ease_out((tl - 0.45) / 1.05)
-        cx_cup = uma_amma(d, 640, 1760, 1.15, sway=math.sin(tl * 1.7) * 0.5,
-                          reach=reach,
-                          cup_dy=-78 * (1 - ease_out((tl - 0.45) / 1.05)), alpha=app)
-        if cx_cup:
-            add_glow(img, GLOW_S, cx_cup[0], cx_cup[1],
-                     0.72 * app * (0.78 + 0.22 * math.sin(tl * 3.2)))
-        d = ImageDraw.Draw(img, "RGBA")
-        child(d, 215, 1700, 0.95, arms=0.45 + 0.30 * math.sin(tl * 3.4),
-              mouth=0.42 + 0.16 * math.sin(tl * 4.6), tear=0.35 + 0.4 * (1 - app),
-              tilt=-0.35, bob=math.sin(tl * 2.4))
+        img.alpha_composite(BG["dark"])
+        win_stars(img, t, 1.0)
+        moon_glow(img, t, 1.0 + 0.15 * tl)
+        curtains(img, t)
+        kb = ease_out(tl / 0.9)
+        img.alpha_composite(beam_layer(kb))
+        beam_dust(img, t, kb)
+        blanket(img, 1188, 3 + 9 * math.sin(tl * 2.0))
+        blink = 0.0 if (tl % 1.7) < 0.10 else 1.0
+        kid(img, 330, 1038 + 4 * math.sin(tl * 2.0), 96, eyes=blink, smile=0.0,
+            tilt=-9 + 5 * math.sin(tl * 1.6), look=1.0)
         img = fade_in(camera(img, t), tl)
         beat_text(img, L["b3"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[4][0]:                                 # ---------- 4 moral
-        img.alpha_composite(BG[4])
-        draw_clouds(img, t)
-        birds(img, t)
-        stars(img, t, STARS4)
-        ambient(img, t)
         tl = t - BEAT_T[3][0]
-        shimmer(img, t, 1240, 1610)
-        d = ImageDraw.Draw(img, "RGBA")
-        # the child sings: mouth opens, the notes rise
-        sing = 0.42 + 0.50 * abs(math.sin(tl * 5.0))
-        child(d, 470, 1700, 1.45, arms=0.30 + 0.22 * math.sin(tl * 3.0),
-              mouth=sing, smile=1.0, tilt=math.sin(tl * 2.0) * 0.35,
-              bob=math.sin(tl * 2.6) * 0.5)
-        notes(d, 470, 1300, tl, 5, 1.0)
+        img.alpha_composite(BG["dark"])
+        win_stars(img, t, 1.0)
+        moon_glow(img, t, 1.25)
+        curtains(img, t)
+        img.alpha_composite(beam_layer(1.0))
+        beam_dust(img, t, 1.0)
+        blanket(img, 1188, 4 + 11 * math.sin(tl * 2.2))
+        blink = 0.0 if (tl % 1.5) < 0.09 else 1.0
+        kid(img, 330, 1022 + 5 * math.sin(tl * 2.2), 100, eyes=blink, smile=1.0,
+            tilt=-6 + 6 * math.sin(tl * 2.4), look=1.0)
         img = fade_in(camera(img, t), tl)
         beat_text(img, L["b4"], TEXT_AT + 40, tl)
 
     else:                                                  # ---------- 5 end card
-        img.alpha_composite(BG[5])
         tl = t - BEAT_T[4][0]
-        draw_clouds(img, t)
-        birds(img, t)
-        stars(img, t, STARS1)
-        ambient(img, t)
-        shimmer(img, t, 1510, 1780)
-        d = ImageDraw.Draw(img, "RGBA")
-        child(d, 520, 1850, 0.85, arms=0.75 + 0.20 * math.sin(tl * 3.2),
-              mouth=0.45 + 0.20 * math.sin(tl * 4.4), smile=1.0,
-              bob=math.sin(tl * 2.4) * 0.5)
-        img.alpha_composite(VEIL)                 # the scene stays, veiled, behind the card
+        img.alpha_composite(BG["dark"])
+        win_stars(img, t, 1.0)
+        moon_glow(img, t, 1.2)
+        curtains(img, t)
+        img.alpha_composite(beam_layer(1.0))
+        blanket(img, 1188, 3)
+        kid(img, 330, 1022, 100, eyes=1.0, smile=1.0, tilt=-6, look=1.0)
+        img.alpha_composite(VEIL_DARK)                     # the room stays, veiled, behind the card
         img = fade_in(camera(img, t), tl, dur=0.20)
         e = ease_out(tl / 0.35)
-        centered(img, L["end1"], 380, dy=int(30 * (1 - e)), alpha=e)
+        centered(img, L["end1"], 205, dy=int(30 * (1 - e)), alpha=e)
         e2 = ease_out((tl - 0.25) / 0.30)
         if e2 > 0:
             k = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
-            pill(img, 540, 560, 560, 132, "SUBSCRIBE", size=54, k=k)
+            pill(img, 540, 365, 560, 132, "SUBSCRIBE", size=54, k=k)
         e3 = ease_out((tl - 0.55) / 0.30)
         if e3 > 0:
-            centered(img, L["end2"], 660, dy=int(24 * (1 - e3)), alpha=e3)
+            centered(img, L["end2"], 465, dy=int(24 * (1 - e3)), alpha=e3)
         e4 = ease_out((tl - 0.80) / 0.30)
         if e4 > 0:
-            centered(img, L["end3"], 800, dy=int(24 * (1 - e4)), alpha=e4)
-            centered(img, L["end4"], 880, dy=int(24 * (1 - e4)), alpha=e4)
+            centered(img, L["end3"], 585, dy=int(24 * (1 - e4)), alpha=e4)
+            centered(img, L["end4"], 661, dy=int(24 * (1 - e4)), alpha=e4)
         e5 = ease_out((tl - 1.05) / 0.30)
         if e5 > 0:
-            centered(img, L["end5"], 1020, dy=int(24 * (1 - e5)), alpha=e5)
+            centered(img, L["end5"], 772, dy=int(24 * (1 - e5)), alpha=e5)
 
     return img.convert("RGB")
-
-
-def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
-    """red SUBSCRIBE pill"""
-    ww, hh = int(w * k), int(h * k)
-    if ww < 10 or hh < 10:
-        return
-    lay = Image.new("RGBA", (ww + 20, hh + 20), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((10, 10, 10 + ww, 10 + hh), radius=hh // 2, fill=RED_PILL + (255,))
-    d.rounded_rectangle((10 + 6, 10 + 6, 10 + ww - 6, 10 + hh - 6), radius=hh // 2,
-                        outline=(255, 120, 110, 255), width=4)
-    f = F(LAT_B, int(size * k))
-    tw = text_w(txt, f)
-    d.text((10 + (ww - tw) // 2 - f.getbbox(txt)[0], 10 + (hh - (f.getbbox(txt)[3] - f.getbbox(txt)[1])) // 2 - f.getbbox(txt)[1]),
-           txt, font=f, fill=WHITE + (255,))
-    img.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
 
 
 def render_frames(a=0, b=NF):
@@ -1380,10 +1073,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "மூன்று வயது குழந்தை குளக்கரையில் அழுதது.",
-    "அப்பா குளிக்கப் போனார். கரையில் நின்ற குழந்தை அப்பா அப்பா என்று அழுதது.",
-    "உமை அம்மை வந்தாள். பொற்கிண்ணத்தில் பால் ஊட்டி, அழுகையைத் துடைத்தாள்.",
-    "தூய உள்ளத்துக்கு அருள் நெருக்கம். இதுவே ஞானப்பால்.",
+    "இரவு விளக்கு திடீர்னு அணைந்தது!",
+    "தினமும் இரவு அந்த சின்ன விளக்கு எரியும். அது இல்லாம தூக்கம் வராது.",
+    "அன்று இரவு விளக்கு அணைந்தது. ஜன்னல் வழியே நிலா தெரிந்தது.",
+    "இருட்டில் பயமே இல்லை. பயம் நம் மனதில் தான்.",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
