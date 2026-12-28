@@ -27,6 +27,12 @@ jobs:
       - name: Install python deps
         run: python -m pip install --quiet --upgrade pip pillow numpy onnxruntime
 
+      - name: Fetch the Thimir Cut display font (OFL 1.1) for the hook headline
+        run: |
+          mkdir -p fonts
+          curl -sSL -o fonts/ThimirCut-Bold.ttf https://raw.githubusercontent.com/fawzar/thimir-cut/main/fonts/ttf/ThimirCut-Bold.ttf
+          ls -la fonts
+
       - name: Fetch the Tamil voice model (indic-tiny-tts, CC-BY 4.0)
         run: |
           git clone --depth 1 https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil hf-tts
@@ -62,8 +68,7 @@ jobs:
 
       - name: Verify the file
         run: |
-          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate \
-            -of default=noprint_wrappers=1 out/story_short.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate             -of default=noprint_wrappers=1 out/story_short.mp4
           ffmpeg -hide_banner -i out/story_short.mp4 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
 
       - name: Upload the MP4
