@@ -8,9 +8,9 @@ on:
         required: true
         default: "velappan_well"
       duration:
-        description: "length in seconds (45-50)"
+        description: "length in seconds (38-50; the daily 11:00 Short is 40)"
         required: true
-        default: "48"
+        default: "40"
       seed:
         description: "random seed"
         required: false
