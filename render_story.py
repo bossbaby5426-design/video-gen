@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "night")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "golden")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -418,7 +418,7 @@ def birds(img, t):
     col = shade(GROUND, 0.45)
     for k in range(3):
         x = ((t * (70 + k * 18) + k * 460) % (W + 240)) - 120
-        y = 560 + k * 52 + math.sin(t * 1.7 + k) * 10
+        y = 660 + k * 46 + math.sin(t * 1.7 + k) * 10
         w = 16 + k * 4
         flap = math.sin(t * 9 + k * 1.7) * 0.55
         d.line((x - w, y - w * flap, x, y), fill=col + (200,), width=5)
@@ -491,322 +491,419 @@ def beat_text(img, layer, y, tl, dur=0.32):
 
 
 
-# ------------------------------------------------------ the night bedroom
-# One room, one stage, lit three ways: the lamp dies (hook), the lamp burns
-# warm (setup), the moon takes over (turn + moral). Everything the eye sees
-# is drawn here - wall gradient, plank floor, rug, window with its own
-# masked star field, curtains, bed, child, bedside table, lamp.
-
-WALL_TOP = (14, 18, 44)
-WALL_BOT = (32, 36, 78)
-FLOOR_TOP = (56, 36, 48)
-FLOOR_BOT = (28, 18, 28)
-FLOOR_Y = 1400
-WX0, WY0, WX1, WY1 = 652, 588, 1006, 1000
-GLASS = (22, 32, 72)
-WOOD, WOOD_D, WOOD_L = (116, 74, 48), (70, 44, 30), (156, 108, 72)
-BLANKET, BLANKET_L = (162, 62, 66), (208, 108, 110)
-SHEET = (238, 230, 218)
-SKIN2 = (190, 120, 80)
-LAMP_SHADE_OFF = (118, 96, 86)
-LAMP_SHADE_ON = (255, 224, 148)
-
-# the four glass panes (frame 26 px, mullion 14 px)
-PANES = [(678, 614, 822, 787), (836, 614, 980, 787),
-         (678, 801, 822, 974), (836, 801, 980, 974)]
+# ------------------------------------------------------- the pumpkin path
+# One golden-hour village path, four set-ups: the wolf and the tiger block
+# paatti (hook), paatti promises to come back fat (setup), the daughter
+# hands her the giant pumpkin (turn), the pumpkin rolls home while wolf and
+# tiger squabble over who gets her (moral).
 
 
-def S2(*v):
-    return tuple(int(x * SS) for x in v)
+def shade(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
 
 
-def _pane_stars(seed=5, per=7):
-    rnd = random.Random(seed)
-    pts = []
-    for (x0, y0, x1, y1) in PANES:
-        for _ in range(per):
-            pts.append((rnd.randint(x0 + 10, x1 - 10), rnd.randint(y0 + 10, y1 - 10),
-                        rnd.choice([2, 2, 3, 3, 4])))
-    return pts
+FIELD, FIELD_D = (178, 160, 84), (150, 130, 62)
+PATH_C, PATH_E = (198, 158, 106), (162, 122, 80)
+PATT_SARI, PATT_BORDER = (168, 60, 48), (240, 178, 60)
+PATT_HAIR = (242, 240, 230)
+DAU_SARI, DAU_BORDER = (56, 128, 96), (246, 198, 84)
+WOLF_C, WOLF_D, WOLF_L = (128, 132, 148), (70, 74, 94), (184, 188, 202)
+TIG_C, TIG_D, TIG_L = (226, 138, 46), (74, 40, 22), (252, 228, 178)
+PUMP_C, PUMP_D, PUMP_L = (232, 120, 34), (186, 82, 22), (255, 178, 78)
+PUMP_IN = (86, 40, 20)
+STEM_C = (98, 132, 54)
+WOOD_C = (116, 78, 44)
+TREE_G, TREE_GL, TRUNK = (104, 118, 58), (132, 146, 74), (108, 74, 46)
+PATH_TOP = 1252
+SKIN_P = (186, 122, 82)
 
 
-WIN_STARS = _pane_stars()
-GLOW_COOL = glow_sprite(260, (150, 176, 255), 2.6)
+def path_x(y):
+    """the left and right edge of the dirt path at height y."""
+    p = max(0.0, min(1.0, (y - PATH_TOP) / (H - PATH_TOP)))
+    return 512 + (262 - 512) * p, 566 + (826 - 566) * p
 
 
-def room_img():
-    """wall gradient down to the floor line, then the floor gradient."""
-    h, w = H * SS, W * SS
-    ys = np.arange(h, dtype=np.float32) / SS
-    t = np.clip(ys / FLOOR_Y, 0, 1)[:, None]
-    top = np.array(WALL_TOP, np.float32)
-    bot = np.array(WALL_BOT, np.float32)
-    col = (top * (1 - t) + bot * t).astype(np.uint8)
-    arr = np.zeros((h, w, 3), np.uint8)
-    arr[:] = col[:, None, :]
-    fy = int(FLOOR_Y * SS)
-    ft = np.clip((ys[fy:] - FLOOR_Y) / (H - FLOOR_Y), 0, 1)[:, None]
-    f0 = np.array(FLOOR_TOP, np.float32)
-    f1 = np.array(FLOOR_BOT, np.float32)
-    arr[fy:] = (f0 * (1 - ft) + f1 * ft).astype(np.uint8)[:, None, :]
-    im = Image.fromarray(arr, "RGB")
-    return im, ImageDraw.Draw(im, "RGBA")
+def grass_tuft(d, x, y, s, col):
+    for dx, dy, w in ((-10, 0, 0), (0, -6, 0), (11, 0, 0)):
+        d.line(S(x + dx, y, x + dx * 1.5 + dx, y - (26 + dy) * s), fill=col, width=int(5 * SS))
 
 
-def plank_floor(d):
-    rnd = random.Random(5)
-    d.rectangle(S2(0, FLOOR_Y - 26, W, FLOOR_Y), fill=(46, 50, 96, 255))
-    d.line(S2(0, FLOOR_Y - 26, W, FLOOR_Y - 26), fill=(62, 68, 122, 255), width=int(4 * SS))
-    y = FLOOR_Y
-    while y < H:
-        d.line(S2(0, y, W, y), fill=(24, 14, 22, 255), width=int(4 * SS))
-        x = rnd.randint(80, 260)
-        while x < W:
-            d.line(S2(x, y, x, min(H, y + 92)), fill=(24, 14, 22, 200), width=int(3 * SS))
-            x += rnd.randint(230, 400)
-        for _ in range(4):
-            gx = rnd.randint(0, W - 200)
-            gy = y + rnd.randint(14, 76)
-            d.line(S2(gx, gy, gx + rnd.randint(70, 180), gy),
-                   fill=(70, 46, 58, 130), width=int(2 * SS))
-        y += 92
-
-
-def rug(d):
-    cx, cy = 540, 1668
-    d.ellipse(S2(cx - 430, cy - 118, cx + 430, cy + 118), fill=(88, 44, 56, 255))
-    d.ellipse(S2(cx - 370, cy - 96, cx + 370, cy + 96), fill=(116, 60, 70, 255))
-    d.ellipse(S2(cx - 290, cy - 72, cx + 290, cy + 72), fill=(88, 44, 56, 255))
-    d.ellipse(S2(cx - 210, cy - 50, cx + 210, cy + 50), fill=(140, 78, 84, 255))
-    d.ellipse(S2(cx - 120, cy - 26, cx + 120, cy + 26), fill=(96, 50, 60, 255))
-    for k in range(-8, 9):                       # fringe
-        fx = cx + k * 54
-        d.line(S2(fx, cy - 122, fx, cy - 100), fill=(176, 132, 120, 200), width=int(4 * SS))
-
-
-def window(d):
-    # glass + the moon (the stars are drawn per frame, inside the panes only)
-    d.rectangle(S2(WX0 + 20, WY0 + 20, WX1 - 20, WY1 - 20), fill=GLASS + (255,))
-    mx, my, mr = 912, 700, 44
-    d.ellipse(S2(mx - mr, my - mr, mx + mr, my + mr), fill=CELESTIAL_COL + (255,))
-    d.ellipse(S2(mx - mr + 30, my - mr - 16, mx + mr + 30, my + mr - 16), fill=GLASS + (255,))
-    # frame: outer border, mullions, sill
-    d.rectangle(S2(WX0, WY0, WX1, WY0 + 26), fill=WOOD + (255,))
-    d.rectangle(S2(WX0, WY1 - 26, WX1, WY1), fill=WOOD + (255,))
-    d.rectangle(S2(WX0, WY0, WX0 + 26, WY1), fill=WOOD + (255,))
-    d.rectangle(S2(WX1 - 26, WY0, WX1, WY1), fill=WOOD + (255,))
-    cx, cy = (WX0 + WX1) // 2, (WY0 + WY1) // 2
-    d.rectangle(S2(cx - 7, WY0, cx + 7, WY1), fill=WOOD + (255,))
-    d.rectangle(S2(WX0, cy - 7, WX1, cy + 7), fill=WOOD + (255,))
-    d.line(S2(WX0, WY0, WX1, WY0), fill=WOOD_L + (255,), width=int(4 * SS))
-    d.line(S2(WX0, WY0, WX0, WY1), fill=WOOD_L + (255,), width=int(4 * SS))
-    d.rectangle(S2(WX0 - 22, WY1, WX1 + 22, WY1 + 22), fill=WOOD_L + (255,))
-    d.rectangle(S2(WX0 - 22, WY1 + 16, WX1 + 22, WY1 + 24), fill=WOOD_D + (255,))
-
-
-def wall_picture(d):
-    """a small framed picture on the left wall so it is not a blank slab"""
-    x0, y0, x1, y1 = 96, 640, 268, 826
-    d.rectangle(S2(x0 - 12, y0 - 12, x1 + 12, y1 + 12), fill=WOOD + (255,))
-    d.rectangle(S2(x0, y0, x1, y1), fill=(40, 54, 104, 255))
-    d.ellipse(S2(x0 + 52, y0 + 34, x0 + 104, y0 + 86), fill=(250, 236, 190, 255))  # moon
-    d.polygon(S2(x0, y1, x0 + 62, y1 - 74, x1, y1), fill=(30, 44, 88, 255))        # hills
-    d.polygon(S2(x0 + 96, y1, x0 + 140, y1 - 46, x1, y1), fill=(24, 36, 76, 255))
-    d.rectangle(S2(x0 - 4, y0 - 4, x1 + 4, y0), fill=WOOD_L + (255,))
-
-
-def curtains(img, t):
-    """two drapes either side of the window, swaying a little"""
-    d = ImageDraw.Draw(img, "RGBA")
-    sw = math.sin(t * 1.1) * 9
-    for side in (0, 1):
-        if side == 0:
-            xa, xb = WX0 - 58, WX0 + 8
-        else:
-            xa, xb = WX1 - 8, WX1 + 58
-        top, bot = WY0 - 34, WY1 + 26
-        d.rectangle(S2(xa, top, xb, bot), fill=(96, 34, 62, 255))
-        for k in range(3):
-            fx = xa + 12 + k * 14
-            d.line(S2(fx, top, fx + sw * (0.4 + 0.3 * k), bot), fill=(72, 24, 46, 200),
-                   width=int(5 * SS))
-        d.rectangle(S2(min(xa, xb) - 6, top - 14, max(xa, xb) + 6, top), fill=WOOD_L + (255,))
-        d.rectangle(S2(min(xa, xb), bot, max(xa, xb), bot + 10), fill=(72, 24, 46, 255))
-
-
-def bed_static(d):
-    # headboard
-    d.rounded_rectangle(S2(46, 930, 172, 1400), radius=int(34 * SS), fill=WOOD + (255,))
-    d.rounded_rectangle(S2(64, 960, 154, 1340), radius=int(22 * SS), fill=WOOD_D + (255,))
-    d.rounded_rectangle(S2(46, 930, 172, 1000), radius=int(34 * SS), fill=WOOD_L + (255,))
-    # legs + frame
-    d.rectangle(S2(96, 1380, 140, 1470), fill=WOOD_D + (255,))
-    d.rectangle(S2(700, 1380, 744, 1470), fill=WOOD_D + (255,))
-    d.rounded_rectangle(S2(60, 1206, 790, 1404), radius=int(18 * SS), fill=(84, 50, 40, 255))
-    d.rectangle(S2(74, 1230, 780, 1246), fill=WOOD_L + (255,))
-    # mattress + pillow
-    d.rounded_rectangle(S2(96, 1150, 776, 1236), radius=int(16 * SS), fill=SHEET + (255,))
-    d.rounded_rectangle(S2(96, 1206, 776, 1236), radius=int(12 * SS), fill=(208, 200, 192, 255))
-    d.rounded_rectangle(S2(168, 1052, 486, 1176), radius=int(34 * SS), fill=(244, 238, 230, 255))
-    d.rounded_rectangle(S2(168, 1130, 486, 1176), radius=int(24 * SS), fill=(224, 216, 208, 255))
-
-
-def table_lamp(d, lit):
-    # bedside table
-    d.rectangle(S2(806, 1250, 1000, 1284), fill=WOOD + (255,))
-    d.rectangle(S2(806, 1250, 1000, 1258), fill=WOOD_L + (255,))
-    d.rectangle(S2(822, 1284, 850, 1462), fill=WOOD_D + (255,))
-    d.rectangle(S2(956, 1284, 984, 1462), fill=WOOD_D + (255,))
-    d.rectangle(S2(850, 1300, 956, 1310), fill=(84, 50, 40, 255))
-    # lamp
-    d.ellipse(S2(842, 1226, 964, 1266), fill=WOOD_D + (255,))            # base
-    d.rectangle(S2(880, 1140, 926, 1240), fill=(196, 156, 92, 255))      # stem
-    shade = LAMP_SHADE_ON if lit else LAMP_SHADE_OFF
-    d.polygon(S2(846, 1046, 962, 1046, 996, 1148, 812, 1148), fill=shade + (255,))
-    d.line(S2(846, 1046, 962, 1046), fill=(255, 236, 190, 255) if lit else (150, 126, 112, 255),
-           width=int(5 * SS))
-    if lit:
-        d.ellipse(S2(866, 1128, 940, 1166), fill=(255, 246, 208, 255))
-    else:
-        d.ellipse(S2(866, 1128, 940, 1166), fill=(92, 74, 68, 255))
-
-
-def warm_overlay(im):
-    """a soft warm pool of lamp light over the whole room"""
-    w, h = im.size
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    dx = (xx - 900 * SS) / (1150 * SS)
-    dy = (yy - 1150 * SS) / (1250 * SS)
-    dd = np.clip(1 - np.sqrt(dx * dx + dy * dy), 0, 1) ** 1.9
-    arr = np.zeros((h, w, 4), np.uint8)
-    arr[..., 0], arr[..., 1], arr[..., 2] = 255, 178, 96
-    arr[..., 3] = (dd * 120).astype(np.uint8)
-    im.alpha_composite(Image.fromarray(arr, "RGBA"))
-
-
-def room_base(lit=False):
-    im0, d = room_img()
-    im = im0.convert("RGBA")
-    d = ImageDraw.Draw(im, "RGBA")
-    plank_floor(d)
-    rug(d)
-    wall_picture(d)
-    window(d)
-    bed_static(d)
-    table_lamp(d, lit)
-    if lit:
-        warm_overlay(im)
-        sp = GLOW_L
-        im.alpha_composite(sp, (int(900 * SS - sp.width / 2), int(1140 * SS - sp.height / 2)))
+def field_bg():
+    """the static golden-hour art: sky, sun, hills, fields, path, trees, hut."""
+    im, d = new_art()
+    celestial(d)
+    clouds(d, y0=40, seed=9, n=4)
+    # far hills behind the fields
+    d.polygon(S(0, HORIZON + 6, 0, 1108, 150, 1044, 330, 1086, 520, 1124, 760, 1094,
+                900, 1054, 1080, 1116, 1080, HORIZON + 6), fill=HILL2)
+    d.polygon(S(360, HORIZON + 6, 560, 1098, 760, 1152, 940, 1122, 1080, 1160,
+                1080, HORIZON + 6), fill=HILL1)
+    # the ground
+    d.rectangle(S(0, HORIZON, W, H), fill=GROUND)
+    # the two crop fields either side of the path
+    d.polygon(S(0, PATH_TOP, 512, PATH_TOP, 262, H, 0, H), fill=FIELD)
+    d.polygon(S(566, PATH_TOP, W, PATH_TOP, W, H, 826, H), fill=FIELD)
+    for i in range(10):
+        p = (i / 9.0) ** 1.45
+        y = PATH_TOP + 12 + (H - PATH_TOP) * p
+        xl, xr = path_x(y)
+        wdt = 4 + 12 * p
+        d.line(S(0, y, xl - 6, y), fill=FIELD_D, width=int(wdt * SS))
+        d.line(S(xr + 6, y, W, y), fill=FIELD_D, width=int(wdt * SS))
+    rnd = random.Random(21)
+    for _ in range(44):
+        y = rnd.uniform(PATH_TOP + 40, H - 30)
+        xl, xr = path_x(y)
+        x = rnd.choice([rnd.uniform(8, xl - 24), rnd.uniform(xr + 24, W - 8)])
+        grass_tuft(d, x, y, 0.5 + (y - PATH_TOP) / 900, shade(FIELD, 0.72))
+    # the dirt path, with its two soft edges and a few pebbles
+    d.polygon(S(512, PATH_TOP, 566, PATH_TOP, 826, H, 262, H), fill=PATH_C)
+    d.line(S(512, PATH_TOP, 262, H), fill=PATH_E, width=int(16 * SS))
+    d.line(S(566, PATH_TOP, 826, H), fill=PATH_E, width=int(16 * SS))
+    for _ in range(26):
+        y = rnd.uniform(PATH_TOP + 60, H - 20)
+        xl, xr = path_x(y)
+        x = rnd.uniform(xl + 20, xr - 20)
+        r = 4 + 8 * (y - PATH_TOP) / (H - PATH_TOP)
+        d.ellipse(S(x - r, y - r * 0.5, x + r, y + r * 0.5), fill=PATH_E)
+    # the far hut with its thatched roof
+    d.rectangle(S(646, 1186, 768, PATH_TOP + 4), fill=HUT_WALL)
+    d.polygon(S(626, 1190, 788, 1190, 707, 1112), fill=HUT_ROOF)
+    d.line(S(640, 1166, 776, 1166), fill=shade(HUT_ROOF, 0.8), width=int(6 * SS))
+    d.line(S(658, 1142, 758, 1142), fill=shade(HUT_ROOF, 0.8), width=int(6 * SS))
+    d.rectangle(S(692, 1214, 726, PATH_TOP + 4), fill=HUT_DOOR)
+    # the big tamarind on the left, the palm on the right
+    d.polygon(S(96, 1340, 150, 1340, 136, 1010, 104, 1010), fill=TRUNK)
+    for cx, cy, r in ((120, 940, 150), (10, 1010, 104), (236, 1004, 112),
+                      (120, 830, 108)):
+        d.ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=TREE_G)
+    for cx, cy, r in ((90, 900, 62), (190, 950, 56), (120, 800, 46)):
+        d.ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=TREE_GL)
+    d.polygon(S(962, 1344, 1002, 1344, 976, 1000, 946, 1004), fill=TRUNK)
+    for ang in (-1.35, -0.95, -0.5, 0.05, 0.5, 0.95, 1.35):
+        ex, ey = 960 + math.sin(ang) * 190, 990 - math.cos(ang) * 150
+        d.line(S(960, 1000, ex, ey), fill=shade(TREE_G, 0.92), width=int(20 * SS))
+        d.ellipse(S(ex - 46, ey - 34, ex + 46, ey + 34), fill=TREE_GL)
+    d.ellipse(S(938, 962, 984, 1004), fill=shade(TRUNK, 0.8))
+    # a small fence along the right edge of the path
+    for k in range(5):
+        y = 1400 + k * 104
+        xl, xr = path_x(y)
+        d.rectangle(S(xr + 26, y - 78, xr + 44, y + 10), fill=shade(WOOD_C, 1.05))
+    # the darker foot band at the very bottom
+    d.rectangle(S(0, 1868, W, H), fill=shade(GROUND, 0.86))
+    for _ in range(26):
+        grass_tuft(d, rnd.uniform(0, W), rnd.uniform(1872, H - 6), 1.0, shade(GROUND, 0.62))
     return done(im)
 
 
-# ------------------------------------------------------------ the child
-def kid_head(r=96, eyes=0.0, smile=0.0, look=0.0):
-    """the child's head, drawn at 2x then shrunk; eyes open or shut."""
+# ------------------------------------------------------------- sprites
+def _k(c, k):
+    return (int(round(c[0] * k)), int(round(c[1] * k)), int(round(c[2] * k)))
+
+
+def paatti_sprite(s=1.0, blink=0.0, smile=1.0, arm=0.0):
+    """the old woman, front view, walking stick in her right hand."""
     k = 2
-    n = int(r * 3.2) * k
-    c = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w, h = int(300 * s), int(470 * s)
+    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
-    cx = cy = n / 2
-    R = r * k
-    d.ellipse((cx - R, cy - R * 1.04, cx + R, cy + R * 0.98), fill=HAIR + (255,))
-    d.ellipse((cx - R * 0.86, cy - R * 0.78, cx + R * 0.86, cy + R * 0.94), fill=SKIN2 + (255,))
-    d.ellipse((cx - R * 0.92, cy - R * 1.04, cx + R * 0.92, cy - R * 0.20), fill=HAIR + (255,))
-    ey = cy + R * 0.14
-    for sx in (-1, 1):
-        ex = cx + sx * R * 0.34
-        if eyes > 0.5:
-            d.ellipse((ex - R * 0.17, ey - R * 0.19, ex + R * 0.17, ey + R * 0.19),
-                      fill=(250, 248, 244, 255))
-            d.ellipse((ex - R * 0.09 + look * R * 0.06, ey - R * 0.11,
-                       ex + R * 0.09 + look * R * 0.06, ey + R * 0.11), fill=DARK + (255,))
+    K = s * k
+    def P(x, y):
+        return (x * K, y * K)
+
+    def B(x0, y0, x1, y1):
+        return (x0 * K, y0 * K, x1 * K, y1 * K)
+
+    # stick
+    d.line([P(236, 196), P(250, 452)], fill=WOOD_C + (255,), width=int(13 * K))
+    d.ellipse(B(222, 180, 252, 210), fill=WOOD_C + (255,))
+    # feet
+    d.ellipse(B(112, 444, 160, 470), fill=SKIN_P + (255,))
+    d.ellipse(B(150, 444, 198, 470), fill=SKIN_P + (255,))
+    # sari body
+    d.polygon([P(96, 196), P(204, 196), P(238, 452), P(62, 452)], fill=PATT_SARI + (255,))
+    d.ellipse(B(62, 420, 238, 470), fill=PATT_SARI + (255,))
+    # pallu + border
+    d.polygon([P(196, 196), P(216, 198), P(248, 452), P(224, 452)], fill=PATT_BORDER + (255,))
+    d.rectangle(B(62, 424, 238, 452), fill=PATT_BORDER + (255,))
+    d.line([P(70, 424), P(230, 424)], fill=shade(PATT_SARI, 0.8) + (255,), width=int(5 * K))
+    # arms
+    ax = 20 * arm
+    d.line([P(100, 214), P(64, 300 - ax)], fill=PATT_SARI + (255,), width=int(22 * K))
+    d.ellipse(B(48, 288 - ax, 80, 320 - ax), fill=SKIN_P + (255,))
+    d.line([P(200, 214), P(236, 286)], fill=PATT_SARI + (255,), width=int(22 * K))
+    d.ellipse(B(222, 276, 254, 308), fill=SKIN_P + (255,))
+    # neck + head
+    d.rectangle(B(136, 168, 164, 200), fill=SKIN_P + (255,))
+    d.ellipse(B(100, 62, 200, 164), fill=PATT_HAIR + (255,))          # hair behind
+    d.ellipse(B(104, 70, 196, 164), fill=SKIN_P + (255,))             # face
+    d.ellipse(B(100, 58, 200, 108), fill=PATT_HAIR + (255,))          # hair cap
+    d.ellipse(B(182, 62, 226, 106), fill=PATT_HAIR + (255,))          # bun
+    # eyes
+    for sx in (-19, 19):
+        ex, ey = 150 + sx, 132
+        if blink > 0.5:
+            d.line([P(ex - 11, ey), P(ex + 11, ey)], fill=DARK + (255,), width=int(5 * K))
         else:
-            d.arc((ex - R * 0.16, ey - R * 0.16, ex + R * 0.16, ey + R * 0.10),
-                  12, 168, fill=DARK + (255,), width=int(R * 0.07))
-    for sx in (-1, 1):
-        d.ellipse((cx + sx * R * 0.60 - R * 0.17, cy + R * 0.36 - R * 0.11,
-                   cx + sx * R * 0.60 + R * 0.17, cy + R * 0.36 + R * 0.11),
-                  fill=(214, 128, 92, 130))
-    my = cy + R * 0.52
+            d.ellipse(B(ex - 9, ey - 10, ex + 9, ey + 10), fill=DARK + (255,))
+    d.ellipse(B(145, 110, 155, 120), fill=(178, 32, 32, 255))         # kumkum
+    d.arc(B(138, 134, 162, 156), 200, 340, fill=shade(SKIN_P, 0.72) + (255,), width=int(4 * K))
     if smile > 0.5:
-        d.arc((cx - R * 0.28, my - R * 0.24, cx + R * 0.28, my + R * 0.18),
-              18, 162, fill=DARK + (255,), width=int(R * 0.08))
+        d.arc(B(126, 142, 174, 174), 18, 162, fill=DARK + (255,), width=int(5 * K))
     else:
-        d.line((cx - R * 0.13, my, cx + R * 0.13, my), fill=DARK + (255,), width=int(R * 0.07))
-    return c.resize((n // k, n // k), Image.LANCZOS)
+        d.ellipse(B(138, 148, 162, 176), fill=DARK + (255,))
+    return c.resize((w, h), Image.LANCZOS)
 
 
-def kid(img, cx, cy, r=96, eyes=0.0, smile=0.0, tilt=0.0, look=0.0):
-    sp = kid_head(r, eyes, smile, look)
-    if abs(tilt) > 0.05:
-        sp = sp.rotate(tilt, resample=Image.BICUBIC)
-    img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy - sp.height / 2)))
+def daughter_sprite(s=1.0, blink=0.0, smile=1.0, reach=0.0):
+    """the daughter, green sari, holding the pumpkin out with both arms."""
+    k = 2
+    w, h = int(320 * s), int(510 * s)
+    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    K = s * k
+    def P(x, y):
+        return (x * K, y * K)
+
+    def B(x0, y0, x1, y1):
+        return (x0 * K, y0 * K, x1 * K, y1 * K)
+
+    d.ellipse(B(112, 484, 160, 510), fill=SKIN_P + (255,))
+    d.ellipse(B(152, 484, 200, 510), fill=SKIN_P + (255,))
+    d.polygon([P(96, 200), P(206, 200), P(244, 492), P(60, 492)], fill=DAU_SARI + (255,))
+    d.ellipse(B(60, 458, 244, 512), fill=DAU_SARI + (255,))
+    d.polygon([P(198, 200), P(218, 202), P(254, 492), P(230, 492)], fill=DAU_BORDER + (255,))
+    d.rectangle(B(60, 462, 244, 492), fill=DAU_BORDER + (255,))
+    # arms reaching out to her right (the pumpkin side)
+    ry = -16 * reach
+    d.line([P(196, 224), P(258, 300 + ry)], fill=DAU_SARI + (255,), width=int(24 * K))
+    d.ellipse(B(244, 290 + ry, 280, 326 + ry), fill=SKIN_P + (255,))
+    d.line([P(120, 224), P(190, 320 + ry)], fill=DAU_SARI + (255,), width=int(24 * K))
+    d.ellipse(B(178, 310 + ry, 212, 344 + ry), fill=SKIN_P + (255,))
+    # neck + head
+    d.rectangle(B(140, 170, 168, 204), fill=SKIN_P + (255,))
+    d.ellipse(B(96, 62, 212, 178), fill=HAIR + (255,))
+    d.ellipse(B(106, 80, 202, 174), fill=SKIN_P + (255,))
+    d.ellipse(B(98, 58, 210, 112), fill=HAIR + (255,))
+    d.ellipse(B(188, 60, 234, 108), fill=HAIR + (255,))
+    for jx, jy in ((202, 72), (218, 88), (196, 94)):                  # jasmine
+        d.ellipse(B(jx - 9, jy - 9, jx + 9, jy + 9), fill=(250, 246, 232, 255))
+    for sx in (-18, 18):
+        ex, ey = 154 + sx, 128
+        if blink > 0.5:
+            d.line([P(ex - 11, ey), P(ex + 11, ey)], fill=DARK + (255,), width=int(5 * K))
+        else:
+            d.ellipse(B(ex - 8, ey - 9, ex + 8, ey + 9), fill=DARK + (255,))
+    d.ellipse(B(148, 100, 160, 112), fill=(178, 32, 32, 255))
+    if smile > 0.5:
+        d.arc(B(128, 136, 180, 170), 18, 162, fill=DARK + (255,), width=int(5 * K))
+    return c.resize((w, h), Image.LANCZOS)
 
 
-def blanket(img, top_y, rise=0.0):
-    """the blanket: its top edge lifts and falls with the breath."""
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    x0, x1 = 250, 800
-    ty = top_y - rise
-    d.rounded_rectangle((x0, ty, x1, 1410), radius=34, fill=BLANKET + (255,))
-    d.rounded_rectangle((x0, ty, x1, ty + 40), radius=22, fill=BLANKET_L + (255,))
-    d.line((x0 + 26, ty + 96, x1 - 26, ty + 96), fill=(128, 46, 52, 255), width=7)
-    d.line((x0 + 26, ty + 132, x1 - 26, ty + 132), fill=(128, 46, 52, 255), width=5)
-    img.alpha_composite(lay)
+def beast_sprite(s=1.0, kind="wolf", mouth=0.0, tail=0.0, blink=0.0, flip=False):
+    """a side-on wolf or tiger, head on the left, legs to the ground."""
+    k = 2
+    w, h = int(620 * s), int(480 * s)
+    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    K = s * k
+
+    def P(x, y):
+        return (x * K, y * K)
+
+    def B(x0, y0, x1, y1):
+        return (x0 * K, y0 * K, x1 * K, y1 * K)
+
+    if kind == "tiger":
+        body, dark, light = TIG_C, TIG_D, TIG_L
+    else:
+        body, dark, light = WOLF_C, WOLF_D, WOLF_L
+
+    # tail behind the body
+    tx = 520 + 26 * math.sin(tail)
+    d.line([P(500, 250), P(tx, 132)], fill=body + (255,), width=int(46 * K))
+    d.ellipse(B(tx - 26, 104, tx + 26, 158), fill=light + (255,) if kind == "wolf" else body + (255,))
+    # legs
+    for x0, x1 in ((150, 214), (238, 302), (368, 432), (452, 516)):
+        d.rounded_rectangle(B(x0, 300, x1, 472), radius=int(26 * K), fill=body + (255,))
+        d.ellipse(B(x0 - 4, 448, x1 + 4, 478), fill=dark + (255,))
+    # body + belly
+    d.ellipse(B(110, 178, 540, 402), fill=body + (255,))
+    d.ellipse(B(180, 286, 500, 404), fill=light + (255,))
+    if kind == "tiger":
+        for x in (206, 268, 330, 392, 452):
+            d.line([P(x, 196), P(x - 16, 292)], fill=dark + (255,), width=int(18 * K))
+        for i in range(3):
+            d.line([P(500 - i * 6, 214 + i * 26), P(528 - i * 6, 214 + i * 26)],
+                   fill=dark + (255,), width=int(14 * K))
+    # head
+    d.ellipse(B(58, 118, 242, 302), fill=body + (255,))
+    d.ellipse(B(26, 220, 140, 318), fill=body + (255,))               # snout
+    d.ellipse(B(40, 254, 130, 314), fill=light + (255,))              # muzzle
+    d.ellipse(B(24, 238, 66, 272), fill=DARK + (255,))                # nose
+    for (ax, ay, bx, by, cxx, cyy) in ((84, 150, 128, 60, 160, 146),
+                                       (168, 138, 224, 66, 236, 158)):
+        d.polygon([P(ax, ay), P(bx, by), P(cxx, cyy)], fill=body + (255,))
+        d.polygon([P((ax + cxx) / 2 - 10, ay - 4), P(bx, by + 26),
+                   P((cxx + bx) / 2 + 6, cyy - 6)], fill=dark + (255,))
+    if kind == "tiger":
+        for yy in (150, 176, 202):
+            d.line([P(196, yy), P(232, yy + 10)], fill=dark + (255,), width=int(12 * K))
+    # eye + brow
+    if blink > 0.5:
+        d.line([P(112, 214), P(166, 214)], fill=DARK + (255,), width=int(8 * K))
+    else:
+        d.ellipse(B(112, 198, 166, 234), fill=(250, 248, 240, 255))
+        d.ellipse(B(126, 204, 152, 230), fill=DARK + (255,))
+    d.line([P(104, 186), P(172, 200)], fill=dark + (255,), width=int(11 * K))
+    # mouth
+    if mouth > 0.05:
+        d.polygon([P(44, 296), P(132, 296), P(96, 296 + 62 * mouth)], fill=(112, 30, 34, 255))
+        for tx0 in (56, 80, 104):
+            d.polygon([P(tx0, 296), P(tx0 + 16, 296), P(tx0 + 8, 316)], fill=(252, 250, 244, 255))
+    else:
+        d.arc(B(56, 262, 120, 312), 20, 160, fill=dark + (255,), width=int(7 * K))
+    out = c.resize((w, h), Image.LANCZOS)
+    return out.transpose(Image.FLIP_LEFT_RIGHT) if flip else out
 
 
-# ------------------------------------------------------------ the moonbeam
-def beam_layer(k=1.0):
-    """a soft, translucent shaft from the window down onto the bed and floor"""
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    if k <= 0.01:
-        return lay
-    for i, (spread, a) in enumerate(((1.0, 24), (0.74, 28), (0.48, 34))):
-        x0a, x0b = WX0 + 26, WX1 - 26
-        xa = x0a - (x0a - 120) * spread
-        xb = x0b + (760 - x0b) * spread
-        pts = [(x0a, WY1 - 20), (x0b, WY1 - 20), (xb, 1560), (xa, 1560)]
-        d.polygon(pts, fill=(176, 200, 255, int(a * k)))
-    return lay
+def pumpkin_sprite(r=210, rot=0.0, peek=1.0, bob=0.0):
+    """the giant pumpkin paatti hides in: rolling ribs + her head peeking out."""
+    k = 2
+    w, h = int(2.7 * r), int(2.6 * r)
+    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    K = k
+    cx, cy = 1.35 * r * K, 1.40 * r * K
+
+    def E(x0, y0, x1, y1, **kw):
+        d.ellipse((cx + x0 * r * K, cy + y0 * r * K, cx + x1 * r * K, cy + y1 * r * K), **kw)
+
+    E(-1.14, -0.92, 1.14, 0.94, fill=PUMP_C + (255,))
+    # ribs + sheen, drawn on their own layer and masked to the pumpkin body
+    rib = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rib)
+    for i in range(6):
+        ph = i * math.pi / 3 + rot
+        sx = math.sin(ph)
+        cw = abs(math.cos(ph))
+        if cw < 0.20:
+            continue
+        x = 0.80 * sx
+        ww = 0.30 * cw
+        rd.ellipse((cx + (x - ww) * r * K, cy - 0.88 * r * K,
+                    cx + (x + ww) * r * K, cy + 0.90 * r * K),
+                   outline=PUMP_D + (255,), width=int(max(6, 11 * cw) * K))
+    rd.ellipse((cx - 0.86 * r * K, cy - 0.80 * r * K,
+                cx - 0.20 * r * K, cy - 0.24 * r * K), fill=PUMP_L + (70,))
+    mask = Image.new("L", (w * k, h * k), 0)
+    ImageDraw.Draw(mask).ellipse((cx - 1.14 * r * K, cy - 0.92 * r * K,
+                                  cx + 1.14 * r * K, cy + 0.94 * r * K), fill=255)
+    c.alpha_composite(Image.composite(rib, Image.new("RGBA", rib.size, (0, 0, 0, 0)), mask))
+    # the cut hole on top and paatti peeking out
+    E(-0.42, -1.02, 0.42, -0.70, fill=PUMP_IN + (255,))
+    if peek > 0.05:
+        hy = -1.02 - 0.34 * peek - bob
+        d.ellipse((cx - 0.30 * r * K, cy + (hy - 0.22) * r * K,
+                   cx + 0.30 * r * K, cy + (hy + 0.40) * r * K), fill=SKIN_P + (255,))
+        d.ellipse((cx - 0.32 * r * K, cy + (hy - 0.30) * r * K,
+                   cx + 0.32 * r * K, cy + (hy - 0.02) * r * K), fill=PATT_HAIR + (255,))
+        for sx in (-0.15, 0.15):
+            d.ellipse((cx + (sx - 0.055) * r * K, cy + (hy + 0.06) * r * K,
+                       cx + (sx + 0.055) * r * K, cy + (hy + 0.19) * r * K), fill=DARK + (255,))
+        d.arc((cx - 0.14 * r * K, cy + (hy + 0.16) * r * K,
+               cx + 0.14 * r * K, cy + (hy + 0.32) * r * K),
+              18, 162, fill=DARK + (255,), width=int(5 * K))
+    # front lip of the hole over her chin
+    d.arc((cx - 0.42 * r * K, cy - 1.02 * r * K, cx + 0.42 * r * K, cy - 0.70 * r * K),
+          0, 180, fill=PUMP_C + (255,), width=int(13 * K))
+    # the cut stem, lying on the rim
+    d.line([(cx + 0.30 * r * K, cy - 0.94 * r * K), (cx + 0.52 * r * K, cy - 1.08 * r * K)],
+           fill=STEM_C + (255,), width=int(16 * K))
+    return c.resize((w, h), Image.LANCZOS)
 
 
-def beam_dust(img, t, k=1.0):
+def put(img, sp, cx, bottom):
+    img.alpha_composite(sp, (int(cx - sp.width / 2), int(bottom - sp.height)))
+
+
+def dust(img, cx, cy, t, k=1.0, back=1.0):
+    """little puffs kicked up behind the rolling pumpkin"""
+    d = ImageDraw.Draw(img, "RGBA")
+    for j in range(5):
+        p = ((t * 1.5) + j / 5.0) % 1.0
+        x = cx - back * (252 + p * 200)
+        y = cy + 62 - p * 40 - 16 * math.sin(p * 6 + j)
+        r = 14 + p * 40
+        a = int(160 * k * (1 - p))
+        if a > 4:
+            d.ellipse((x - r, y - r * 0.8, x + r, y + r * 0.8), fill=(244, 216, 168, a))
+
+
+def voice_marks(img, cx, cy, t, k=1.0, face=1):
+    """three small arcs from paatti's mouth while she talks"""
     if k <= 0.05:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    rnd = random.Random(9)
-    for j in range(16):
-        px = rnd.uniform(0.05, 0.95)
-        py = rnd.uniform(0.0, 1.0)
-        p = (py + t * 0.06) % 1.0
-        x0 = WX0 + 26 + px * (WX1 - WX0 - 52)
-        x1 = 120 + px * 640
-        y0 = WY1 - 20
-        x = x0 + (x1 - x0) * p
-        y = y0 + (1560 - y0) * p
-        a = int(150 * k * (0.5 + 0.5 * math.sin(t * 2.4 + j * 1.9)))
-        r = 3 + (j % 3)
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(214, 228, 255, a))
+    for j in range(3):
+        ph = (t * 2.2 + j * 0.33) % 1.0
+        rr = 26 + ph * 70
+        a = int(190 * (1 - ph) * k)
+        if a > 6:
+            d.arc((cx - rr, cy - rr, cx + rr, cy + rr),
+                  -32 if face > 0 else 148, 32 if face > 0 else 212,
+                  fill=(255, 250, 232, a), width=8)
 
 
-def win_stars(img, t, k=1.0):
-    if k <= 0.01:
+def angry_marks(img, cx, cy, t, k=1.0):
+    """the two little anger ticks over an arguing beast"""
+    if k <= 0.05:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    for i, (x, y, r) in enumerate(WIN_STARS):
-        tw = 0.45 + 0.55 * math.sin(t * (1.4 + (i % 5) * 0.4) + i * 1.7)
-        a = int(210 * k * max(0.0, tw))
-        if a > 4:
-            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 220, a))
+    j = 3 * math.sin(t * 14 + cx)
+    for sx in (-1, 1):
+        d.line((cx + sx * 20, cy - 34 + j, cx + sx * 6, cy - 6 + j),
+               fill=(214, 44, 36, int(230 * k)), width=9)
 
 
-def moon_glow(img, t, k=1.0):
-    if k <= 0.02:
-        return
-    add_glow(img, GLOW_COOL, 912, 700, 0.42 * k * (0.85 + 0.15 * math.sin(t * 2.1)))
+def boil_fields():
+    """four low-frequency 1-px displacement fields, cycled every third frame:
+    the hand-drawn 'line boil' that keeps the drawing alive between beats."""
+    rnd = np.random.default_rng(4242)
+    out = []
+    for _ in range(4):
+        fy = rnd.normal(0, 1.0, (20, 12))
+        fx = rnd.normal(0, 1.0, (20, 12))
+        ys = np.linspace(0, 19, H)
+        xs = np.linspace(0, 11, W)
+        y0 = np.floor(ys).astype(int)
+        x0 = np.floor(xs).astype(int)
+        y1 = np.minimum(y0 + 1, 19)
+        x1 = np.minimum(x0 + 1, 11)
+        wy = (ys - y0)[:, None]
+        wx = (xs - x0)[None, :]
+        dy = ((fy[y0][:, x0] * (1 - wx) + fy[y0][:, x1] * wx) * (1 - wy)
+              + (fy[y1][:, x0] * (1 - wx) + fy[y1][:, x1] * wx) * wy)
+        dx = ((fx[y0][:, x0] * (1 - wx) + fx[y0][:, x1] * wx) * (1 - wy)
+              + (fx[y1][:, x0] * (1 - wx) + fx[y1][:, x1] * wx) * wy)
+        yy = np.clip(np.arange(H)[:, None] + np.round(dy * 1.9).astype(np.int32), 0, H - 1)
+        xx = np.clip(np.arange(W)[None, :] + np.round(dx * 1.9).astype(np.int32), 0, W - 1)
+        out.append((yy * W + xx).astype(np.int32).ravel())
+    return out
+
+
+BOIL_IDX = None
+
+
+def boil(img, i):
+    global BOIL_IDX
+    if BOIL_IDX is None:
+        BOIL_IDX = boil_fields()
+    arr = np.asarray(img.convert("RGBA"))
+    flat = arr.reshape(-1, 4)[BOIL_IDX[(i // 3) % 4]]
+    return Image.fromarray(flat.reshape(H, W, 4), "RGBA")
 
 
 # ------------------------------------------------------------------ text
@@ -842,10 +939,10 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["இரவு விளக்கு அணைந்தது!", "இருட்டில் பயம்"],
-    "b2": ["தினமும் இரவு", "அந்த சின்ன விளக்கு"],
-    "b3": ["ஜன்னல் வழியே", "நிலா தெரிந்தது!"],
-    "b4": ["இருட்டில் பயமே இல்லை!", "பயம் மனதில் தான்"],
+    "b1": ["வழிமறித்தது", "ஓநாயும் புலியும்!"],
+    "b2": ["பாட்டி சொன்னாள்:", "கொழுகொழுவென வருவேன்!"],
+    "b3": ["மகள் கொடுத்தாள்", "பெரிய பூசணிக்காய்!"],
+    "b4": ["அறிவு தான்", "ஆபத்தில் காக்கும்!"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
@@ -858,7 +955,7 @@ L = {
     "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
     "end3": latin_layer(["Follow on Instagram"], 52),
     "end4": latin_layer(["@bossbaby25567"], 58, fill=ACCENT),
-    "end5": line_layer(["தினமும் புதிய கதைகள்"], 54, fill=(232, 236, 255)),
+    "end5": line_layer(["தினமும் புதிய கதைகள்"], 54, fill=SOFT),
 }
 
 
@@ -881,89 +978,87 @@ def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
 
 
 BG = {}
-VEIL_DARK = Image.new("RGBA", (W, H), (6, 10, 28, 176))
+VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
+            else Image.new("RGBA", (W, H), (6, 10, 28, 176)))
 
 
 def build_bgs():
-    BG["dark"] = room_base(False)
-    BG["lit"] = room_base(True)
-
-
-def blink_at(t, times, w=0.10):
-    return 1.0 if any(abs(t - bt) < w for bt in times) else 0.0
+    BG["wide"] = field_bg()
+    build_cloud_layer()
 
 
 def frame(i):
     t = i / FPS
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    img = BG["wide"].copy()
+    draw_clouds(img, t)
+    birds(img, t)
+    add_glow(img, GLOW_L, 300, 830, 0.26 + 0.05 * math.sin(t * 1.4))
 
     if t < BEAT_T[1][0]:                                   # ---------- 1 hook
-        tl = t
-        k = 0.0
-        img.alpha_composite(BG["dark"])                    # the lamp is already out at frame 0
-        win_stars(img, t, 1.0)
-        moon_glow(img, t, 1.0)
-        curtains(img, t)
-        blanket(img, 1188, 8 * math.sin(t * 5.2))
-        kid(img, 330, 1046 + 3 * math.sin(t * 5.2), 96, eyes=1.0, smile=0.0,
-            tilt=-7 + 5 * math.sin(t * 2.6), look=1.0)
-        img = camera(img, t)
+        bl = 1.0 if (t % 1.4) < 0.10 else 0.0
+        put(img, beast_sprite(0.72, "tiger", mouth=0.5 + 0.5 * math.sin(t * 5.0),
+                              tail=t * 4.2, blink=bl, flip=True), 304, 1628)
+        put(img, beast_sprite(0.72, "wolf", mouth=0.5 + 0.5 * math.sin(t * 4.4 + 1.0),
+                              tail=t * 3.6, blink=bl), 792, 1612)
+        put(img, paatti_sprite(0.95, blink=bl, smile=0.0), 540, 1592 + 5 * math.sin(t * 3.0))
+        img = camera(boil(img, i), t)
         centered(img, L["hook"], TEXT_AT)                  # frame 0 is the thumbnail: no fade
 
     elif t < BEAT_T[2][0]:                                 # ---------- 2 setup
         tl = t - BEAT_T[1][0]
-        img.alpha_composite(BG["lit"])
-        win_stars(img, t, 0.35)
-        curtains(img, t)
-        add_glow(img, GLOW_S, 900, 1120, 0.30 + 0.14 * math.sin(tl * 3.2))
-        br = math.sin(tl * 2.1)
-        blanket(img, 1188, 13 * br)
-        kid(img, 330, 1054 + 5 * br, 96, eyes=0.0, smile=1.0, tilt=4 + 2.5 * br)
-        img = fade_in(camera(img, t), tl)
+        bl = 1.0 if (t % 1.6) < 0.10 else 0.0
+        put(img, beast_sprite(0.56, "tiger", tail=t * 2.6, blink=bl, flip=True), 232, 1532)
+        put(img, beast_sprite(0.56, "wolf", tail=t * 2.2, blink=bl), 852, 1540)
+        s = 1.05
+        foot = 1650 + 6 * math.sin(t * 2.6)
+        put(img, paatti_sprite(s, blink=bl, smile=1.0, arm=1.0 + 0.6 * math.sin(t * 4.0)),
+            520, foot)
+        voice_marks(img, 520 + 96, foot - 470 * s + 150 * s, t, k=1.0, face=1)
+        img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[3][0]:                                 # ---------- 3 turn
         tl = t - BEAT_T[2][0]
-        img.alpha_composite(BG["dark"])
-        win_stars(img, t, 1.0)
-        moon_glow(img, t, 1.0 + 0.15 * tl)
-        curtains(img, t)
-        kb = ease_out(tl / 0.9)
-        img.alpha_composite(beam_layer(kb))
-        beam_dust(img, t, kb)
-        blanket(img, 1188, 3 + 9 * math.sin(tl * 2.0))
-        blink = 0.0 if (tl % 1.7) < 0.10 else 1.0
-        kid(img, 330, 1038 + 4 * math.sin(tl * 2.0), 96, eyes=blink, smile=0.0,
-            tilt=-9 + 5 * math.sin(tl * 1.6), look=1.0)
-        img = fade_in(camera(img, t), tl)
+        bl = 1.0 if (t % 1.5) < 0.10 else 0.0
+        pk = 0.45 + 0.55 * min(1.0, tl / 1.1)
+        dsp = daughter_sprite(1.0, blink=bl, smile=1.0,
+                              reach=1.0 + 0.5 * math.sin(t * 3.2)).transpose(Image.FLIP_LEFT_RIGHT)
+        put(img, dsp, 800, 1622)
+        sp = pumpkin_sprite(214, rot=0.0, peek=pk, bob=0.05 * math.sin(t * 3.4))
+        img.alpha_composite(sp, (int(382 - sp.width / 2),
+                                 int(1424 - sp.height / 2 + 6 * math.sin(t * 2.4))))
+        img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[4][0]:                                 # ---------- 4 moral
         tl = t - BEAT_T[3][0]
-        img.alpha_composite(BG["dark"])
-        win_stars(img, t, 1.0)
-        moon_glow(img, t, 1.25)
-        curtains(img, t)
-        img.alpha_composite(beam_layer(1.0))
-        beam_dust(img, t, 1.0)
-        blanket(img, 1188, 4 + 11 * math.sin(tl * 2.2))
-        blink = 0.0 if (tl % 1.5) < 0.09 else 1.0
-        kid(img, 330, 1022 + 5 * math.sin(tl * 2.2), 100, eyes=blink, smile=1.0,
-            tilt=-6 + 6 * math.sin(tl * 2.4), look=1.0)
-        img = fade_in(camera(img, t), tl)
+        hop = abs(math.sin(t * 6.5)) * 16
+        put(img, beast_sprite(0.52, "tiger", mouth=0.7, tail=t * 6.0, flip=True), 232, 1306 - hop)
+        put(img, beast_sprite(0.52, "wolf", mouth=0.7, tail=t * 5.0), 858, 1310 - hop)
+        angry_marks(img, 232 + 83, 1024 - hop, t)
+        angry_marks(img, 858 - 83, 1028 - hop, t)
+        px = 512 + 60 * ease_out(tl / 3.4)
+        py = 1528 - 12 * abs(math.sin(tl * 5.0))
+        dust(img, px, py + 120, t, k=0.95)
+        sp = pumpkin_sprite(215, rot=t * 5.0, peek=1.0, bob=0.04 * math.sin(t * 5.0))
+        img.alpha_composite(sp, (int(px - sp.width / 2), int(py - sp.height / 2)))
+        img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 40, tl)
 
     else:                                                  # ---------- 5 end card
         tl = t - BEAT_T[4][0]
-        img.alpha_composite(BG["dark"])
-        win_stars(img, t, 1.0)
-        moon_glow(img, t, 1.2)
-        curtains(img, t)
-        img.alpha_composite(beam_layer(1.0))
-        blanket(img, 1188, 3)
-        kid(img, 330, 1022, 100, eyes=1.0, smile=1.0, tilt=-6, look=1.0)
-        img.alpha_composite(VEIL_DARK)                     # the room stays, veiled, behind the card
-        img = fade_in(camera(img, t), tl, dur=0.20)
+        hop = abs(math.sin(t * 6.5)) * 12
+        put(img, beast_sprite(0.52, "tiger", mouth=0.7, tail=t * 6.0, flip=True), 232, 1306 - hop)
+        put(img, beast_sprite(0.52, "wolf", mouth=0.7, tail=t * 5.0), 858, 1310 - hop)
+        angry_marks(img, 232 + 83, 1024 - hop, t)
+        angry_marks(img, 858 - 83, 1028 - hop, t)
+        px = 572 + 14 * (t - BEAT_T[4][0])
+        py = 1528 - 10 * abs(math.sin(tl * 5.0))
+        dust(img, px, py + 120, t, k=0.8)
+        sp = pumpkin_sprite(215, rot=t * 5.0, peek=1.0, bob=0.04 * math.sin(t * 5.0))
+        img.alpha_composite(sp, (int(px - sp.width / 2), int(py - sp.height / 2)))
+        img.alpha_composite(VEIL_END)                      # the path stays, veiled, behind the card
+        img = fade_in(camera(boil(img, i), t), tl, dur=0.20)
         e = ease_out(tl / 0.35)
         centered(img, L["end1"], 205, dy=int(30 * (1 - e)), alpha=e)
         e2 = ease_out((tl - 0.25) / 0.30)
@@ -1073,10 +1168,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "இரவு விளக்கு திடீர்னு அணைந்தது!",
-    "தினமும் இரவு அந்த சின்ன விளக்கு எரியும். அது இல்லாம தூக்கம் வராது.",
-    "அன்று இரவு விளக்கு அணைந்தது. ஜன்னல் வழியே நிலா தெரிந்தது.",
-    "இருட்டில் பயமே இல்லை. பயம் நம் மனதில் தான்.",
+    "ஓநாயும் புலியும் பாட்டியை வழியில் மறித்தன!",
+    "பாட்டி சொன்னாள், என் மகள் வீட்டில் சாப்பிட்டு, கொழுகொழுவென திரும்பி வரேன்!",
+    "மகள் கொடுத்த பெரிய பூசணிக்காயில் பாட்டி உட்கார்ந்து உருண்டார்!",
+    "புலியும் ஓநாயும் சண்டை. அறிவு தான் ஆபத்தில் காக்கும்!",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
