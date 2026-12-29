@@ -1,354 +1,480 @@
 {
-  "note": "Minecraft-style isometric voxel Shorts (11:00 IST slot) - its OWN story bank. Never share a story with the story reels (story-ledger.json), the body explainers (body-topic-ledger.json) or the friend Short. One story a day, no subject repeated within 14 days. Each story: 6 beats (beats[0..4] = screen lines + spoken Tamil line; beats[5] = end card, only the spoken subscribe line). 'set' names the voxel scene the renderer builds for it - only sets that exist in render_voxel.py can be rendered.",
-  "used": [
+ "note": "Minecraft-style isometric voxel Shorts (11:00 IST slot) - its OWN story bank. Never share a story with the story reels (story-ledger.json), the body explainers (body-topic-ledger.json) or the friend Short. One story a day, no subject repeated within 14 days. Each story: 6 beats (beats[0..4] = screen lines + spoken Tamil line; beats[5] = end card, only the spoken subscribe line). 'set' names the voxel scene the renderer builds for it - only sets that exist in render_voxel.py can be rendered.",
+ "used": [
+  {
+   "date": "2026-12-28",
+   "id": "velappan_well",
+   "title": "விடாமுயற்சி வெற்றி தரும்",
+   "subject": "dry well, rock, spring"
+  },
+  {
+   "date": "2026-12-28",
+   "id": "kumaran_river",
+   "title": "நேர்மை சிறந்த பண்பு",
+   "subject": "woodcutter, river, golden axe, silver axe, iron axe"
+  }
+ ],
+ "stories": [
+  {
+   "id": "velappan_well",
+   "set": "well",
+   "title": "விடாமுயற்சி வெற்றி தரும்",
+   "subject": "dry well, rock, spring",
+   "moral": "விடாமுயற்சி வெற்றி தரும்.",
+   "beats": [
     {
-      "date": "2026-12-28",
-      "id": "velappan_well",
-      "title": "விடாமுயற்சி வெற்றி தரும்",
-      "subject": "dry well, rock, spring"
+     "screen": [
+      "இரண்டு மாதம்",
+      "ஒரே பாறை!"
+     ],
+     "vo": "இரண்டு மாதம், ஒரே பாறையை வெட்டினார்! ஊரே சிரித்தது."
     },
     {
-      "date": "2026-12-28",
-      "id": "kumaran_river",
-      "title": "நேர்மை சிறந்த பண்பு",
-      "subject": "woodcutter, river, golden axe, silver axe, iron axe"
+     "screen": [
+      "ஊரின் கிணறு வறண்டது",
+      "அடியில் பெரிய பாறை"
+     ],
+     "vo": "ஊரின் கிணறு வறண்டு போனது. கிணற்றடியில் ஒரு பெரிய பாறை. அதை வெட்டினா தண்ணீர் வரும் என்றார் வேலப்பன்."
+    },
+    {
+     "screen": [
+      "தினமும் வெட்டினார்",
+      "ஊரே சிரித்தது"
+     ],
+     "vo": "தினமும் காலையில் இறங்கி, பாறையை வெட்டினார். காலையிலிருந்து மாலை வரை. ஊரே சிரித்தது."
+    },
+    {
+     "screen": [
+      "பாறை உடைந்தது!",
+      "ஊற்று பீறிட்டது!"
+     ],
+     "vo": "ஒரு நாள் பாறை உடைந்தது! உள்ளே இருந்து ஊற்று பீறிட்டது!"
+    },
+    {
+     "screen": [
+      "விடாமுயற்சி வெற்றி தரும்!",
+      "கிணறு நிறைந்தது!"
+     ],
+     "vo": "கிணறு முழுக்க தண்ணீர். சிரித்தவர்கள் வாய் அடங்கியது. விடாமுயற்சி வெற்றி தரும்!"
+    },
+    {
+     "screen": [],
+     "vo": "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
     }
-  ],
-  "stories": [
+   ]
+  },
+  {
+   "id": "three_wells",
+   "set": "well",
+   "title": "ஒரே இடத்தில் தோண்டு",
+   "subject": "three shallow wells, one deep well, spring",
+   "moral": "ஒரே இடத்தில் தொடர்ந்து உழைத்தால் வெற்றி.",
+   "beats": [
     {
-      "id": "velappan_well",
-      "set": "well",
-      "title": "விடாமுயற்சி வெற்றி தரும்",
-      "subject": "dry well, rock, spring",
-      "moral": "விடாமுயற்சி வெற்றி தரும்.",
-      "beats": [
-        {
-          "screen": [
-            "இரண்டு மாதம்",
-            "ஒரே பாறை!"
-          ],
-          "vo": "இரண்டு மாதம், ஒரே பாறையை வெட்டினார்! ஊரே சிரித்தது."
-        },
-        {
-          "screen": [
-            "ஊரின் கிணறு வறண்டது",
-            "அடியில் பெரிய பாறை"
-          ],
-          "vo": "ஊரின் கிணறு வறண்டு போனது. கிணற்றடியில் ஒரு பெரிய பாறை. அதை வெட்டினா தண்ணீர் வரும் என்றார் வேலப்பன்."
-        },
-        {
-          "screen": [
-            "தினமும் வெட்டினார்",
-            "ஊரே சிரித்தது"
-          ],
-          "vo": "தினமும் காலையில் இறங்கி, பாறையை வெட்டினார். காலையிலிருந்து மாலை வரை. ஊரே சிரித்தது."
-        },
-        {
-          "screen": [
-            "பாறை உடைந்தது!",
-            "ஊற்று பீறிட்டது!"
-          ],
-          "vo": "ஒரு நாள் பாறை உடைந்தது! உள்ளே இருந்து ஊற்று பீறிட்டது!"
-        },
-        {
-          "screen": [
-            "விடாமுயற்சி வெற்றி தரும்!",
-            "கிணறு நிறைந்தது!"
-          ],
-          "vo": "கிணறு முழுக்க தண்ணீர். சிரித்தவர்கள் வாய் அடங்கியது. விடாமுயற்சி வெற்றி தரும்!"
-        },
-        {
-          "screen": [],
-          "vo": "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
-        }
-      ]
+     "screen": [
+      "மூன்று கிணறு",
+      "தண்ணீர் இல்லை!"
+     ],
+     "vo": "மூன்று கிணறு வெட்டியும் தண்ணீர் வரல!"
     },
     {
-      "id": "three_wells",
-      "set": "well",
-      "title": "ஒரே இடத்தில் தோண்டு",
-      "subject": "three shallow wells, one deep well, spring",
-      "moral": "ஒரே இடத்தில் தொடர்ந்து உழைத்தால் வெற்றி.",
-      "beats": [
-        {
-          "screen": [
-            "மூன்று கிணறு",
-            "தண்ணீர் இல்லை!"
-          ],
-          "vo": "மூன்று கிணறு வெட்டியும் தண்ணீர் வரல!"
-        },
-        {
-          "screen": [
-            "20 அடி...",
-            "விட்டுட்டான்"
-          ],
-          "vo": "முதல் கிணத்துல இருபது அடி. தண்ணீர் வரலன்னு விட்டுட்டான்."
-        },
-        {
-          "screen": [
-            "30 அடி, 50 அடி",
-            "அங்கயும் அதே!"
-          ],
-          "vo": "ரெண்டாவது கிணத்துல முப்பது அடி. மூணாவது கிணத்துல ஐம்பது அடி. எதுலயும் தண்ணீர் இல்ல."
-        },
-        {
-          "screen": [
-            "கிழவர் சொன்னார்:",
-            "ஒரே இடத்தில் தோண்டு!"
-          ],
-          "vo": "அப்போ ஒரு கிழவர், எல்லாத்தையும் ஒரே இடத்துல வெட்டியிருந்தா, தண்ணீர் வந்திருக்கும் என்றார்."
-        },
-        {
-          "screen": [
-            "மீண்டும் இறங்கினான்...",
-            "ஊற்று பீறிட்டது!"
-          ],
-          "vo": "திரும்பவும் முதல் கிணத்துல இறங்கினான். தொடர்ந்து வெட்டினான். ஊற்று பீறிட்டது!"
-        },
-        {
-          "screen": [],
-          "vo": "ஒரே இடத்தில் தொடர்ந்து உழைத்தால் வெற்றி. தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
-        }
-      ]
+     "screen": [
+      "20 அடி...",
+      "விட்டுட்டான்"
+     ],
+     "vo": "முதல் கிணத்துல இருபது அடி. தண்ணீர் வரலன்னு விட்டுட்டான்."
     },
     {
-      "id": "seed_tree",
-      "set": "garden",
-      "title": "ஒரு விதை, ஒரு மரம்",
-      "subject": "boy plants a mango seed, tree grows",
-      "moral": "இன்று நட்ட விதை, நாளை நிழல் தரும்.",
-      "beats": [
-        {
-          "screen": [
-            "ஒரு சிறுவன்",
-            "ஒரு விதை!"
-          ],
-          "vo": "ஒரு சிறுவன், கையில் ஒரு மாம்பழ விதை!"
-        },
-        {
-          "screen": [
-            "குழி தோண்டி",
-            "விதையை நட்டான்"
-          ],
-          "vo": "குழி தோண்டி, அந்த விதையை நட்டான்."
-        },
-        {
-          "screen": [
-            "தினமும் தண்ணீர்",
-            "ஊற்றினான்"
-          ],
-          "vo": "தினமும் தண்ணீர் ஊற்றி பராமரித்தான். ஊரே சிரித்தது!"
-        },
-        {
-          "screen": [
-            "ஆண்டுகள் கடந்தன...",
-            "முளைத்தது ஒரு மரம்!"
-          ],
-          "vo": "ஆண்டுகள் கடந்தன. விதை முளைத்து ஒரு பெரிய மரமே ஆனது!"
-        },
-        {
-          "screen": [
-            "நிழல், பழம், பறவைகள்",
-            "எல்லோருக்கும்!"
-          ],
-          "vo": "நிழல், பழம், பறவைகள் — எல்லோருக்கும்!"
-        },
-        {
-          "screen": [],
-          "vo": "இன்று நட்ட விதை, நாளை நிழல் தரும். தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
-        }
-      ],
-      "sfx": [
-        {
-          "t": 7.8,
-          "kind": "dig"
-        },
-        {
-          "t": 9.0,
-          "kind": "dig"
-        },
-        {
-          "t": 10.2,
-          "kind": "dig"
-        },
-        {
-          "t": 11.4,
-          "kind": "dig"
-        },
-        {
-          "t": 12.6,
-          "kind": "dig"
-        },
-        {
-          "t": 14.4,
-          "kind": "water"
-        },
-        {
-          "t": 16.2,
-          "kind": "water"
-        },
-        {
-          "t": 18.2,
-          "kind": "water"
-        },
-        {
-          "t": 20.2,
-          "kind": "water"
-        },
-        {
-          "t": 3.0,
-          "kind": "bird"
-        },
-        {
-          "t": 24.5,
-          "kind": "bird"
-        },
-        {
-          "t": 30.5,
-          "kind": "bird"
-        },
-        {
-          "t": 36.5,
-          "kind": "bird"
-        }
-      ]
+     "screen": [
+      "30 அடி, 50 அடி",
+      "அங்கயும் அதே!"
+     ],
+     "vo": "ரெண்டாவது கிணத்துல முப்பது அடி. மூணாவது கிணத்துல ஐம்பது அடி. எதுலயும் தண்ணீர் இல்ல."
     },
     {
-      "id": "kumaran_river",
-      "set": "river",
-      "title": "நேர்மை சிறந்த பண்பு",
-      "subject": "woodcutter, river, golden axe, silver axe, iron axe",
-      "moral": "நேர்மை சிறந்த பண்பு.",
-      "cast": [
-        {
-          "id": "kumaran",
-          "name": "குமரன்",
-          "role": "woodcutter",
-          "look": "40s village man, saffron turban, maroon shirt, white veshti, black moustache, swings an iron axe",
-          "voice": "male",
-          "speed": 0.97
-        },
-        {
-          "id": "devadhai",
-          "name": "நதித் தேவதை",
-          "role": "river goddess",
-          "look": "tall woman rising out of the river, magenta sari with a gold border, long black hair, gold crown, holds a golden axe",
-          "voice": "female",
-          "speed": 1.02
-        }
-      ],
-      "beats": [
-        {
-          "screen": [
-            "கோடரி ஆற்றில்",
-            "விழுந்தது!"
-          ],
-          "vo": "கோடரி ஆற்றில் விழுந்தது! அது தண்ணீரில் போய்விட்டது!",
-          "speaker": "kumaran"
-        },
-        {
-          "screen": [
-            "குமரன் விறகு வெட்டினான்",
-            "கோடரி நழுவி விழுந்தது"
-          ],
-          "vo": "குமரன் காட்டில் விறகு வெட்டினான். திடீர்னு கோடரி கையிலிருந்து நழுவி ஆற்றில் விழுந்தது!",
-          "speaker": "kumaran"
-        },
-        {
-          "screen": [
-            "தண்ணீரில் தேவதை!",
-            "தங்கக் கோடரி காட்டினாள்"
-          ],
-          "vo": "அப்போ தண்ணீரிலிருந்து ஒரு தேவதை எழுந்தாள். இது உன் கோடரியா? என்று தங்கக் கோடரியைக் காட்டினாள்.",
-          "speaker": "devadhai"
-        },
-        {
-          "screen": [
-            "அது என் கோடரி இல்லை!",
-            "என் இரும்புக் கோடரி தான்!"
-          ],
-          "vo": "இல்லை! அது என் கோடரி இல்லை. என் இரும்புக் கோடரி தான் என் கோடரி!",
-          "speaker": "kumaran"
-        },
-        {
-          "screen": [
-            "நேர்மைக்கு பரிசு",
-            "மூன்றும் அவனுக்கே!"
-          ],
-          "vo": "நேர்மைக்கு பரிசு! தேவதை மூன்று கோடரியையும் அவனுக்கே கொடுத்தாள்!",
-          "speaker": "devadhai"
-        },
-        {
-          "screen": [],
-          "vo": "நேர்மை சிறந்த பண்பு. தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
-          "speaker": "kumaran"
-        }
-      ],
-      "sfx": [
-        {
-          "t": 0.9,
-          "kind": "dig"
-        },
-        {
-          "t": 5.9,
-          "kind": "dig"
-        },
-        {
-          "t": 6.9,
-          "kind": "dig"
-        },
-        {
-          "t": 7.9,
-          "kind": "dig"
-        },
-        {
-          "t": 8.9,
-          "kind": "dig"
-        },
-        {
-          "t": 11.3,
-          "kind": "water"
-        },
-        {
-          "t": 13.9,
-          "kind": "water"
-        },
-        {
-          "t": 15.6,
-          "kind": "bird"
-        },
-        {
-          "t": 24.0,
-          "kind": "bird"
-        },
-        {
-          "t": 30.0,
-          "kind": "bird"
-        }
-      ]
+     "screen": [
+      "கிழவர் சொன்னார்:",
+      "ஒரே இடத்தில் தோண்டு!"
+     ],
+     "vo": "அப்போ ஒரு கிழவர், எல்லாத்தையும் ஒரே இடத்துல வெட்டியிருந்தா, தண்ணீர் வந்திருக்கும் என்றார்."
+    },
+    {
+     "screen": [
+      "மீண்டும் இறங்கினான்...",
+      "ஊற்று பீறிட்டது!"
+     ],
+     "vo": "திரும்பவும் முதல் கிணத்துல இறங்கினான். தொடர்ந்து வெட்டினான். ஊற்று பீறிட்டது!"
+    },
+    {
+     "screen": [],
+     "vo": "ஒரே இடத்தில் தொடர்ந்து உழைத்தால் வெற்றி. தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
     }
-  ],
-  "planned": [
+   ]
+  },
+  {
+   "id": "seed_tree",
+   "set": "garden",
+   "title": "ஒரு விதை, ஒரு மரம்",
+   "subject": "boy plants a mango seed, tree grows",
+   "moral": "இன்று நட்ட விதை, நாளை நிழல் தரும்.",
+   "beats": [
     {
-      "id": "temple_bell",
-      "title": "கோயில் மணி",
-      "subject": "temple bell and the poor man",
-      "set": "temple",
-      "ready": false
+     "screen": [
+      "ஒரு சிறுவன்",
+      "ஒரு விதை!"
+     ],
+     "vo": "ஒரு சிறுவன், கையில் ஒரு மாம்பழ விதை!"
     },
     {
-      "id": "seed_tree",
-      "title": "ஒரு விதை",
-      "subject": "a boy plants a mango seed",
-      "set": "garden",
-      "ready": false
-    }
-  ],
-  "tests": [
+     "screen": [
+      "குழி தோண்டி",
+      "விதையை நட்டான்"
+     ],
+     "vo": "குழி தோண்டி, அந்த விதையை நட்டான்."
+    },
     {
-      "date": "2026-12-28",
-      "id": "seed_tree",
-      "note": "new garden set test on Actions - NOT published to YouTube"
+     "screen": [
+      "தினமும் தண்ணீர்",
+      "ஊற்றினான்"
+     ],
+     "vo": "தினமும் தண்ணீர் ஊற்றி பராமரித்தான். ஊரே சிரித்தது!"
+    },
+    {
+     "screen": [
+      "ஆண்டுகள் கடந்தன...",
+      "முளைத்தது ஒரு மரம்!"
+     ],
+     "vo": "ஆண்டுகள் கடந்தன. விதை முளைத்து ஒரு பெரிய மரமே ஆனது!"
+    },
+    {
+     "screen": [
+      "நிழல், பழம், பறவைகள்",
+      "எல்லோருக்கும்!"
+     ],
+     "vo": "நிழல், பழம், பறவைகள் — எல்லோருக்கும்!"
+    },
+    {
+     "screen": [],
+     "vo": "இன்று நட்ட விதை, நாளை நிழல் தரும். தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!"
     }
-  ]
+   ],
+   "sfx": [
+    {
+     "t": 7.8,
+     "kind": "dig"
+    },
+    {
+     "t": 9.0,
+     "kind": "dig"
+    },
+    {
+     "t": 10.2,
+     "kind": "dig"
+    },
+    {
+     "t": 11.4,
+     "kind": "dig"
+    },
+    {
+     "t": 12.6,
+     "kind": "dig"
+    },
+    {
+     "t": 14.4,
+     "kind": "water"
+    },
+    {
+     "t": 16.2,
+     "kind": "water"
+    },
+    {
+     "t": 18.2,
+     "kind": "water"
+    },
+    {
+     "t": 20.2,
+     "kind": "water"
+    },
+    {
+     "t": 3.0,
+     "kind": "bird"
+    },
+    {
+     "t": 24.5,
+     "kind": "bird"
+    },
+    {
+     "t": 30.5,
+     "kind": "bird"
+    },
+    {
+     "t": 36.5,
+     "kind": "bird"
+    }
+   ]
+  },
+  {
+   "id": "kumaran_river",
+   "set": "river",
+   "title": "நேர்மை சிறந்த பண்பு",
+   "subject": "woodcutter, river, golden axe, silver axe, iron axe",
+   "moral": "நேர்மை சிறந்த பண்பு.",
+   "cast": [
+    {
+     "id": "kumaran",
+     "name": "குமரன்",
+     "role": "woodcutter",
+     "look": "40s village man, saffron turban, maroon shirt, white veshti, black moustache, swings an iron axe",
+     "voice": "male",
+     "speed": 0.97
+    },
+    {
+     "id": "devadhai",
+     "name": "நதித் தேவதை",
+     "role": "river goddess",
+     "look": "tall woman rising out of the river, magenta sari with a gold border, long black hair, gold crown, holds a golden axe",
+     "voice": "female",
+     "speed": 1.02
+    }
+   ],
+   "beats": [
+    {
+     "screen": [
+      "கோடரி ஆற்றில்",
+      "விழுந்தது!"
+     ],
+     "vo": "கோடரி ஆற்றில் விழுந்தது! அது தண்ணீரில் போய்விட்டது!",
+     "speaker": "kumaran"
+    },
+    {
+     "screen": [
+      "குமரன் விறகு வெட்டினான்",
+      "கோடரி நழுவி விழுந்தது"
+     ],
+     "vo": "குமரன் காட்டில் விறகு வெட்டினான். திடீர்னு கோடரி கையிலிருந்து நழுவி ஆற்றில் விழுந்தது!",
+     "speaker": "kumaran"
+    },
+    {
+     "screen": [
+      "தண்ணீரில் தேவதை!",
+      "தங்கக் கோடரி காட்டினாள்"
+     ],
+     "vo": "அப்போ தண்ணீரிலிருந்து ஒரு தேவதை எழுந்தாள். இது உன் கோடரியா? என்று தங்கக் கோடரியைக் காட்டினாள்.",
+     "speaker": "devadhai"
+    },
+    {
+     "screen": [
+      "அது என் கோடரி இல்லை!",
+      "என் இரும்புக் கோடரி தான்!"
+     ],
+     "vo": "இல்லை! அது என் கோடரி இல்லை. என் இரும்புக் கோடரி தான் என் கோடரி!",
+     "speaker": "kumaran"
+    },
+    {
+     "screen": [
+      "நேர்மைக்கு பரிசு",
+      "மூன்றும் அவனுக்கே!"
+     ],
+     "vo": "நேர்மைக்கு பரிசு! தேவதை மூன்று கோடரியையும் அவனுக்கே கொடுத்தாள்!",
+     "speaker": "devadhai"
+    },
+    {
+     "screen": [],
+     "vo": "நேர்மை சிறந்த பண்பு. தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
+     "speaker": "kumaran"
+    }
+   ],
+   "sfx": [
+    {
+     "t": 0.9,
+     "kind": "dig"
+    },
+    {
+     "t": 5.9,
+     "kind": "dig"
+    },
+    {
+     "t": 6.9,
+     "kind": "dig"
+    },
+    {
+     "t": 7.9,
+     "kind": "dig"
+    },
+    {
+     "t": 8.9,
+     "kind": "dig"
+    },
+    {
+     "t": 11.3,
+     "kind": "water"
+    },
+    {
+     "t": 13.9,
+     "kind": "water"
+    },
+    {
+     "t": 15.6,
+     "kind": "bird"
+    },
+    {
+     "t": 24.0,
+     "kind": "bird"
+    },
+    {
+     "t": 30.0,
+     "kind": "bird"
+    }
+   ]
+  },
+  {
+   "id": "friends_bear",
+   "set": "forest",
+   "title": "ஆபத்தில் கைவிடும் நண்பன் நண்பன் இல்லை",
+   "subject": "two friends, a forest clearing, a bear, a mango tree",
+   "moral": "ஆபத்தில் கைவிடும் நண்பன் நண்பன் இல்லை.",
+   "cast": [
+    {
+     "id": "selvan",
+     "name": "செல்வன்",
+     "role": "the friend who runs and climbs the tree",
+     "look": "10-year-old boy, mustard-yellow shirt, navy shorts, short black hair, sandals",
+     "voice": "male",
+     "speed": 1.0
+    },
+    {
+     "id": "meena",
+     "name": "மீனா",
+     "role": "the friend who lies still and holds her breath",
+     "look": "9-year-old girl, pink pavadai with a green blouse, two black plaits with yellow ribbons, red bindi",
+     "voice": "female",
+     "speed": 1.12
+    },
+    {
+     "id": "karadi",
+     "name": "கரடி",
+     "role": "the bear (roars only, no lines)",
+     "look": "big brown bear, light brown forehead, cream snout, black nose, small round ears",
+     "voice": "male",
+     "speed": 0.9
+    }
+   ],
+   "beats": [
+    {
+     "screen": [
+      "கரடி வந்தது!",
+      "ஓடு! ஓடு!"
+     ],
+     "vo": "கரடி வந்தது! ஓடு! ஓடு! இரண்டு நண்பர்கள் பதறினார்கள்!",
+     "speaker": "selvan"
+    },
+    {
+     "screen": [
+      "காட்டில் இரண்டு நண்பர்கள்",
+      "சேர்ந்து நடந்தார்கள்"
+     ],
+     "vo": "காட்டில் செல்வனும் மீனாவும் சேர்ந்து நடந்தார்கள். ஒன்றாகச் சிரித்தார்கள். நல்ல நண்பர்கள்.",
+     "speaker": "meena"
+    },
+    {
+     "screen": [
+      "கரடி வந்தது!",
+      "செல்வன் மரம் ஏறினான்"
+     ],
+     "vo": "திடீரென்று ஒரு கரடி வந்தது! செல்வன் பதறி ஓடிப்போய் மரத்தில் ஏறிவிட்டான்.",
+     "speaker": "selvan"
+    },
+    {
+     "screen": [
+      "மீனா தரையில் படுத்தாள்",
+      "மூச்சை அடக்கினாள்"
+     ],
+     "vo": "மீனா நினைவில்லாதவள் போல தரையில் படுத்தாள். மூச்சை அடக்கினாள். கரடி அவளை முகர்ந்தது.",
+     "speaker": "meena"
+    },
+    {
+     "screen": [
+      "கரடி சொன்னது:",
+      "ஆபத்தில் கைவிடாதே!"
+     ],
+     "vo": "கரடி சொன்னது: ஆபத்தில் கைவிட்டு ஓடும் நண்பனை நம்பாதே!",
+     "speaker": "meena"
+    },
+    {
+     "screen": [],
+     "vo": "ஆபத்தில் கைவிடும் நண்பன் நண்பன் இல்லை. சப்ஸ்கிரைப் பண்ணுங்க!",
+     "speaker": "selvan"
+    }
+   ],
+   "sfx": [
+    {
+     "t": 0.15,
+     "kind": "roar"
+    },
+    {
+     "t": 1.6,
+     "kind": "roar"
+    },
+    {
+     "t": 13.9,
+     "kind": "rustle"
+    },
+    {
+     "t": 17.2,
+     "kind": "rustle"
+    },
+    {
+     "t": 23.4,
+     "kind": "thud"
+    },
+    {
+     "t": 25.0,
+     "kind": "sniff"
+    },
+    {
+     "t": 26.4,
+     "kind": "sniff"
+    },
+    {
+     "t": 27.8,
+     "kind": "sniff"
+    },
+    {
+     "t": 29.8,
+     "kind": "rustle"
+    },
+    {
+     "t": 33.2,
+     "kind": "thud"
+    },
+    {
+     "t": 36.0,
+     "kind": "bird"
+    }
+   ]
+  }
+ ],
+ "planned": [
+  {
+   "id": "temple_bell",
+   "title": "கோயில் மணி",
+   "subject": "temple bell and the poor man",
+   "set": "temple",
+   "ready": false
+  },
+  {
+   "id": "seed_tree",
+   "title": "ஒரு விதை",
+   "subject": "a boy plants a mango seed",
+   "set": "garden",
+   "ready": false
+  }
+ ],
+ "tests": [
+  {
+   "date": "2026-12-28",
+   "id": "seed_tree",
+   "note": "new garden set test on Actions - NOT published to YouTube"
+  }
+ ]
 }
