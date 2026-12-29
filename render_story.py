@@ -834,12 +834,12 @@ def dust(img, cx, cy, t, k=1.0, back=1.0):
     d = ImageDraw.Draw(img, "RGBA")
     for j in range(5):
         p = ((t * 1.5) + j / 5.0) % 1.0
-        x = cx - back * (252 + p * 200)
-        y = cy + 62 - p * 40 - 16 * math.sin(p * 6 + j)
-        r = 14 + p * 40
-        a = int(160 * k * (1 - p))
+        x = cx - back * (250 + p * 190)
+        y = cy + 70 - p * 34 - 12 * math.sin(p * 6 + j)
+        r = 9 + p * 26
+        a = int(120 * k * (1 - p) ** 1.4)
         if a > 4:
-            d.ellipse((x - r, y - r * 0.8, x + r, y + r * 0.8), fill=(244, 216, 168, a))
+            d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=(214, 178, 126, a))
 
 
 def voice_marks(img, cx, cy, t, k=1.0, face=1):
@@ -987,6 +987,11 @@ def build_bgs():
     build_cloud_layer()
 
 
+def blink(t, phase, period):
+    """one character's blink: never lands on frame 0, each character out of step"""
+    return 1.0 if ((t + phase) % period) < 0.10 else 0.0
+
+
 def frame(i):
     t = i / FPS
     img = BG["wide"].copy()
@@ -995,33 +1000,32 @@ def frame(i):
     add_glow(img, GLOW_L, 300, 830, 0.26 + 0.05 * math.sin(t * 1.4))
 
     if t < BEAT_T[1][0]:                                   # ---------- 1 hook
-        bl = 1.0 if (t % 1.4) < 0.10 else 0.0
         put(img, beast_sprite(0.72, "tiger", mouth=0.5 + 0.5 * math.sin(t * 5.0),
-                              tail=t * 4.2, blink=bl, flip=True), 304, 1628)
+                              tail=t * 4.2, blink=blink(t, 0.9, 1.5), flip=True), 304, 1628)
         put(img, beast_sprite(0.72, "wolf", mouth=0.5 + 0.5 * math.sin(t * 4.4 + 1.0),
-                              tail=t * 3.6, blink=bl), 792, 1612)
-        put(img, paatti_sprite(0.95, blink=bl, smile=0.0), 540, 1592 + 5 * math.sin(t * 3.0))
+                              tail=t * 3.6, blink=blink(t, 0.4, 1.7)), 792, 1612)
+        put(img, paatti_sprite(0.95, blink=blink(t, 1.1, 1.9), smile=0.0),
+            540, 1592 + 5 * math.sin(t * 3.0))
         img = camera(boil(img, i), t)
         centered(img, L["hook"], TEXT_AT)                  # frame 0 is the thumbnail: no fade
 
     elif t < BEAT_T[2][0]:                                 # ---------- 2 setup
         tl = t - BEAT_T[1][0]
-        bl = 1.0 if (t % 1.6) < 0.10 else 0.0
-        put(img, beast_sprite(0.56, "tiger", tail=t * 2.6, blink=bl, flip=True), 232, 1532)
-        put(img, beast_sprite(0.56, "wolf", tail=t * 2.2, blink=bl), 852, 1540)
+        put(img, beast_sprite(0.56, "tiger", tail=t * 2.6, blink=blink(t, 0.7, 1.6), flip=True),
+            232, 1532)
+        put(img, beast_sprite(0.56, "wolf", tail=t * 2.2, blink=blink(t, 0.3, 1.8)), 852, 1540)
         s = 1.05
         foot = 1650 + 6 * math.sin(t * 2.6)
-        put(img, paatti_sprite(s, blink=bl, smile=1.0, arm=1.0 + 0.6 * math.sin(t * 4.0)),
-            520, foot)
+        put(img, paatti_sprite(s, blink=blink(t, 1.2, 2.0), smile=1.0,
+                               arm=1.0 + 0.6 * math.sin(t * 4.0)), 520, foot)
         voice_marks(img, 520 + 96, foot - 470 * s + 150 * s, t, k=1.0, face=1)
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 20, tl)
 
     elif t < BEAT_T[3][0]:                                 # ---------- 3 turn
         tl = t - BEAT_T[2][0]
-        bl = 1.0 if (t % 1.5) < 0.10 else 0.0
         pk = 0.45 + 0.55 * min(1.0, tl / 1.1)
-        dsp = daughter_sprite(1.0, blink=bl, smile=1.0,
+        dsp = daughter_sprite(1.0, blink=blink(t, 0.8, 1.7), smile=1.0,
                               reach=1.0 + 0.5 * math.sin(t * 3.2)).transpose(Image.FLIP_LEFT_RIGHT)
         put(img, dsp, 800, 1622)
         sp = pumpkin_sprite(214, rot=0.0, peek=pk, bob=0.05 * math.sin(t * 3.4))
