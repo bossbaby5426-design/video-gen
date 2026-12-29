@@ -1451,6 +1451,24 @@ def _sfx(kind, sr):
         n = int(0.18 * sr)
         y = rng.standard_normal(n).astype(np.float32) * np.exp(-np.linspace(0, 6, n))
         y += 0.5 * np.sin(2 * np.pi * 95 * np.arange(n) / sr) * np.exp(-np.linspace(0, 8, n))
+    elif kind == "roar":
+        n = int(0.85 * sr)
+        t = np.arange(n) / sr
+        f = 78 + 46 * np.exp(-t * 3.0)
+        y = (np.sin(2 * np.pi * np.cumsum(f) / sr) * (0.55 + 0.45 * np.sin(2 * np.pi * 13 * t)) * np.exp(-t * 2.0))
+        y += 0.45 * rng.standard_normal(n).astype(np.float32) * np.exp(-t * 3.5)
+    elif kind == "rustle":
+        n = int(0.42 * sr)
+        t = np.arange(n) / sr
+        y = rng.standard_normal(n).astype(np.float32) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 7 * t))) * np.exp(-t * 6)
+    elif kind == "thud":
+        n = int(0.26 * sr)
+        t = np.arange(n) / sr
+        y = np.sin(2 * np.pi * (70 + 60 * np.exp(-t * 25)) * t) * np.exp(-t * 16)
+    elif kind == "sniff":
+        n = int(0.30 * sr)
+        t = np.arange(n) / sr
+        y = (rng.standard_normal(n).astype(np.float32) * (0.5 + 0.5 * np.sin(2 * np.pi * 4 * t)) * np.exp(-t * 9))
     elif kind == "water":
         n = int(1.1 * sr)
         t = np.arange(n) / sr
@@ -1518,7 +1536,7 @@ _G = {}
 
 def _init_worker(story, scale, outdir):
     _G["set"] = story.get("set", "well")
-    if _G["set"] in ("garden", "river"):
+    if _G["set"] in ("garden", "river", "forest"):
         _G["mod"] = __import__("set_" + _G["set"])
         _G["sc"] = None
         _G["parts"] = None
@@ -1602,7 +1620,7 @@ def main():
     if args.stills:
         os.makedirs("out/stills", exist_ok=True)
         gset = None
-        if story.get("set", "well") in ("garden", "river"):
+        if story.get("set", "well") in ("garden", "river", "forest"):
             gset = __import__("set_" + story.get("set", "well"))
         for ts in args.stills.split(","):
             t_new = float(ts)
