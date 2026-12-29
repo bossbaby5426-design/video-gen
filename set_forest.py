@@ -414,7 +414,7 @@ def meena(cv, t):
         cv.cube(x - 0.10, y - 0.30, 1.0, 0.50, M_PAVA)                  # blouse
         cv.cube(x + 0.02, y - 0.26, 1.30, 0.34, M_BLOUSE)               # shoulder
         cv.cube(x + 0.30, y - 0.26, 1.0, 0.56, SKIN)                    # head on the ground
-        cv.cube(x + 0.34, y - 0.30, 1.42, 0.50, HAIR)                   # hair
+        cv.cube(x + 0.22, y - 0.30, 1.44, 0.46, HAIR)                   # hair
         cv.cube(x + 0.86, y - 0.16, 1.04, 0.20, HAIR)                   # a plait trailing on the grass
         cv.cube(x + 0.80, y - 0.20, 1.00, 0.18, RIBBON)
         cv.cube(x - 0.60, y - 0.34, 1.30, 0.26, SKIN_D)                 # arms tucked in
@@ -495,17 +495,17 @@ def meena(cv, t):
 def bear_state(t):
     """None (hidden) or (x, y, dirx, diry, mode)"""
     if t < 5.2:
-        return (9.4, 5.4, -0.28, 1.0, "roar")
+        return (8.9, 5.9, -0.28, 1.0, "roar")
     if t < 13.5:
         return None
     if t < 22.5:
         p = smoothstep(13.5, 22.5, t)
-        return (lerp(9.2, 10.75, p), lerp(6.3, 7.95, p), -0.10, 1.0, "walk")
+        return (lerp(9.2, 10.95, p), lerp(6.3, 7.85, p), -0.10, 1.0, "walk")
     if t < 29.5:
-        return (10.75, 7.95, -0.90, 0.43, "sniff")
+        return (10.95, 7.85, -0.90, 0.43, "sniff")
     if t < 33.4:
         p = smoothstep(29.5, 33.4, t)
-        return (lerp(10.75, 11.4, p), lerp(7.95, 3.4, p), 0.30, -1.0, "walk")
+        return (lerp(10.95, 11.5, p), lerp(7.85, 3.4, p), 0.30, -1.0, "walk")
     return None
 
 
@@ -573,7 +573,7 @@ def roar_arcs(cv, t, sx, sy, hz, dx, dy):
     """three curved sound-wave arcs standing up in front of the roaring mouth"""
     base_z = hz + 0.34
     for k in range(3):
-        r = 0.46 + 0.36 * k
+        r = 0.42 + 0.31 * k
         col = (255, 250, 232) if k != 1 else (250, 234, 190)
 
         def pt(rr, ang):
