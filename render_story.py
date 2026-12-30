@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "dawn")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "golden")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -492,43 +492,39 @@ def beat_text(img, layer, y, tl, dur=0.32):
 
 
 
-# ---------------------------------------------------- the dawn pond bank
-# Thirunindravur at daybreak. Poosalar, too poor to build a temple of stone,
-# sits under the banyan by the village tank and builds his temple in his mind.
-# Far off in Kanchi, king Rajasimha's stone temple rises against the sunrise.
-# Above the tree the mind-temple glows in the dawn sky. Every colour comes
-# from the dawn palette.
-
 def shade(c, k):
     return tuple(max(0, min(255, int(v * k))) for v in c)
 
+# ---------------------------------------------------------- the golden pond
+# Panchatantra: the tortoise and the two geese. The pond has dried up and two
+# geese offer to carry the tortoise to a far lake on a stick - if it keeps its
+# beak shut. It speaks mid-air and falls. Golden-hour village pond, low warm
+# sun, ink text on the light sky.
 
-SLAB_X0, SLAB_X1, SLAB_TOP = 286, 556, 1476
-POO_X, POO_FOOT = 420, 1484
-SUN_POS = (896, 862, 84)
-TEMPLE_X0, TEMPLE_X1 = 704, 1044
-MIND_W, MIND_H = 380, 320
-MIND_X0, MIND_Y0 = 350, 600
-POND = (760, 1716, 390, 152)          # cx, cy, rx, ry
-KING_X, KING_FOOT = 1002, 1222
+SUN_POS = (296, 846, 108)
+POND = (540, 1652, 388, 122)          # cx, cy, rx, ry - the dried pond bowl
+WATER = (170, 148, 124)
+WATER_HI = (255, 214, 150)
+MUD = (188, 152, 106)
+MUD_D = (150, 116, 78)
+DRY = (176, 142, 84)
+SHELL = (122, 130, 66)
+SHELL_D = (76, 84, 40)
+SHELL_L = (162, 170, 98)
+BELLY = (226, 208, 152)
+BELLY_D = (190, 168, 112)
+TORT_SKIN = (200, 172, 120)
+TORT_SKIN_D = (158, 130, 86)
+GOOSE_W = (252, 251, 244)
+GOOSE_S = (216, 214, 202)
+BEAK = (238, 148, 56)
+BEAK_D = (196, 112, 36)
+STICK = (132, 96, 60)
 
-WATER = (150, 148, 192)
-WATER_HI = (255, 214, 186)
-STONE_L = shade(PILLAR, 0.94)
-STONE_M = shade(HOUSE, 0.95)
-STONE_D = shade(GOP_DARK, 1.12)
-DHOTI = (242, 236, 224)
-DHOTI_D = (204, 196, 184)
-HAIR_W = (212, 208, 202)
-HAIR_WD = (170, 166, 162)
-KING_SHAWL = (222, 126, 52)
-CROWN = (244, 190, 62)
-CROWN_D = (176, 124, 30)
-TRUNK = (96, 68, 58)
-TRUNK_D = (64, 44, 40)
-LEAF_D = shade(HILL2, 0.80)
-LEAF_M = shade(HILL2, 0.96)
-LEAF_L = shade(HILL1, 1.10)
+# where the tortoise's beak sits inside its sprite, and the goose's beak tip
+# inside the flying-goose sprite (both in design pixels of their own canvas)
+TORT_MOUTH = (384.0, 158.0)           # of a 420 x 300 canvas
+GOOSE_TIP = (398.0, 150.0)            # of a 400 x 300 canvas
 
 
 def grass_tuft(d, x, y, s, col):
@@ -540,280 +536,463 @@ def pebble(d, x, y, r, col):
     d.ellipse(S(x - r, y - r * 0.55, x + r, y + r * 0.55), fill=col)
 
 
-def draw_stone_temple(d):
-    """the Kailasanathar temple the king built in Kanchi, far on the right horizon."""
-    x0, x1 = TEMPLE_X0, TEMPLE_X1
-    cx = (x0 + x1) // 2
-    base = HORIZON + 4
-    # plinth, two steps
-    d.rectangle(S(x0 - 26, base - 24, x1 + 26, base), fill=STONE_D)
-    d.rectangle(S(x0 - 12, base - 40, x1 + 12, base - 24), fill=STONE_M)
-    # the front mandapam on the left with its pillars
-    d.rectangle(S(x0, base - 132, x0 + 120, base - 40), fill=STONE_M)
-    d.polygon(S(x0 - 14, base - 132, x0 + 134, base - 132, x0 + 60, base - 180), fill=STONE_L)
-    for px in (x0 + 16, x0 + 46, x0 + 76, x0 + 106):
-        d.rectangle(S(px - 7, base - 126, px + 7, base - 40), fill=STONE_D)
-    d.rectangle(S(x0 + 34, base - 98, x0 + 82, base - 40), fill=shade(STONE_D, 0.55))
-    # the vimana: six stepped tiers narrowing upward
-    widths = (250, 224, 198, 172, 146, 120)
-    for i, w in enumerate(widths):
-        y1 = base - 40 - i * 28
-        y0 = y1 - 28
-        d.rectangle(S(cx - w // 2, y0, cx + w // 2, y1), fill=STONE_M if i % 2 == 0 else STONE_L)
-        d.line(S(cx - w // 2, y1, cx + w // 2, y1), fill=STONE_D, width=int(4 * SS))
-    top_y = base - 40 - 6 * 28
-    # the rounded crown and the kalasam
-    d.ellipse(S(cx - 66, top_y - 52, cx + 66, top_y + 12), fill=STONE_L)
-    d.rectangle(S(cx - 66, top_y - 6, cx + 66, top_y + 4), fill=STONE_D)
-    d.ellipse(S(cx - 14, top_y - 76, cx + 14, top_y - 48), fill=CROWN_D)
-    d.rectangle(S(cx - 4, top_y - 102, cx + 4, top_y - 72), fill=CROWN_D)
-    # a small deep doorway in the sanctum
-    d.rounded_rectangle(S(cx - 26, base - 96, cx + 26, base - 40), radius=int(22 * SS),
-                        fill=shade(STONE_D, 0.45))
-    # the shadow the temple throws on the ground
-    d.ellipse(S(x0 - 60, base - 6, x1 + 80, base + 26), fill=shade(GROUND, 0.84))
+def _hut(d, x, base, s):
+    w, h = 150 * s, 96 * s
+    d.rectangle(S(x - w / 2, base - h, x + w / 2, base), fill=HUT_WALL)
+    d.polygon(S(x - w / 2 - 16 * s, base - h, x + w / 2 + 16 * s, base - h,
+                x, base - h - 74 * s), fill=HUT_ROOF)
+    d.rectangle(S(x - 16 * s, base - 52 * s, x + 16 * s, base), fill=HUT_DOOR)
 
 
-def _draw_mind(d, k=1.0):
-    """the mind-temple: a small cream temple with a tiered vimana, drawn at k x coords."""
-    def Q(*v):
-        return tuple(int(x * k) for x in v)
-
-    fill = (255, 240, 206, 150)
-    edge = (255, 214, 132, 255)
-    door = (255, 206, 120, 215)
-    d.rounded_rectangle(Q(10, 296, 370, 320), radius=int(8 * k), fill=fill, outline=edge, width=int(3 * k))
-    d.rectangle(Q(44, 282, 336, 298), fill=fill, outline=edge, width=int(3 * k))
-    d.rectangle(Q(74, 202, 306, 284), fill=fill, outline=edge, width=int(3 * k))
-    d.rounded_rectangle(Q(166, 232, 214, 286), radius=int(24 * k), fill=door)
-    widths = (236, 208, 180, 152, 124)
-    for i, w in enumerate(widths):
-        y1 = 202 - i * 26
-        y0 = y1 - 26
-        d.rectangle(Q(190 - w // 2, y0, 190 + w // 2, y1), fill=fill, outline=edge, width=int(3 * k))
-    d.ellipse(Q(138, 30, 242, 86), fill=fill, outline=edge, width=int(3 * k))
-    d.ellipse(Q(178, 12, 202, 36), fill=fill, outline=edge, width=int(3 * k))
-    d.ellipse(Q(185, 1, 195, 13), fill=fill, outline=edge, width=int(2 * k))
-    for sx in (-1, 1):
-        d.line(Q(190 + sx * 66, 96, 190 + sx * 66, 60), fill=edge, width=int(4 * k))
-        d.polygon(Q(190 + sx * 66, 60, 190 + sx * 66 + sx * 26, 71, 190 + sx * 66, 82), fill=door)
+def _tree(d, x, base, s):
+    d.line(S(x, base, x, base - 120 * s), fill=shade(HILL2, 0.70), width=int(20 * s * SS))
+    for dx, dy, r in ((0, -150, 74), (-62, -110, 54), (60, -118, 56), (6, -196, 46)):
+        d.ellipse(S(x + dx * s - r * s, base + dy * s - r * s,
+                    x + dx * s + r * s, base + dy * s + r * s), fill=shade(HILL2, 0.96))
+    for dx, dy, r in ((0, -152, 52), (-58, -112, 36), (56, -120, 38)):
+        d.ellipse(S(x + dx * s - r * s, base + dy * s - r * s,
+                    x + dx * s + r * s, base + dy * s + r * s), fill=shade(HILL1, 1.02))
 
 
-MIND_LAYER = None
-MIND_SS = None
-GLOW_M = glow_sprite(260, (255, 226, 156), 2.2)
-
-
-def build_mind():
-    global MIND_LAYER, MIND_SS
-    ss = Image.new("RGBA", (MIND_W * SS, MIND_H * SS), (0, 0, 0, 0))
-    _draw_mind(ImageDraw.Draw(ss), SS)
-    MIND_SS = ss
-    MIND_LAYER = ss.resize((MIND_W, MIND_H), Image.LANCZOS)
-
-
-def draw_mind(img, t, k):
-    if k <= 0.01:
-        return
-    lay = MIND_LAYER
-    if k < 0.995:
-        lay = lay.copy()
-        lay.putalpha(lay.getchannel("A").point(lambda v: int(v * k)))
-    img.alpha_composite(lay, (MIND_X0, MIND_Y0))
-    add_glow(img, GLOW_M, MIND_X0 + MIND_W // 2, MIND_Y0 + 180, 0.50 * k)
-
-
-def light_beam(img, t, k):
-    """a soft shaft of dawn light coming down onto the mind-temple."""
-    if k <= 0.01:
-        return
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    cx = MIND_X0 + MIND_W // 2
-    wob = 10 * math.sin(t * 1.6)
-    d.polygon([(cx - 150 + wob, 0), (cx + 150 + wob, 0),
-               (cx + 126, MIND_Y0 + 168), (cx - 126, MIND_Y0 + 168)],
-              fill=(255, 242, 206, int(34 * k)))
-    d.polygon([(cx - 44 + wob, 0), (cx + 44 + wob, 0),
-               (cx + 58, MIND_Y0 + 168), (cx - 58, MIND_Y0 + 168)],
-              fill=(255, 247, 222, int(50 * k)))
-    img.alpha_composite(lay)
-
-
-def sparkles(img, t, tl, n=12):
-    d = ImageDraw.Draw(img, "RGBA")
-    for k in range(n):
-        a = 0.5 + 0.5 * math.sin(t * 3.0 + k * 1.9)
-        if a < 0.30:
-            continue
-        x = MIND_X0 + 34 + (k * 97) % (MIND_W - 68)
-        y = MIND_Y0 + 26 + (k * 61) % (MIND_H - 52)
-        r = 3 + 3 * a
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 214, int(200 * a)))
-
-
-def field_bg():
-    """the static dawn art: sun, clouds, hills, the Kanchi temple, the mind-temple
-    in the sky, the tank, the banyan, the slab and the ground."""
+def pond_bg():
+    """the static golden-hour art: low sun, clouds, far hills, two huts and a
+    tree on the skyline, the dried pond with a last puddle, cracked mud, tufts."""
     im, d = new_art()
     celestial(d, SUN_POS[0], SUN_POS[1], SUN_POS[2])
-    clouds(d, 44, seed=9, n=3)
-    # far hills, two layers
-    d.polygon(S(0, HORIZON + 6, 0, 1164, 150, 1108, 360, 1150, 600, 1100, 870, 1144,
-                1080, 1098, 1080, HORIZON + 6), fill=HILL2)
-    d.polygon(S(140, HORIZON + 6, 430, 1186, 700, 1214, 1080, 1174, 1080, HORIZON + 6), fill=HILL1)
-    # the mind-temple, faint, in the sky above the tree
-    faint = MIND_SS.copy()
-    faint.putalpha(faint.getchannel("A").point(lambda v: int(v * 0.45)))
-    im.paste(faint, (MIND_X0 * SS, MIND_Y0 * SS), faint)
-    # the ground, and a lighter sunlit clearing on the left
+    clouds(d, 44, seed=5, n=3)
+    d.polygon(S(0, HORIZON + 6, 0, 1170, 180, 1104, 400, 1152, 640, 1100, 880, 1146,
+                1080, 1100, 1080, HORIZON + 6), fill=HILL2)
+    d.polygon(S(120, HORIZON + 6, 430, 1192, 720, 1216, 1080, 1178,
+                1080, HORIZON + 6), fill=HILL1)
     d.rectangle(S(0, HORIZON, W, H), fill=GROUND)
-    d.ellipse(S(-260, 1280, 660, 1790), fill=shade(GROUND, 1.28))
-    # the Kanchi stone temple on the right horizon
-    draw_stone_temple(d)
-    # the village tank at the bottom right
+    d.ellipse(S(-220, 1270, 560, 1780), fill=shade(GROUND, 1.22))
+    _hut(d, 150, HORIZON + 16, 0.92)
+    _hut(d, 352, HORIZON + 20, 0.76)
+    _tree(d, 946, HORIZON + 22, 0.92)
+    # the dried pond: a cracked mud bowl
     cx, cy, rx, ry = POND
-    d.ellipse(S(cx - rx - 24, cy - ry - 18, cx + rx + 24, cy + ry + 18),
-              fill=shade(GROUND_EDGE, 0.90))
-    d.ellipse(S(cx - rx, cy - ry, cx + rx, cy + ry), fill=WATER)
-    for yy in (cy - 84, cy - 36, cy + 14, cy + 62, cy + 104):
-        hw = rx * math.sqrt(max(0.0, 1 - ((yy - cy) / ry) ** 2)) * 0.80
-        if hw > 40:
-            d.ellipse(S(cx - hw, yy - 7, cx + hw, yy + 7), fill=shade(WATER, 1.14))
-    # the banyan on the left
-    d.ellipse(S(60, 1560, 460, 1640), fill=shade(GROUND, 0.84))       # its shadow
-    d.polygon(S(206, 1610, 300, 1610, 286, 1020, 224, 1020), fill=TRUNK)
-    d.polygon(S(206, 1610, 168, 1632, 232, 1572), fill=TRUNK_D)
-    d.polygon(S(300, 1610, 344, 1630, 282, 1570), fill=TRUNK_D)
-    d.line(S(250, 1080, 130, 980), fill=TRUNK, width=int(24 * SS))
-    d.line(S(258, 1100, 390, 1000), fill=TRUNK, width=int(20 * SS))
-    for cx2, cy2, r in ((250, 838, 160), (134, 912, 104), (368, 902, 110), (304, 750, 98)):
-        d.ellipse(S(cx2 - r, cy2 - r, cx2 + r, cy2 + r), fill=LEAF_D)
-    for cx2, cy2, r in ((244, 820, 126), (128, 898, 78), (360, 886, 82), (300, 738, 72)):
-        d.ellipse(S(cx2 - r, cy2 - r, cx2 + r, cy2 + r), fill=LEAF_M)
-    rnd = random.Random(15)
-    for _ in range(70):                              # leaf flecks on the lit crown
-        cx2, cy2, r = rnd.choice([(244, 820, 126), (128, 898, 78), (360, 886, 82), (300, 738, 72)])
-        a = rnd.uniform(0, math.tau)
-        rr = rnd.uniform(0, r * 0.86)
-        px, py = cx2 + math.cos(a) * rr, cy2 + math.sin(a) * rr
-        d.ellipse(S(px - 9, py - 5, px + 9, py + 5), fill=LEAF_L)
-    # the stone slab (பதும ஆசனம்) Poosalar sits on, and its shadow
-    d.ellipse(S(SLAB_X0 - 30, 1500, SLAB_X1 + 40, 1552), fill=shade(GROUND, 0.80))
-    d.rounded_rectangle(S(SLAB_X0, SLAB_TOP, SLAB_X1, 1522), radius=int(10 * SS), fill=STONE_M)
-    d.rounded_rectangle(S(SLAB_X0 + 10, SLAB_TOP - 8, SLAB_X1 - 10, SLAB_TOP + 14),
-                        radius=int(8 * SS), fill=STONE_L)
-    # grass tufts and pebbles over the ground (kept off the pond and the slab)
-    rnd = random.Random(77)
-    for _ in range(96):
-        y = rnd.uniform(1250, H - 20)
+    d.ellipse(S(cx - rx - 26, cy - ry - 20, cx + rx + 26, cy + ry + 20), fill=MUD)
+    d.ellipse(S(cx - rx + 16, cy - ry + 12, cx + rx - 16, cy + ry - 12), fill=shade(MUD, 0.93))
+    rnd = random.Random(31)
+    for k in range(26):                                   # cracks in the mud
+        a = k * math.tau / 26 + rnd.uniform(-0.06, 0.06)
+        r0, r1 = rnd.uniform(0.44, 0.60), rnd.uniform(0.80, 0.99)
+        pts = []
+        for j in range(5):
+            rr = r0 + (r1 - r0) * j / 4
+            aa = a + rnd.uniform(-0.05, 0.05)
+            pts.append((cx + math.cos(aa) * rx * rr, cy + math.sin(aa) * ry * rr))
+        d.line(S(*[c for p in pts for c in p]), fill=MUD_D, width=int(5 * SS))
+    # the last puddle
+    d.ellipse(S(cx - rx * 0.50, cy - ry * 0.36, cx + rx * 0.50, cy + ry * 0.36), fill=WATER)
+    d.ellipse(S(cx - rx * 0.36, cy - ry * 0.26, cx + rx * 0.30, cy + ry * 0.08),
+              fill=shade(WATER, 1.16))
+    # dry reeds standing round the rim
+    for k in range(12):
+        a = math.pi + k * 0.26
+        bx = cx + math.cos(a) * (rx + 34)
+        by = cy + math.sin(a) * (ry + 20)
+        d.line(S(bx, by, bx + 9 * math.sin(k * 1.7), by - 64), fill=DRY, width=int(5 * SS))
+    # grass tufts and pebbles over the ground (kept off the pond)
+    rnd = random.Random(64)
+    for _ in range(110):
+        y = rnd.uniform(1250, H - 16)
         x = rnd.uniform(10, W - 10)
-        if (x - POND[0]) ** 2 / (POND[2] ** 2) + (y - POND[1]) ** 2 / (POND[3] ** 2) < 1.05:
+        if (x - cx) ** 2 / ((rx + 44) ** 2) + (y - cy) ** 2 / ((ry + 34) ** 2) < 1.0:
             continue
-        if SLAB_X0 - 30 < x < SLAB_X1 + 40 and 1450 < y < 1560:
+        grass_tuft(d, x, y, 0.34 + (y - 1250) / 1100, shade(GROUND, 1.62))
+    for _ in range(22):
+        px, py = rnd.uniform(20, W - 20), rnd.uniform(1290, H - 14)
+        if (px - cx) ** 2 / ((rx + 34) ** 2) + (py - cy) ** 2 / ((ry + 28) ** 2) < 1.0:
             continue
-        grass_tuft(d, x, y, 0.34 + (y - 1250) / 1200, shade(GROUND, 1.55))
-    for _ in range(20):
-        px, py = rnd.uniform(20, W - 20), rnd.uniform(1290, H - 16)
-        if (px - POND[0]) ** 2 / ((POND[2] + 30) ** 2) + (py - POND[1]) ** 2 / ((POND[3] + 24) ** 2) < 1.0:
-            continue
-        pebble(d, px, py, rnd.uniform(5, 11), shade(GROUND_EDGE, 1.05))
+        pebble(d, px, py, rnd.uniform(5, 11), shade(GROUND_EDGE, 1.06))
     return done(im)
 
 
 # ------------------------------------------------------------- sprites
-def poosalar_sprite(s=1.0, smile=1.0):
-    """Poosalar: old, grey topknot, vibhuti on the brow, white dhoti and a white
-    angavastram, sacred thread, hands folded at the chest, eyes closed."""
+def goose_fly(s=1.0, flap=0.0):
+    """a white goose in flight, facing right, beak tip at the right edge."""
     k = 2
-    w, h = int(300 * s), int(360 * s)
+    w, h = int(400 * s), int(300 * s)
     c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
     K = s * k
 
-    def P(x, y):
-        return (x * K, y * K)
+    def B(a, b, cc, dd):
+        return (a * K, b * K, cc * K, dd * K)
 
-    def B(x0, y0, x1, y1):
-        return (x0 * K, y0 * K, x1 * K, y1 * K)
+    def P(a, b):
+        return (a * K, b * K)
 
-    # the white dhoti over the crossed legs
-    d.rounded_rectangle(B(46, 262, 254, 348), radius=int(34 * K), fill=DHOTI + (255,))
-    d.ellipse(B(30, 288, 122, 346), fill=DHOTI + (255,))
-    d.ellipse(B(178, 288, 270, 346), fill=DHOTI + (255,))
-    d.rounded_rectangle(B(46, 328, 254, 348), radius=int(14 * K), fill=DHOTI_D + (255,))
-    d.line([P(118, 294), P(150, 332), P(182, 294)], fill=DHOTI_D + (255,), width=int(6 * K))
-    # torso
-    d.rounded_rectangle(B(96, 150, 204, 276), radius=int(30 * K), fill=SKIN + (255,))
-    # the angavastram over his left shoulder
-    d.polygon([P(98, 150), P(128, 148), P(114, 240), P(92, 262)], fill=DHOTI + (255,))
-    # the sacred thread
-    d.line([P(154, 156), P(192, 246)], fill=(250, 240, 220, 255), width=int(6 * K))
-    # arms folded at the chest (anjali)
-    d.line([P(102, 186), P(130, 232)], fill=SKIN + (255,), width=int(24 * K))
-    d.line([P(198, 186), P(170, 232)], fill=SKIN + (255,), width=int(24 * K))
-    d.ellipse(B(126, 214, 158, 252), fill=shade(SKIN, 0.94) + (255,))
-    d.ellipse(B(144, 214, 176, 252), fill=shade(SKIN, 0.94) + (255,))
+    up = 118 * flap
+    # far wing (a little darker, behind the body)
+    d.polygon([P(150, 128), P(248, 140), P(216, 142 - up)], fill=GOOSE_S + (255,))
+    d.polygon([P(150, 128), P(216, 142 - up), P(128, 150)], fill=GOOSE_S + (255,))
+    # tail, body
+    d.polygon([P(76, 128), P(20, 116), P(30, 150), P(74, 168)], fill=GOOSE_W + (255,))
+    d.ellipse(B(56, 104, 268, 204), fill=GOOSE_W + (255,))
+    d.ellipse(B(150, 170, 262, 212), fill=GOOSE_S + (255,))
     # neck + head
-    d.rectangle(B(132, 124, 168, 156), fill=SKIN + (255,))
-    d.ellipse(B(100, 44, 200, 148), fill=SKIN + (255,))
-    d.ellipse(B(92, 26, 208, 92), fill=HAIR_W + (255,))
-    d.ellipse(B(176, 8, 212, 44), fill=HAIR_W + (255,))          # the kudumi
-    d.ellipse(B(86, 76, 108, 112), fill=shade(SKIN, 0.9) + (255,))
-    d.ellipse(B(192, 76, 214, 112), fill=shade(SKIN, 0.9) + (255,))
-    # vibhuti on the forehead
-    for i in range(3):
-        d.line([P(136, 76 + i * 9), P(164, 76 + i * 9)], fill=(250, 248, 240, 255), width=int(5 * K))
-    # closed eyes and white brows
-    d.arc(B(116, 100, 148, 126), 20, 160, fill=DARK + (255,), width=int(5 * K))
-    d.arc(B(152, 100, 184, 126), 20, 160, fill=DARK + (255,), width=int(5 * K))
-    d.arc(B(114, 86, 148, 110), 200, 340, fill=HAIR_WD + (255,), width=int(4 * K))
-    d.arc(B(152, 86, 186, 110), 200, 340, fill=HAIR_WD + (255,), width=int(4 * K))
-    if smile > 0.5:
-        d.arc(B(134, 118, 166, 144), 20, 160, fill=DARK + (255,), width=int(5 * K))
-    else:
-        d.line([P(138, 132), P(162, 132)], fill=DARK + (255,), width=int(5 * K))
+    d.line([P(226, 156), P(330, 138)], fill=GOOSE_W + (255,), width=int(40 * K))
+    d.ellipse(B(300, 108, 388, 170), fill=GOOSE_W + (255,))
+    d.polygon([P(378, 130), P(400, 150), P(378, 164)], fill=BEAK + (255,))
+    d.ellipse(B(340, 122, 356, 138), fill=DARK + (255,))
+    # near wing
+    d.polygon([P(128, 126), P(246, 140), P(196, 144 - up)], fill=GOOSE_W + (255,))
+    d.line([P(128, 126), P(196, 144 - up)], fill=GOOSE_S + (255,), width=int(6 * K))
+    d.line([P(246, 140), P(196, 144 - up)], fill=GOOSE_S + (255,), width=int(6 * K))
     return c.resize((w, h), Image.LANCZOS)
 
 
-def king_sprite(s=1.0, arm=0.0):
-    """a small distant king: gold crown, orange shawl, white dhoti."""
+def goose_stand(s=1.0, bob=0.0):
+    """a standing white goose facing right, feet at the bottom edge."""
     k = 2
-    w, h = int(120 * s), int(220 * s)
+    w, h = int(300 * s), int(380 * s)
     c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
     K = s * k
 
-    def P(x, y):
-        return (x * K, y * K)
+    def B(a, b, cc, dd):
+        return (a * K, b * K, cc * K, dd * K)
 
-    def B(x0, y0, x1, y1):
-        return (x0 * K, y0 * K, x1 * K, y1 * K)
+    def P(a, b):
+        return (a * K, b * K)
 
-    d.line([P(48, 152), P(46, 204)], fill=SKIN + (255,), width=int(16 * K))
-    d.line([P(72, 152), P(74, 204)], fill=SKIN + (255,), width=int(16 * K))
-    d.ellipse(B(32, 198, 62, 214), fill=shade(SKIN, 0.86) + (255,))
-    d.ellipse(B(60, 198, 90, 214), fill=shade(SKIN, 0.86) + (255,))
-    d.rounded_rectangle(B(30, 116, 90, 166), radius=int(14 * K), fill=DHOTI + (255,))
-    d.rounded_rectangle(B(32, 62, 88, 124), radius=int(20 * K), fill=SKIN + (255,))
-    d.polygon([P(32, 64), P(88, 64), P(80, 122), P(40, 122)], fill=KING_SHAWL + (255,))
-    d.line([P(34, 74), P(16, 112)], fill=SKIN + (255,), width=int(16 * K))
-    hx, hy = 96 + 14 * arm, 106 - 58 * arm
-    d.line([P(86, 74), P(hx, hy)], fill=SKIN + (255,), width=int(16 * K))
-    d.rectangle(B(52, 40, 68, 64), fill=SKIN + (255,))
-    d.ellipse(B(40, 20, 80, 62), fill=SKIN + (255,))
-    d.ellipse(B(38, 12, 82, 34), fill=HAIR + (255,))
-    d.polygon([P(36, 24), P(60, 2), P(84, 24)], fill=CROWN + (255,))
-    d.polygon([P(36, 24), P(43, 6), P(52, 22)], fill=CROWN_D + (255,))
-    d.polygon([P(84, 24), P(77, 6), P(68, 22)], fill=CROWN_D + (255,))
-    for sx in (-1, 1):
-        d.ellipse(B(60 + sx * 11 - 5, 40, 60 + sx * 11 + 5, 50), fill=DARK + (255,))
-    d.arc(B(50, 46, 72, 62), 20, 160, fill=DARK + (255,), width=int(4 * K))
+    by = -bob
+    for lx in (150, 192):                                  # legs and feet
+        d.line([P(lx, 250), P(lx, 352)], fill=BEAK_D + (255,), width=int(14 * K))
+        d.polygon([P(lx - 24, 362), P(lx + 34, 362), P(lx + 8, 340)], fill=BEAK + (255,))
+    d.polygon([P(78, 196), P(16, 176), P(28, 228), P(78, 242)], fill=GOOSE_W + (255,))
+    d.ellipse(B(52, 176, 258, 288), fill=GOOSE_W + (255,))
+    d.ellipse(B(96, 198, 214, 270), fill=GOOSE_S + (255,))
+    d.arc(B(96, 198, 214, 270), 200, 340, fill=GOOSE_W + (255,), width=int(8 * K))
+    d.line([P(206, 214), P(226, 130 + by)], fill=GOOSE_W + (255,), width=int(38 * K))
+    d.ellipse(B(196, 62 + by, 272, 134 + by), fill=GOOSE_W + (255,))
+    d.polygon([P(262, 84 + by), P(306, 100 + by), P(262, 116 + by)], fill=BEAK + (255,))
+    d.ellipse(B(232, 82 + by, 248, 98 + by), fill=DARK + (255,))
+    return c.resize((w, h), Image.LANCZOS)
+
+
+def tortoise_sprite(s=1.0, mouth=0.0, sad=0.0, walk=0.0):
+    """a tortoise facing right: domed olive shell, pale belly rim, head right.
+    mouth 0..1 opens the beak, sad droops the eye, walk swings the legs."""
+    k = 2
+    w, h = int(420 * s), int(300 * s)
+    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    K = s * k
+
+    def B(a, b, cc, dd):
+        return (a * K, b * K, cc * K, dd * K)
+
+    def P(a, b):
+        return (a * K, b * K)
+
+    for i, lx in enumerate((92, 168, 248)):                # legs
+        off = 7 * math.sin(walk * 6.0 + i * 1.7)
+        d.ellipse(B(lx - 40, 224 + off, lx + 40, 288 + off), fill=TORT_SKIN_D + (255,))
+    d.polygon([P(40, 196), P(2, 210), P(44, 226)], fill=TORT_SKIN_D + (255,))
+    d.ellipse(B(24, 34, 316, 236), fill=SHELL + (255,))    # shell dome
+    d.ellipse(B(24, 34, 316, 236), outline=SHELL_D + (255,), width=int(8 * K))
+    for (x0, y0, x1, y1) in ((84, 70, 190, 176), (140, 56, 250, 168), (196, 80, 288, 186)):
+        d.ellipse(B(x0, y0, x1, y1), outline=SHELL_D + (255,), width=int(6 * K))
+    d.arc(B(60, 56, 280, 220), 200, 320, fill=SHELL_L + (255,), width=int(10 * K))
+    d.rounded_rectangle(B(16, 196, 320, 252), radius=int(28 * K), fill=BELLY + (255,))
+    d.line([P(34, 240), P(304, 240)], fill=BELLY_D + (255,), width=int(6 * K))
+    d.rounded_rectangle(B(284, 124, 350, 214), radius=int(30 * K), fill=TORT_SKIN + (255,))
+    d.ellipse(B(316, 96, 412, 178), fill=TORT_SKIN + (255,))
+    d.ellipse(B(362, 122, 380, 140), fill=DARK + (255,))
+    if sad > 0.5:
+        d.line([P(354, 110), P(388, 124)], fill=DARK + (255,), width=int(6 * K))
+    if mouth > 0.05:
+        d.ellipse(B(366, 148, 406, 150 + 32 * mouth), fill=(104, 44, 36, 255))
+    else:
+        d.line([P(370, 162), P(404, 158)], fill=DARK + (255,), width=int(6 * K))
     return c.resize((w, h), Image.LANCZOS)
 
 
 def put(img, sp, cx, bottom):
     img.alpha_composite(sp, (int(cx - sp.width / 2), int(bottom - sp.height)))
+
+
+def draw_trio(img, t, cx, cy, s=1.0, mouth=0.0, drop=0.0, tilt=0.0,
+              alive=True, show_tortoise=True):
+    """the two geese on the stick ends, the tortoise hanging from the middle by
+    its beak, head up. (cx, cy) is the middle of the stick; drop = how far the
+    tortoise has fallen."""
+    half = 260 * s
+    ss = 0.88 * s
+    lay = Image.new("RGBA", (int(2 * half + 20), max(16, int(26 * s))), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((0, 0, lay.width - 1, lay.height - 1), radius=int(10 * s),
+                        fill=STICK + (255,))
+    d.rounded_rectangle((0, 0, lay.width - 1, max(5, int(9 * s))), radius=int(7 * s),
+                        fill=shade(STICK, 1.30) + (255,))
+    img.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
+    flap = math.sin(t * 9.0 + 0.7) if alive else 0.5
+    g = goose_fly(ss, flap)
+    img.alpha_composite(g, (int(cx - half - GOOSE_TIP[0] * ss), int(cy - GOOSE_TIP[1] * ss)))
+    img.alpha_composite(g.transpose(Image.FLIP_LEFT_RIGHT),
+                        (int(cx + half - (400 - GOOSE_TIP[0]) * ss),
+                         int(cy - GOOSE_TIP[1] * ss)))
+    if not show_tortoise:
+        return
+    ts = 0.70 * s
+    sp = tortoise_sprite(ts, mouth=mouth).rotate(90, resample=Image.BICUBIC, expand=True)
+    if abs(tilt) > 0.01:
+        sp = sp.rotate(tilt, resample=Image.BICUBIC, expand=True)
+        img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy + drop - sp.height / 2)))
+    else:
+        # the mouth of the rotated sprite sits at (158, 36) of its 300 x 420 canvas
+        img.alpha_composite(sp, (int(cx - 158 * ts), int(cy + drop - 36 * ts)))
+
+
+def villagers(img, t):
+    """four villagers on the far bank, arms up, calling to the flying tortoise."""
+    d = ImageDraw.Draw(img, "RGBA")
+    col = shade(GROUND, 0.52) + (232,)
+    base = 1456
+    for j, (x, s) in enumerate(((136, 1.0), (250, 0.84), (836, 0.90), (962, 1.0))):
+        arm = 0.5 + 0.5 * math.sin(t * 5.0 + j * 1.3)
+        d.ellipse((x - 15 * s, base - 120 * s, x + 15 * s, base - 90 * s), fill=col)
+        d.polygon([(x - 20 * s, base), (x + 20 * s, base), (x + 14 * s, base - 92 * s),
+                   (x - 14 * s, base - 92 * s)], fill=col)
+        d.line((x - 12 * s, base - 80 * s, x - 46 * s, base - (116 + 18 * arm) * s),
+               fill=col, width=int(9 * s))
+        d.line((x + 12 * s, base - 80 * s, x + 46 * s, base - (116 + 18 * arm) * s),
+               fill=col, width=int(9 * s))
+    for j, x in enumerate((193, 300, 900, 1010)):          # shout marks
+        for q in range(3):
+            r = 20 + q * 15 + 6 * math.sin(t * 6.0 + q)
+            d.arc((x - r, 1296 - r * 0.72, x + r, 1296 + r * 0.72), 300, 60,
+                  fill=col[:3] + (168,), width=5)
+
+
+def shimmer(img, t):
+    """glints running across the last puddle."""
+    d = ImageDraw.Draw(img, "RGBA")
+    cx, cy, rx, ry = POND
+    for k in range(4):
+        yy = cy - 20 + k * 15
+        hw = rx * 0.46 * (1 - abs(k - 1.5) / 3.4)
+        if hw < 24:
+            continue
+        x = cx + math.sin(t * (0.7 + 0.1 * k) + k * 1.9) * (hw - 26)
+        w = 30 + 16 * math.sin(t * 0.9 + k)
+        a = int(70 + 50 * (0.5 + 0.5 * math.sin(t * 1.6 + k * 1.3)))
+        d.rounded_rectangle((x - w, yy - 4, x + w, yy + 4), radius=4, fill=WATER_HI + (a,))
+
+
+# ------------------------------------------------------------------ text
+def hook_layer(lines, size=96):
+    s = fit_size(lines, DISP, size, 800)
+    return layer_from_lines(lines, DISP, s, TEXT_FILL, stroke=8, stroke_fill=TEXT_STROKE)
+
+
+def line_layer(lines, size=72, fill=None):
+    s = fit_size(lines, TAM_B, size, 780)
+    return layer_from_lines(lines, TAM_B, s, fill or TEXT_FILL, stroke=7,
+                            stroke_fill=TEXT_STROKE)
+
+
+def latin_layer(lines, size=64, fill=None, path=LAT_B):
+    s = fit_size(lines, path, size, 760)
+    return layer_from_lines(lines, path, s, fill or TEXT_FILL, stroke=6,
+                            stroke_fill=TEXT_STROKE)
+
+
+def centered(img, layer, y, dy=0, alpha=1.0):
+    if alpha < 0.99:
+        layer = layer.copy()
+        al = layer.getchannel("A").point(lambda v: int(v * alpha))
+        layer.putalpha(al)
+    img.alpha_composite(layer, (int((W - layer.width) / 2), int(y + dy)))
+
+
+def ease_out(x):
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+
+# --------------------------------------------------------------- the Short
+TEXT = {
+    "b1": ["வானில் பறக்கும் ஆமை!", "வாய் திறந்தால் விழும்!"],
+    "b2": ["குளம் வறண்டு போனது", "பேசாமல் குச்சியை கடி!"],
+    "b3": ["கீழே மக்கள் கத்தினர்", "ஆமை வாய் திறந்தது!"],
+    "b4": ["நேரம் அறிந்து", "பேசுவதே அறிவு!"],
+    "b5": ["New Shorts daily on YouTube"],
+}
+
+L = {
+    "hook": hook_layer(TEXT["b1"], 88),
+    "b2": line_layer(TEXT["b2"], 72),
+    "b3": line_layer(TEXT["b3"], 72),
+    "b4": line_layer(TEXT["b4"], 86, fill=ACCENT),
+    "end1": latin_layer(["New Shorts daily on YouTube"], 62),
+    "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
+    "end3": latin_layer(["Follow on Instagram"], 52),
+    "end4": latin_layer(["@bossbaby25567"], 58, fill=ACCENT),
+    "end5": line_layer(["தினமும் புதிய கதைகள்"], 54, fill=SOFT),
+}
+
+
+def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
+    """red SUBSCRIBE pill"""
+    ww, hh = int(w * k), int(h * k)
+    if ww < 10 or hh < 10:
+        return
+    lay = Image.new("RGBA", (ww + 20, hh + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((10, 10, 10 + ww, 10 + hh), radius=hh // 2, fill=RED_PILL + (255,))
+    d.rounded_rectangle((10 + 6, 10 + 6, 10 + ww - 6, 10 + hh - 6), radius=hh // 2,
+                        outline=(255, 120, 110, 255), width=4)
+    f = F(LAT_B, int(size * k))
+    tw = text_w(txt, f)
+    d.text((10 + (ww - tw) // 2 - f.getbbox(txt)[0],
+            10 + (hh - (f.getbbox(txt)[3] - f.getbbox(txt)[1])) // 2 - f.getbbox(txt)[1]),
+           txt, font=f, fill=WHITE + (255,))
+    img.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
+
+
+BG = {}
+VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
+            else Image.new("RGBA", (W, H), (6, 10, 28, 176)))
+
+
+def build_bgs():
+    BG["wide"] = pond_bg()
+    build_cloud_layer()
+
+
+# ------------------------------------------------------- the paper finish
+# A fine paper tooth + a soft vignette over the finished frame (own numpy code,
+# the grainy picture-book idea - cloveric/claude-drawing-skill, MIT). It takes
+# the digital smoothness off the flat fills so the picture reads like a print.
+_GRAIN = None
+_VIG = None
+
+
+def build_look():
+    global _GRAIN, _VIG
+    rnd = np.random.default_rng(20261230)
+    n1 = rnd.normal(0, 1.0, (H, W)).astype(np.float32)
+    small = rnd.normal(0, 1.0, (H // 3, W // 3)).astype(np.float32)
+    n2 = np.asarray(Image.fromarray(small).resize((W, H), Image.BILINEAR), np.float32)
+    g = 0.62 * n1 + 0.55 * n2
+    g /= (g.std() or 1.0)
+    _GRAIN = np.clip(g * 5.0, -12, 12).astype(np.int16)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2)
+    _VIG = np.clip(1.0 - 0.30 * np.clip(r - 0.55, 0, 1) ** 1.3, 0.82, 1.0).astype(np.float32)
+
+
+def paper_finish(img):
+    if _GRAIN is None:
+        build_look()
+    arr = np.asarray(img.convert("RGB")).astype(np.float32)
+    arr = arr * _VIG[..., None] + _GRAIN[..., None]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+
+
+def frame(i):
+    t = i / FPS
+    img = BG["wide"].copy()
+    draw_clouds(img, t, 16)                    # the golden clouds drift
+    leaves(img, t)                             # a few dry leaves on the wind
+    add_glow(img, GLOW_S, SUN_POS[0], SUN_POS[1], 0.18 + 0.03 * math.sin(t * 1.1))
+
+    if t < BEAT_T[1][0]:                       # 1 hook - the tortoise in the sky
+        bob = 10 * math.sin(t * 2.3)
+        draw_trio(img, t, 540, 700 + bob, 0.80)
+        img = camera(boil(img, i), t)
+        centered(img, L["hook"], TEXT_AT)      # frame 0 is the thumbnail: no fade
+
+    elif t < BEAT_T[2][0]:                     # 2 setup - the dried pond, the geese
+        tl = t - BEAT_T[1][0]
+        shimmer(img, t)
+        birds(img, t)                          # two far birds over the dry fields
+        # the stick they will use lies on the mud between them
+        ImageDraw.Draw(img, "RGBA").rounded_rectangle(
+            (556, 1602, 668, 1614), radius=6, fill=STICK + (255,))
+        put(img, goose_stand(0.80, bob=6 * math.sin(t * 2.0)), 300, 1614)
+        put(img, goose_stand(0.68, bob=6 * math.sin(t * 2.0 + 1.4)), 512, 1648)
+        put(img, tortoise_sprite(0.86, walk=t).transpose(Image.FLIP_LEFT_RIGHT),
+            790, 1700 + 3 * math.sin(t * 1.7))
+        img = camera(fade_in(boil(img, i), tl), t)
+        beat_text(img, L["b2"], TEXT_AT + 10, tl)
+
+    elif t < BEAT_T[3][0]:                     # 3 turn - the flight, then the fall
+        tl = t - BEAT_T[2][0]
+        shimmer(img, t)
+        villagers(img, t)
+        prog = ease_out(min(1.0, tl / 2.0))
+        cx = 150 + 392 * prog
+        cy = 690 + 18 * math.sin(t * 1.9)
+        mouth = 0.0
+        drop = 0.0
+        tilt = 0.0
+        show = True
+        if tl > 2.30:
+            mouth = min(1.0, (tl - 2.30) / 0.30)
+        if tl > 2.70:
+            p = (tl - 2.70) / 2.3
+            drop = 70 + 980 * p * p
+            tilt = -300 * p
+            show = drop < 900
+        draw_trio(img, t, cx, cy, 0.86, mouth=mouth, drop=drop, tilt=tilt,
+                  show_tortoise=show)
+        if not show:                            # the tortoise is down: it lies on the mud
+            put(img, tortoise_sprite(0.66, sad=1.0).rotate(-24, resample=Image.BICUBIC,
+                                                             expand=True), 540, 1730)
+        img = camera(fade_in(boil(img, i), tl), t)
+        beat_text(img, L["b3"], TEXT_AT + 10, tl)
+
+    elif t < BEAT_T[4][0]:                     # 4 moral - the geese fly on, the tortoise down
+        tl = t - BEAT_T[3][0]
+        shimmer(img, t)
+        birds(img, t)
+        put(img, tortoise_sprite(0.80, sad=1.0, walk=0.0), 540, 1742)
+        gx = 560 + tl * 30
+        draw_trio(img, t, gx, 760 - tl * 18, 0.58, show_tortoise=False)
+        img = camera(fade_in(boil(img, i), tl), t)
+        beat_text(img, L["b4"], TEXT_AT + 30, tl)
+
+    else:                                       # 5 end card
+        tl = t - BEAT_T[4][0]
+        shimmer(img, t)
+        put(img, tortoise_sprite(0.80, sad=1.0), 540, 1742)
+        img.alpha_composite(VEIL_END)           # the pond stays, veiled, behind the card
+        if TEXT_INK:
+            img.alpha_composite(scrim_layer(820, 744, r=46, a=226, col=(250, 238, 212)), (90, 140))
+        else:
+            img.alpha_composite(scrim_layer(820, 744, r=46, a=96), (90, 140))
+        img = fade_in(camera(boil(img, i), t), tl, dur=0.20)
+        e = ease_out(tl / 0.35)
+        centered(img, L["end1"], 205, dy=int(30 * (1 - e)), alpha=e)
+        e2 = ease_out((tl - 0.25) / 0.30)
+        if e2 > 0:
+            k = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
+            pill(img, 540, 365, 560, 132, "SUBSCRIBE", size=54, k=k)
+        e3 = ease_out((tl - 0.55) / 0.30)
+        if e3 > 0:
+            centered(img, L["end2"], 465, dy=int(24 * (1 - e3)), alpha=e3)
+        e4 = ease_out((tl - 0.80) / 0.30)
+        if e4 > 0:
+            centered(img, L["end3"], 585, dy=int(24 * (1 - e4)), alpha=e4)
+            centered(img, L["end4"], 661, dy=int(24 * (1 - e4)), alpha=e4)
+        e5 = ease_out((tl - 1.05) / 0.30)
+        if e5 > 0:
+            centered(img, L["end5"], 772, dy=int(24 * (1 - e5)), alpha=e5)
+
+    return paper_finish(img)
+
+
+def render_frames(a=0, b=NF):
+    OUT.joinpath("frames").mkdir(parents=True, exist_ok=True)
+    for i in range(a, b):
+        frame(i).save(OUT / "frames" / f"{i:04d}.png")
+        if i % 60 == 0:
+            print("frame", i, flush=True)
 
 
 def boil_fields():
@@ -853,259 +1032,6 @@ def boil(img, i):
     flat = arr.reshape(-1, 4)[BOIL_IDX[(i // 3) % 4]]
     return Image.fromarray(flat.reshape(H, W, 4), "RGBA")
 
-
-# ------------------------------------------------------------------ text
-def hook_layer(lines, size=96):
-    s = fit_size(lines, DISP, size, 800)
-    return layer_from_lines(lines, DISP, s, TEXT_FILL, stroke=8, stroke_fill=TEXT_STROKE)
-
-
-def line_layer(lines, size=72, fill=None):
-    s = fit_size(lines, TAM_B, size, 780)
-    return layer_from_lines(lines, TAM_B, s, fill or TEXT_FILL, stroke=7,
-                            stroke_fill=TEXT_STROKE)
-
-
-def latin_layer(lines, size=64, fill=None, path=LAT_B):
-    s = fit_size(lines, path, size, 760)
-    return layer_from_lines(lines, path, s, fill or TEXT_FILL, stroke=6,
-                            stroke_fill=TEXT_STROKE)
-
-
-def centered(img, layer, y, dy=0, alpha=1.0):
-    if alpha < 0.99:
-        layer = layer.copy()
-        al = layer.getchannel("A").point(lambda v: int(v * alpha))
-        layer.putalpha(al)
-    img.alpha_composite(layer, (int((W - layer.width) / 2), int(y + dy)))
-
-
-def ease_out(x):
-    x = max(0.0, min(1.0, x))
-    return 1 - (1 - x) ** 3
-
-
-# --------------------------------------------------------------- the Short
-TEXT = {
-    "b1": ["மனதிலேயே கோயில்", "கட்டிய பூசலார்!"],
-    "b2": ["காஞ்சியில் மன்னன்", "கல்லால் கோயில் கட்டினான்"],
-    "b3": ["இறைவன் தேர்ந்தது", "பூசலாரின் மனக்கோயிலை!"],
-    "b4": ["உள்ளத்தின் அன்பே", "பெரிய கோயில்!"],
-    "b5": ["New Shorts daily on YouTube"],
-}
-
-L = {
-    "hook": hook_layer(TEXT["b1"], 88),
-    "b2": line_layer(TEXT["b2"], 72),
-    "b3": line_layer(TEXT["b3"], 72),
-    "b4": line_layer(TEXT["b4"], 86, fill=ACCENT),
-    "end1": latin_layer(["New Shorts daily on YouTube"], 62),
-    "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
-    "end3": latin_layer(["Follow on Instagram"], 52),
-    "end4": latin_layer(["@bossbaby25567"], 58, fill=ACCENT),
-    "end5": line_layer(["தினமும் புதிய கதைகள்"], 54, fill=SOFT),
-}
-
-
-
-def pill(img, cx, cy, w, h, txt, size=54, k=1.0, grow=0.0):
-    """red SUBSCRIBE pill"""
-    ww, hh = int(w * k), int(h * k)
-    if ww < 10 or hh < 10:
-        return
-    lay = Image.new("RGBA", (ww + 20, hh + 20), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((10, 10, 10 + ww, 10 + hh), radius=hh // 2, fill=RED_PILL + (255,))
-    d.rounded_rectangle((10 + 6, 10 + 6, 10 + ww - 6, 10 + hh - 6), radius=hh // 2,
-                        outline=(255, 120, 110, 255), width=4)
-    f = F(LAT_B, int(size * k))
-    tw = text_w(txt, f)
-    d.text((10 + (ww - tw) // 2 - f.getbbox(txt)[0],
-            10 + (hh - (f.getbbox(txt)[3] - f.getbbox(txt)[1])) // 2 - f.getbbox(txt)[1]),
-           txt, font=f, fill=WHITE + (255,))
-    img.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
-
-
-BG = {}
-VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
-            else Image.new("RGBA", (W, H), (6, 10, 28, 176)))
-
-
-def build_bgs():
-    build_mind()
-    BG["wide"] = field_bg()
-    build_cloud_layer()
-
-
-def blink(t, phase, period):
-    """one character's blink: never lands on frame 0, each character out of step"""
-    return 1.0 if ((t + phase) % period) < 0.10 else 0.0
-
-
-# ------------------------------------------------------- the paper finish
-# A fine paper tooth + a soft vignette over the finished frame (own numpy code,
-# the grainy picture-book idea - cloveric/claude-drawing-skill, MIT). It takes
-# the digital smoothness off the flat fills so the picture reads like a print.
-_GRAIN = None
-_VIG = None
-
-
-def build_look():
-    global _GRAIN, _VIG
-    rnd = np.random.default_rng(20261230)
-    n1 = rnd.normal(0, 1.0, (H, W)).astype(np.float32)
-    small = rnd.normal(0, 1.0, (H // 3, W // 3)).astype(np.float32)
-    n2 = np.asarray(Image.fromarray(small).resize((W, H), Image.BILINEAR), np.float32)
-    g = 0.62 * n1 + 0.55 * n2
-    g /= (g.std() or 1.0)
-    _GRAIN = np.clip(g * 5.0, -12, 12).astype(np.int16)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    r = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2)
-    _VIG = np.clip(1.0 - 0.30 * np.clip(r - 0.55, 0, 1) ** 1.3, 0.82, 1.0).astype(np.float32)
-
-
-def paper_finish(img):
-    if _GRAIN is None:
-        build_look()
-    arr = np.asarray(img.convert("RGB")).astype(np.float32)
-    arr = arr * _VIG[..., None] + _GRAIN[..., None]
-    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
-
-
-def birds_fill(img, t):
-    """three filled bird silhouettes crossing the dawn sky, below the caption."""
-    d = ImageDraw.Draw(img, "RGBA")
-    col = shade(GROUND, 0.42)
-    for k in range(3):
-        x = ((t * (52 + k * 15) + k * 430) % (W + 320)) - 160
-        y = 656 + k * 54 + math.sin(t * 1.6 + k) * 12
-        w = 20 + k * 5
-        lift = 10 + 8 * math.sin(t * 7.5 + k * 1.7)
-        d.polygon([(x, y), (x - w, y - lift), (x - w * 0.30, y - lift * 0.25)], fill=col + (228,))
-        d.polygon([(x, y), (x + w, y - lift), (x + w * 0.30, y - lift * 0.25)], fill=col + (228,))
-        d.ellipse((x - 5, y - 4, x + 5, y + 4), fill=col + (228,))
-
-
-def shimmer(img, t):
-    """glints running across the village tank."""
-    d = ImageDraw.Draw(img, "RGBA")
-    cx, cy, rx, ry = POND
-    for k in range(7):
-        yy = cy - 96 + k * 32
-        hw = rx * math.sqrt(max(0.0, 1 - ((yy - cy) / ry) ** 2)) * 0.70
-        if hw < 40:
-            continue
-        x = cx + math.sin(t * (0.6 + 0.1 * k) + k * 1.9) * (hw - 60)
-        w = 56 + 28 * math.sin(t * 0.9 + k)
-        a = int(70 + 50 * (0.5 + 0.5 * math.sin(t * 1.6 + k * 1.3)))
-        d.rounded_rectangle((x - w, yy - 5, x + w, yy + 5), radius=5, fill=WATER_HI + (a,))
-
-
-def draw_scaffold(img, t, tl):
-    """bamboo scaffolding and a dust puff on the king's temple while it is built."""
-    a = int(210 * max(0.0, 1.0 - tl / 4.2))
-    if a <= 6:
-        return
-    d = ImageDraw.Draw(img, "RGBA")
-    col = shade(GROUND, 0.70) + (a,)
-    x0, x1 = TEMPLE_X0 + 16, TEMPLE_X1 - 16
-    top, bot = 966, 1216
-    for x in range(x0, x1 + 1, 62):
-        d.line((x, top, x, bot), fill=col, width=6)
-    for y in (992, 1070, 1146, 1212):
-        d.line((x0, y, x1, y), fill=col, width=5)
-    for k in range(4):
-        p = (t * 0.5 + k * 0.25) % 1.0
-        r = 6 + 14 * p
-        cx = x0 + 50 + k * 62
-        cy = bot - 10 - 40 * p
-        d.ellipse((cx - r, cy - r, cx + r, cy + r),
-                  fill=(228, 192, 162, int(a * 0.32 * (1 - p))))
-
-
-def frame(i):
-    t = i / FPS
-    img = BG["wide"].copy()
-    draw_clouds(img, t, 14)                              # drifting dawn clouds
-    birds_fill(img, t)                                   # filled silhouettes, below the caption
-    leaves(img, t)                                       # a few leaves, below the caption band
-    shimmer(img, t)                                      # glints on the village tank
-    add_glow(img, GLOW_S, SUN_POS[0], SUN_POS[1], 0.16 + 0.03 * math.sin(t * 1.1))
-    poo_bob = 2 * math.sin(t * 1.5)                      # slow breathing
-
-    if t < BEAT_T[1][0]:                                 # 1 hook - the mind-temple over him
-        draw_mind(img, t, 0.42 + 0.05 * math.sin(t * 1.6))
-        put(img, poosalar_sprite(0.95, smile=0.0), POO_X, POO_FOOT + poo_bob)
-        img = camera(boil(img, i), t)
-        centered(img, L["hook"], TEXT_AT)                # frame 0 is the thumbnail: no fade
-
-    elif t < BEAT_T[2][0]:                               # 2 setup - the king's stone temple
-        tl = t - BEAT_T[1][0]
-        draw_mind(img, t, 0.30 + 0.04 * math.sin(t * 1.4))
-        draw_scaffold(img, t, tl)
-        put(img, king_sprite(0.62, arm=0.5 + 0.4 * math.sin(t * 2.2)), KING_X, KING_FOOT)
-        put(img, poosalar_sprite(0.95, smile=0.0), POO_X, POO_FOOT + poo_bob)
-        img = camera(fade_in(boil(img, i), tl), t)
-        beat_text(img, L["b2"], TEXT_AT + 10, tl)
-
-    elif t < BEAT_T[3][0]:                               # 3 turn - the lord picks the mind-temple
-        tl = t - BEAT_T[2][0]
-        k = 0.42 + 0.58 * ease_out(min(1.0, tl / 1.1))
-        k = min(1.0, k) * (0.92 + 0.08 * math.sin(t * 2.4))
-        light_beam(img, t, min(1.0, tl / 0.6))
-        draw_mind(img, t, k)
-        sparkles(img, t, tl, 14)
-        put(img, king_sprite(0.62, arm=0.2), KING_X, KING_FOOT)
-        put(img, poosalar_sprite(0.95, smile=1.0 if tl > 1.2 else 0.0), POO_X, POO_FOOT + poo_bob)
-        img = camera(fade_in(boil(img, i), tl), t)
-        beat_text(img, L["b3"], TEXT_AT + 10, tl)
-
-    elif t < BEAT_T[4][0]:                               # 4 moral - his folded hands
-        tl = t - BEAT_T[3][0]
-        light_beam(img, t, 0.45)
-        draw_mind(img, t, 0.95 + 0.05 * math.sin(t * 2.2))
-        sparkles(img, t, tl + 5.0, 10)
-        put(img, king_sprite(0.62, arm=0.0), KING_X, KING_FOOT)
-        put(img, poosalar_sprite(0.95, smile=1.0), POO_X, POO_FOOT + poo_bob)
-        img = camera(fade_in(boil(img, i), tl), t)
-        beat_text(img, L["b4"], TEXT_AT + 30, tl)
-
-    else:                                                # 5 end card
-        tl = t - BEAT_T[4][0]
-        draw_mind(img, t, 0.80 + 0.05 * math.sin(t * 2.0))
-        put(img, poosalar_sprite(0.95, smile=1.0), POO_X, POO_FOOT + poo_bob)
-        img.alpha_composite(VEIL_END)                      # the dawn bank stays, veiled, behind the card
-        if TEXT_INK:
-            img.alpha_composite(scrim_layer(820, 744, r=46, a=226, col=(250, 238, 212)), (90, 140))
-        else:
-            img.alpha_composite(scrim_layer(820, 744, r=46, a=96), (90, 140))
-        img = fade_in(camera(boil(img, i), t), tl, dur=0.20)
-        e = ease_out(tl / 0.35)
-        centered(img, L["end1"], 205, dy=int(30 * (1 - e)), alpha=e)
-        e2 = ease_out((tl - 0.25) / 0.30)
-        if e2 > 0:
-            k = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
-            pill(img, 540, 365, 560, 132, "SUBSCRIBE", size=54, k=k)
-        e3 = ease_out((tl - 0.55) / 0.30)
-        if e3 > 0:
-            centered(img, L["end2"], 465, dy=int(24 * (1 - e3)), alpha=e3)
-        e4 = ease_out((tl - 0.80) / 0.30)
-        if e4 > 0:
-            centered(img, L["end3"], 585, dy=int(24 * (1 - e4)), alpha=e4)
-            centered(img, L["end4"], 661, dy=int(24 * (1 - e4)), alpha=e4)
-        e5 = ease_out((tl - 1.05) / 0.30)
-        if e5 > 0:
-            centered(img, L["end5"], 772, dy=int(24 * (1 - e5)), alpha=e5)
-
-    return paper_finish(img)
-
-
-def render_frames(a=0, b=NF):
-    OUT.joinpath("frames").mkdir(parents=True, exist_ok=True)
-    for i in range(a, b):
-        frame(i).save(OUT / "frames" / f"{i:04d}.png")
-        if i % 60 == 0:
-            print("frame", i, flush=True)
 
 
 MUSIC_GAIN = 0.10       # the bed sits about -20 dB under the voice (by RMS)
@@ -1189,10 +1115,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "மனதிலேயே கோயில் கட்டிய பூசலார்!",
-    "காஞ்சியில் மன்னன் கல்லால் கோயில் கட்டினான்.",
-    "இறைவன் தேர்ந்தது பூசலாரின் மனக்கோயிலை!",
-    "உள்ளத்தின் அன்பே பெரிய கோயில்!",
+    "பறக்கும் ஆமை! வாய் திறந்தால் விழும்!",
+    "குளம் வறண்டு போனது. வாத்துகள்: குச்சியைக் கடி, பேசாதே!",
+    "கீழே மக்கள் கத்தினர். ஆமை வாய் திறந்தது, விழுந்தது!",
+    "நேரம் அறிந்து பேசுவதே அறிவு!",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
@@ -1233,3 +1159,4 @@ if __name__ == "__main__":
         build_audio()
     elif cmd == "encode":
         encode()
+
