@@ -1473,6 +1473,18 @@ def _sfx(kind, sr):
         n = int(1.1 * sr)
         t = np.arange(n) / sr
         y = rng.standard_normal(n).astype(np.float32) * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 6.5 * t))) * np.exp(-t * 1.2)
+    elif kind == "bell":
+        n = int(0.95 * sr)
+        t = np.arange(n) / sr
+        y = np.zeros(n, np.float32)
+        for f0, a, d in ((1568.0, 1.0, 2.6), (2349.0, 0.55, 3.6), (3136.0, 0.30, 5.0)):
+            y += a * np.sin(2 * np.pi * f0 * t) * np.exp(-t * d)
+        y *= 1.0 + 0.30 * np.sin(2 * np.pi * 7.0 * t)
+    elif kind == "squeak":
+        n = int(0.20 * sr)
+        t = np.arange(n) / sr
+        f = 1500 + 900 * np.sin(2 * np.pi * 16 * t)
+        y = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 14)
     else:
         n = int(0.32 * sr)
         t = np.arange(n) / sr
@@ -1536,7 +1548,7 @@ _G = {}
 
 def _init_worker(story, scale, outdir):
     _G["set"] = story.get("set", "well")
-    if _G["set"] in ("garden", "river", "forest"):
+    if _G["set"] in ("garden", "river", "forest", "kitchen"):
         _G["mod"] = __import__("set_" + _G["set"])
         _G["sc"] = None
         _G["parts"] = None
@@ -1620,7 +1632,7 @@ def main():
     if args.stills:
         os.makedirs("out/stills", exist_ok=True)
         gset = None
-        if story.get("set", "well") in ("garden", "river", "forest"):
+        if story.get("set", "well") in ("garden", "river", "forest", "kitchen"):
             gset = __import__("set_" + story.get("set", "well"))
         for ts in args.stills.split(","):
             t_new = float(ts)
