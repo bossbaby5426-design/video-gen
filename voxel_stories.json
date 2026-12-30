@@ -452,6 +452,108 @@
      "kind": "bird"
     }
    ]
+  },
+  {
+   "id": "mice_bell",
+   "set": "kitchen",
+   "title": "செய்ய முடியாத திட்டம் பயனில்லை",
+   "subject": "mice, a cat, a golden bell in a village kitchen",
+   "moral": "செய்ய முடியாத திட்டம் பயனில்லை.",
+   "cast": [
+    {
+     "id": "chithu",
+     "name": "சித்து",
+     "role": "the elder mouse who thinks of the bell",
+     "look": "old grey-brown mouse, white beard, wooden walking stick, stands upright",
+     "voice": "male",
+     "speed": 0.96
+    },
+    {
+     "id": "ponni",
+     "name": "பொன்னி",
+     "role": "the little mouse who asks who will tie the bell",
+     "look": "small light-brown mouse, yellow ribbon on her ear, big round ears, pink nose",
+     "voice": "female",
+     "speed": 1.12
+    },
+    {
+     "id": "poochi",
+     "name": "பூனை",
+     "role": "the cat (no lines; pounces, sleeps, yawns)",
+     "look": "big orange tabby cat, cream chest and paws, green eyes, long swishing striped tail",
+     "voice": "male",
+     "speed": 0.9
+    }
+   ],
+   "beats": [
+    {
+     "screen": [
+      "இன்றும் ஒரு எலி",
+      "காணாமல் போனது!"
+     ],
+     "vo": "இன்றும் ஒரு எலி காணாமல் போனது! எல்லாம் பூனையால தான்!",
+     "speaker": "chithu"
+    },
+    {
+     "screen": [
+      "எலிகள் கூட்டம்",
+      "எல்லாம் பயந்து நிற்குது"
+     ],
+     "vo": "எலிகள் எல்லாம் கூடி ஆலோசனை பண்ணின. பூனை பயத்துல எல்லாரும் நடுங்கினாங்க.",
+     "speaker": "ponni"
+    },
+    {
+     "screen": [
+      "பூனை கழுத்தில்",
+      "மணி கட்டுவோம்!"
+     ],
+     "vo": "எலிகள்! பூனையின் கழுத்தில் ஒரு மணி கட்டுவோம்! மணி சத்தம் கேட்டா நாம தப்பிக்கலாம்!",
+     "speaker": "chithu"
+    },
+    {
+     "screen": [
+      "யார் மணி கட்டுவார்?",
+      "யாரும் முன்னாடி வரல!"
+     ],
+     "vo": "அப்போ சின்ன எலி கேட்டா: யார் அந்த மணியைப் பூனையின் கழுத்தில் கட்டுவார்? எல்லாரும் மௌனம்!",
+     "speaker": "ponni"
+    },
+    {
+     "screen": [
+      "செய்ய முடியாத திட்டம்",
+      "பயனில்லை!"
+     ],
+     "vo": "நல்ல திட்டம்! ஆனா செய்ய முடியாத திட்டம் பயனில்லை!",
+     "speaker": "chithu"
+    },
+    {
+     "screen": [],
+     "vo": "செய்ய முடியாத திட்டம் பயனில்லை. சப்ஸ்கிரைப் பண்ணுங்க!",
+     "speaker": "chithu"
+    }
+   ],
+   "sfx": [
+    {
+     "kind": "squeak",
+     "t": 0.25
+    },
+    {
+     "kind": "thud",
+     "t": 1.22
+    },
+    {
+     "kind": "bell",
+     "t": 14.2
+    },
+    {
+     "kind": "bell",
+     "t": 17.6
+    },
+    {
+     "kind": "squeak",
+     "t": 22.8
+    }
+   ]
   }
  ],
  "planned": [
