@@ -1170,7 +1170,7 @@ def encode():
     vo = OUT / "vo.wav"
     norm = OUT / "vo_norm.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(vo),
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "44100",
+                    "-af", "loudnorm=I=-13:TP=-1.5:LRA=11", "-ar", "44100",
                     "-ac", "2", str(norm)], check=True)
     mp4 = OUT / "story_short.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error",
