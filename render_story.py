@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "night")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "dawn")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -211,10 +211,10 @@ def layer_from_lines(lines, path, size, fill, stroke=6, stroke_fill=DARK, gap=10
     return img
 
 
-def scrim_layer(w, h, r=44, a=150):
+def scrim_layer(w, h, r=44, a=150, col=(8, 12, 30)):
     img = Image.new("RGBA", (w + 80, h + 60), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((40, 30, 40 + w, 30 + h), radius=r, fill=(8, 12, 30, a))
+    d.rounded_rectangle((40, 30, 40 + w, 30 + h), radius=r, fill=col + (a,))
     return img
 
 
@@ -441,18 +441,18 @@ def fireflies(img, t, n=16):
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 190, int(a)))
 
 
-def leaves(img, t, n=9):
-    """a few leaves drifting down in the daylight palettes"""
+def leaves(img, t, n=5):
+    """a few banyan leaves drifting down from the crown, below the caption"""
     if CLOUD_COL is None:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    col = shade(HILL2, 0.9)
+    col = shade(HILL2, 0.86)
     for k in range(n):
-        p = (t * 0.11 + k * 0.13) % 1.0
-        x = (k * 167 + t * 26 + math.sin(t * 1.3 + k) * 30) % (W + 60) - 30
-        y = -40 + p * 1250
-        w = 10 + (k % 3) * 3
-        d.ellipse((x - w, y - w * 0.55, x + w, y + w * 0.55), fill=col + (190,))
+        p = (t * 0.10 + k * 0.21) % 1.0
+        x = 90 + (k * 83) % 330 + math.sin(t * 1.3 + k) * 34 + p * 60
+        y = 640 + p * 900
+        w = 8 + (k % 3) * 2
+        d.ellipse((x - w, y - w * 0.55, x + w, y + w * 0.55), fill=col + (175,))
 
 
 def ambient(img, t):
@@ -492,35 +492,43 @@ def beat_text(img, layer, y, tl, dur=0.32):
 
 
 
-# ------------------------------------------------- the night village path
-# A boy who lost his way after dark stands on the village path. One firefly
-# comes out of the dark, hovers beside him, then flies ahead and leads him to
-# his hut door.  Every colour comes from the night palette; the fireflies are
-# the only light in the frame.
-
-PATH_C = (30, 38, 76)
-PATH_HI = (48, 58, 102)
-TREE_D = (8, 12, 28)
-TREE_M = (14, 22, 44)
-TREE_L = (22, 34, 62)
-BOY_KURTA = (98, 152, 214)
-BOY_KURTA_D = (64, 108, 172)
-BOY_SHORTS = (48, 52, 86)
-BOY_HAIR = (26, 20, 28)
-BOY_BAG = (196, 86, 60)
-SKIN_B = (198, 138, 98)
-FF_COL = (255, 240, 160)
-FF_WING = (196, 224, 255)
-HUT_X0, HUT_X1 = 812, 1004
-HUT_TOP, HUT_BASE = 1252, 1384
-DOOR_X0, DOOR_X1 = 878, 946
-MOON = (884, 168, 62)
-BOY_X0, BOY_FOOT0 = 505, 1630
-BOY_X1, BOY_FOOT1 = 730, 1480
-
+# ---------------------------------------------------- the dawn pond bank
+# Thirunindravur at daybreak. Poosalar, too poor to build a temple of stone,
+# sits under the banyan by the village tank and builds his temple in his mind.
+# Far off in Kanchi, king Rajasimha's stone temple rises against the sunrise.
+# Above the tree the mind-temple glows in the dawn sky. Every colour comes
+# from the dawn palette.
 
 def shade(c, k):
     return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+SLAB_X0, SLAB_X1, SLAB_TOP = 286, 556, 1476
+POO_X, POO_FOOT = 420, 1484
+SUN_POS = (896, 862, 84)
+TEMPLE_X0, TEMPLE_X1 = 704, 1044
+MIND_W, MIND_H = 380, 320
+MIND_X0, MIND_Y0 = 350, 600
+POND = (760, 1716, 390, 152)          # cx, cy, rx, ry
+KING_X, KING_FOOT = 1002, 1222
+
+WATER = (150, 148, 192)
+WATER_HI = (255, 214, 186)
+STONE_L = shade(PILLAR, 0.94)
+STONE_M = shade(HOUSE, 0.95)
+STONE_D = shade(GOP_DARK, 1.12)
+DHOTI = (242, 236, 224)
+DHOTI_D = (204, 196, 184)
+HAIR_W = (212, 208, 202)
+HAIR_WD = (170, 166, 162)
+KING_SHAWL = (222, 126, 52)
+CROWN = (244, 190, 62)
+CROWN_D = (176, 124, 30)
+TRUNK = (96, 68, 58)
+TRUNK_D = (64, 44, 40)
+LEAF_D = shade(HILL2, 0.80)
+LEAF_M = shade(HILL2, 0.96)
+LEAF_L = shade(HILL1, 1.10)
 
 
 def grass_tuft(d, x, y, s, col):
@@ -532,84 +540,193 @@ def pebble(d, x, y, r, col):
     d.ellipse(S(x - r, y - r * 0.55, x + r, y + r * 0.55), fill=col)
 
 
+def draw_stone_temple(d):
+    """the Kailasanathar temple the king built in Kanchi, far on the right horizon."""
+    x0, x1 = TEMPLE_X0, TEMPLE_X1
+    cx = (x0 + x1) // 2
+    base = HORIZON + 4
+    # plinth, two steps
+    d.rectangle(S(x0 - 26, base - 24, x1 + 26, base), fill=STONE_D)
+    d.rectangle(S(x0 - 12, base - 40, x1 + 12, base - 24), fill=STONE_M)
+    # the front mandapam on the left with its pillars
+    d.rectangle(S(x0, base - 132, x0 + 120, base - 40), fill=STONE_M)
+    d.polygon(S(x0 - 14, base - 132, x0 + 134, base - 132, x0 + 60, base - 180), fill=STONE_L)
+    for px in (x0 + 16, x0 + 46, x0 + 76, x0 + 106):
+        d.rectangle(S(px - 7, base - 126, px + 7, base - 40), fill=STONE_D)
+    d.rectangle(S(x0 + 34, base - 98, x0 + 82, base - 40), fill=shade(STONE_D, 0.55))
+    # the vimana: six stepped tiers narrowing upward
+    widths = (250, 224, 198, 172, 146, 120)
+    for i, w in enumerate(widths):
+        y1 = base - 40 - i * 28
+        y0 = y1 - 28
+        d.rectangle(S(cx - w // 2, y0, cx + w // 2, y1), fill=STONE_M if i % 2 == 0 else STONE_L)
+        d.line(S(cx - w // 2, y1, cx + w // 2, y1), fill=STONE_D, width=int(4 * SS))
+    top_y = base - 40 - 6 * 28
+    # the rounded crown and the kalasam
+    d.ellipse(S(cx - 66, top_y - 52, cx + 66, top_y + 12), fill=STONE_L)
+    d.rectangle(S(cx - 66, top_y - 6, cx + 66, top_y + 4), fill=STONE_D)
+    d.ellipse(S(cx - 14, top_y - 76, cx + 14, top_y - 48), fill=CROWN_D)
+    d.rectangle(S(cx - 4, top_y - 102, cx + 4, top_y - 72), fill=CROWN_D)
+    # a small deep doorway in the sanctum
+    d.rounded_rectangle(S(cx - 26, base - 96, cx + 26, base - 40), radius=int(22 * SS),
+                        fill=shade(STONE_D, 0.45))
+    # the shadow the temple throws on the ground
+    d.ellipse(S(x0 - 60, base - 6, x1 + 80, base + 26), fill=shade(GROUND, 0.84))
+
+
+def _draw_mind(d, k=1.0):
+    """the mind-temple: a small cream temple with a tiered vimana, drawn at k x coords."""
+    def Q(*v):
+        return tuple(int(x * k) for x in v)
+
+    fill = (255, 240, 206, 150)
+    edge = (255, 214, 132, 255)
+    door = (255, 206, 120, 215)
+    d.rounded_rectangle(Q(10, 296, 370, 320), radius=int(8 * k), fill=fill, outline=edge, width=int(3 * k))
+    d.rectangle(Q(44, 282, 336, 298), fill=fill, outline=edge, width=int(3 * k))
+    d.rectangle(Q(74, 202, 306, 284), fill=fill, outline=edge, width=int(3 * k))
+    d.rounded_rectangle(Q(166, 232, 214, 286), radius=int(24 * k), fill=door)
+    widths = (236, 208, 180, 152, 124)
+    for i, w in enumerate(widths):
+        y1 = 202 - i * 26
+        y0 = y1 - 26
+        d.rectangle(Q(190 - w // 2, y0, 190 + w // 2, y1), fill=fill, outline=edge, width=int(3 * k))
+    d.ellipse(Q(138, 30, 242, 86), fill=fill, outline=edge, width=int(3 * k))
+    d.ellipse(Q(178, 12, 202, 36), fill=fill, outline=edge, width=int(3 * k))
+    d.ellipse(Q(185, 1, 195, 13), fill=fill, outline=edge, width=int(2 * k))
+    for sx in (-1, 1):
+        d.line(Q(190 + sx * 66, 96, 190 + sx * 66, 60), fill=edge, width=int(4 * k))
+        d.polygon(Q(190 + sx * 66, 60, 190 + sx * 66 + sx * 26, 71, 190 + sx * 66, 82), fill=door)
+
+
+MIND_LAYER = None
+MIND_SS = None
+GLOW_M = glow_sprite(260, (255, 226, 156), 2.2)
+
+
+def build_mind():
+    global MIND_LAYER, MIND_SS
+    ss = Image.new("RGBA", (MIND_W * SS, MIND_H * SS), (0, 0, 0, 0))
+    _draw_mind(ImageDraw.Draw(ss), SS)
+    MIND_SS = ss
+    MIND_LAYER = ss.resize((MIND_W, MIND_H), Image.LANCZOS)
+
+
+def draw_mind(img, t, k):
+    if k <= 0.01:
+        return
+    lay = MIND_LAYER
+    if k < 0.995:
+        lay = lay.copy()
+        lay.putalpha(lay.getchannel("A").point(lambda v: int(v * k)))
+    img.alpha_composite(lay, (MIND_X0, MIND_Y0))
+    add_glow(img, GLOW_M, MIND_X0 + MIND_W // 2, MIND_Y0 + 180, 0.50 * k)
+
+
+def light_beam(img, t, k):
+    """a soft shaft of dawn light coming down onto the mind-temple."""
+    if k <= 0.01:
+        return
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    cx = MIND_X0 + MIND_W // 2
+    wob = 10 * math.sin(t * 1.6)
+    d.polygon([(cx - 150 + wob, 0), (cx + 150 + wob, 0),
+               (cx + 126, MIND_Y0 + 168), (cx - 126, MIND_Y0 + 168)],
+              fill=(255, 242, 206, int(34 * k)))
+    d.polygon([(cx - 44 + wob, 0), (cx + 44 + wob, 0),
+               (cx + 58, MIND_Y0 + 168), (cx - 58, MIND_Y0 + 168)],
+              fill=(255, 247, 222, int(50 * k)))
+    img.alpha_composite(lay)
+
+
+def sparkles(img, t, tl, n=12):
+    d = ImageDraw.Draw(img, "RGBA")
+    for k in range(n):
+        a = 0.5 + 0.5 * math.sin(t * 3.0 + k * 1.9)
+        if a < 0.30:
+            continue
+        x = MIND_X0 + 34 + (k * 97) % (MIND_W - 68)
+        y = MIND_Y0 + 26 + (k * 61) % (MIND_H - 52)
+        r = 3 + 3 * a
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 214, int(200 * a)))
+
+
 def field_bg():
-    """the static night art: moon, stars' sky, hills, the path, the hut, the tree."""
+    """the static dawn art: sun, clouds, hills, the Kanchi temple, the mind-temple
+    in the sky, the tank, the banyan, the slab and the ground."""
     im, d = new_art()
-    celestial(d, MOON[0], MOON[1], MOON[2])
+    celestial(d, SUN_POS[0], SUN_POS[1], SUN_POS[2])
+    clouds(d, 44, seed=9, n=3)
     # far hills, two layers
-    d.polygon(S(0, HORIZON + 6, 0, 1150, 180, 1096, 380, 1132, 620, 1084, 860, 1128,
-                1080, 1086, 1080, HORIZON + 6), fill=HILL2)
-    d.polygon(S(180, HORIZON + 6, 470, 1170, 760, 1210, 1080, 1160, 1080, HORIZON + 6), fill=HILL1)
-    # the ground, and a faintly lighter clearing on the left
+    d.polygon(S(0, HORIZON + 6, 0, 1164, 150, 1108, 360, 1150, 600, 1100, 870, 1144,
+                1080, 1098, 1080, HORIZON + 6), fill=HILL2)
+    d.polygon(S(140, HORIZON + 6, 430, 1186, 700, 1214, 1080, 1174, 1080, HORIZON + 6), fill=HILL1)
+    # the mind-temple, faint, in the sky above the tree
+    faint = MIND_SS.copy()
+    faint.putalpha(faint.getchannel("A").point(lambda v: int(v * 0.45)))
+    im.paste(faint, (MIND_X0 * SS, MIND_Y0 * SS), faint)
+    # the ground, and a lighter sunlit clearing on the left
     d.rectangle(S(0, HORIZON, W, H), fill=GROUND)
-    d.ellipse(S(-200, 1290, 600, 1800), fill=shade(GROUND, 1.4))
-    # a distant hut on the horizon with one lit window
-    d.rectangle(S(300, 1196, 372, 1240), fill=shade(HUT_WALL, 0.8))
-    d.polygon(S(288, 1200, 384, 1200, 336, 1156), fill=shade(HUT_ROOF, 0.8))
-    d.rectangle(S(330, 1210, 348, 1228), fill=WIN_LIT)
-    # the darker foot band, then the path laid over it
-    d.rectangle(S(0, 1868, W, H), fill=shade(GROUND, 0.82))
-    path = [(240, 1920), (400, 1660), (588, 1516), (806, 1398),
-            (948, 1398), (742, 1516), (622, 1660), (640, 1920)]
-    d.polygon([S(x, y) for x, y in path], fill=PATH_C)
-    d.line([S(240, 1920), S(400, 1660), S(588, 1516), S(806, 1398)],
-           fill=PATH_HI, width=int(5 * SS))
-    d.line([S(640, 1920), S(622, 1660), S(742, 1516), S(948, 1398)],
-           fill=PATH_HI, width=int(5 * SS))
-    # worn step stones on the path
-    for sx, sy, sw in ((470, 1730, 92), (600, 1586, 74), (760, 1466, 64)):
-        d.ellipse(S(sx - sw, sy - 14, sx + sw, sy + 16), fill=shade(PATH_C, 1.18))
-    # the hut on the right, its door and window glowing
-    d.rectangle(S(HUT_X0, HUT_TOP, HUT_X1, HUT_BASE), fill=HUT_WALL)
-    d.polygon(S(HUT_X0 - 30, HUT_TOP + 8, HUT_X1 + 30, HUT_TOP + 8,
-                (HUT_X0 + HUT_X1) // 2, 1152), fill=HUT_ROOF)
-    for k in range(6):
-        yy = HUT_TOP - 10 - k * 15
-        d.line(S(HUT_X0 - 6 - k * 5, yy + 12, HUT_X1 + 6 + k * 5, yy + 12),
-               fill=shade(HUT_ROOF, 0.82), width=int(4 * SS))
-    d.rectangle(S(DOOR_X0, 1300, DOOR_X1, HUT_BASE), fill=DOOR_LIT)
-    d.rectangle(S(DOOR_X0 - 8, 1290, DOOR_X1 + 8, 1302), fill=shade(HUT_WALL, 0.72))
-    d.rectangle(S(832, 1270, 872, 1312), fill=WIN_LIT)
-    d.line(S(852, 1270, 852, 1312), fill=shade(HUT_WALL, 0.9), width=int(4 * SS))
-    d.rectangle(S(HUT_X0, HUT_BASE - 12, HUT_X1, HUT_BASE), fill=shade(HUT_WALL, 0.66))
-    # the old banyan on the left, a dark silhouette against the night sky
-    d.polygon(S(30, 1590, 176, 1590, 140, 1040, 66, 1040), fill=TREE_D)
-    d.polygon(S(30, 1590, -30, 1626, 66, 1552), fill=TREE_D)
-    d.polygon(S(176, 1590, 240, 1622, 150, 1550), fill=TREE_D)
-    d.line(S(96, 1150, 252, 1068), fill=TREE_D, width=int(26 * SS))
-    for cx, cy, r in ((96, 960, 150), (210, 1010, 110), (40, 1060, 96),
-                      (150, 890, 96), (252, 930, 62)):
-        d.ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=TREE_D)
-    for cx, cy, r in ((96, 940, 118), (200, 990, 86), (60, 1030, 70), (150, 870, 70)):
-        d.ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=TREE_M)
-    rnd = random.Random(5)
-    for _ in range(110):                        # leaf flecks on the crown
-        cx, cy, r = rnd.choice([(96, 960, 150), (210, 1010, 110), (40, 1060, 96), (150, 890, 96)])
+    d.ellipse(S(-260, 1280, 660, 1790), fill=shade(GROUND, 1.28))
+    # the Kanchi stone temple on the right horizon
+    draw_stone_temple(d)
+    # the village tank at the bottom right
+    cx, cy, rx, ry = POND
+    d.ellipse(S(cx - rx - 24, cy - ry - 18, cx + rx + 24, cy + ry + 18),
+              fill=shade(GROUND_EDGE, 0.90))
+    d.ellipse(S(cx - rx, cy - ry, cx + rx, cy + ry), fill=WATER)
+    for yy in (cy - 84, cy - 36, cy + 14, cy + 62, cy + 104):
+        hw = rx * math.sqrt(max(0.0, 1 - ((yy - cy) / ry) ** 2)) * 0.80
+        if hw > 40:
+            d.ellipse(S(cx - hw, yy - 7, cx + hw, yy + 7), fill=shade(WATER, 1.14))
+    # the banyan on the left
+    d.ellipse(S(60, 1560, 460, 1640), fill=shade(GROUND, 0.84))       # its shadow
+    d.polygon(S(206, 1610, 300, 1610, 286, 1020, 224, 1020), fill=TRUNK)
+    d.polygon(S(206, 1610, 168, 1632, 232, 1572), fill=TRUNK_D)
+    d.polygon(S(300, 1610, 344, 1630, 282, 1570), fill=TRUNK_D)
+    d.line(S(250, 1080, 130, 980), fill=TRUNK, width=int(24 * SS))
+    d.line(S(258, 1100, 390, 1000), fill=TRUNK, width=int(20 * SS))
+    for cx2, cy2, r in ((250, 838, 160), (134, 912, 104), (368, 902, 110), (304, 750, 98)):
+        d.ellipse(S(cx2 - r, cy2 - r, cx2 + r, cy2 + r), fill=LEAF_D)
+    for cx2, cy2, r in ((244, 820, 126), (128, 898, 78), (360, 886, 82), (300, 738, 72)):
+        d.ellipse(S(cx2 - r, cy2 - r, cx2 + r, cy2 + r), fill=LEAF_M)
+    rnd = random.Random(15)
+    for _ in range(70):                              # leaf flecks on the lit crown
+        cx2, cy2, r = rnd.choice([(244, 820, 126), (128, 898, 78), (360, 886, 82), (300, 738, 72)])
         a = rnd.uniform(0, math.tau)
-        rr = rnd.uniform(0, r * 0.9)
-        px, py = cx + math.cos(a) * rr, cy + math.sin(a) * rr
-        d.ellipse(S(px - 8, py - 5, px + 8, py + 5), fill=TREE_L)
-    # grass tufts and pebbles over the ground (kept off the path and the hut)
+        rr = rnd.uniform(0, r * 0.86)
+        px, py = cx2 + math.cos(a) * rr, cy2 + math.sin(a) * rr
+        d.ellipse(S(px - 9, py - 5, px + 9, py + 5), fill=LEAF_L)
+    # the stone slab (பதும ஆசனம்) Poosalar sits on, and its shadow
+    d.ellipse(S(SLAB_X0 - 30, 1500, SLAB_X1 + 40, 1552), fill=shade(GROUND, 0.80))
+    d.rounded_rectangle(S(SLAB_X0, SLAB_TOP, SLAB_X1, 1522), radius=int(10 * SS), fill=STONE_M)
+    d.rounded_rectangle(S(SLAB_X0 + 10, SLAB_TOP - 8, SLAB_X1 - 10, SLAB_TOP + 14),
+                        radius=int(8 * SS), fill=STONE_L)
+    # grass tufts and pebbles over the ground (kept off the pond and the slab)
     rnd = random.Random(77)
-    for _ in range(130):
-        y = rnd.uniform(1290, H - 20)
+    for _ in range(96):
+        y = rnd.uniform(1250, H - 20)
         x = rnd.uniform(10, W - 10)
-        if 780 < x < 1020 and y < 1400:
+        if (x - POND[0]) ** 2 / (POND[2] ** 2) + (y - POND[1]) ** 2 / (POND[3] ** 2) < 1.05:
             continue
-        if 250 < x < 640 and y > 1500:
+        if SLAB_X0 - 30 < x < SLAB_X1 + 40 and 1450 < y < 1560:
             continue
-        grass_tuft(d, x, y, 0.4 + (y - 1290) / 900, shade(GROUND, 1.9))
-    for _ in range(26):
-        pebble(d, rnd.uniform(20, W - 20), rnd.uniform(1320, H - 16),
-               rnd.uniform(5, 12), shade(PATH_C, 1.5))
+        grass_tuft(d, x, y, 0.34 + (y - 1250) / 1200, shade(GROUND, 1.55))
+    for _ in range(20):
+        px, py = rnd.uniform(20, W - 20), rnd.uniform(1290, H - 16)
+        if (px - POND[0]) ** 2 / ((POND[2] + 30) ** 2) + (py - POND[1]) ** 2 / ((POND[3] + 24) ** 2) < 1.0:
+            continue
+        pebble(d, px, py, rnd.uniform(5, 11), shade(GROUND_EDGE, 1.05))
     return done(im)
 
 
 # ------------------------------------------------------------- sprites
-def boy_sprite(s=1.0, blink=0.0, smile=1.0, look=0.0, step=0.0, arm=0.0, look_up=0.0):
-    """the boy: blue kurta, dark shorts, a small cloth bag, barefoot."""
+def poosalar_sprite(s=1.0, smile=1.0):
+    """Poosalar: old, grey topknot, vibhuti on the brow, white dhoti and a white
+    angavastram, sacred thread, hands folded at the chest, eyes closed."""
     k = 2
-    w, h = int(300 * s), int(440 * s)
+    w, h = int(300 * s), int(360 * s)
     c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
     K = s * k
@@ -620,73 +737,79 @@ def boy_sprite(s=1.0, blink=0.0, smile=1.0, look=0.0, step=0.0, arm=0.0, look_up
     def B(x0, y0, x1, y1):
         return (x0 * K, y0 * K, x1 * K, y1 * K)
 
-    # legs and feet: one foot lifts with the step
-    d.line([P(122, 300), P(118, 400 - 14 * step)], fill=SKIN_B + (255,), width=int(30 * K))
-    d.line([P(178, 300), P(184, 400)], fill=SKIN_B + (255,), width=int(30 * K))
-    d.ellipse(B(88, 392 - 14 * step, 148, 424 - 14 * step), fill=shade(SKIN_B, 0.86) + (255,))
-    d.ellipse(B(158, 394, 216, 426), fill=shade(SKIN_B, 0.86) + (255,))
-    # shorts
-    d.rounded_rectangle(B(102, 282, 200, 348), radius=int(16 * K), fill=BOY_SHORTS + (255,))
-    # the kurta with a darker hem and a placket
-    d.rounded_rectangle(B(84, 150, 216, 300), radius=int(26 * K), fill=BOY_KURTA + (255,))
-    d.rectangle(B(84, 282, 216, 300), fill=BOY_KURTA_D + (255,))
-    d.line([P(150, 152), P(150, 232)], fill=BOY_KURTA_D + (255,), width=int(6 * K))
-    # the cloth bag at his hip, its strap over the shoulder
-    d.line([P(118, 154), P(198, 262)], fill=(150, 96, 60, 255), width=int(12 * K))
-    d.rounded_rectangle(B(176, 236, 246, 306), radius=int(14 * K), fill=BOY_BAG + (255,))
-    d.line([P(182, 258), P(240, 258)], fill=shade(BOY_BAG, 0.76) + (255,), width=int(5 * K))
-    # left arm hangs; the right arm lifts when he watches the firefly
-    d.line([P(94, 176), P(70, 256)], fill=BOY_KURTA + (255,), width=int(26 * K))
-    d.ellipse(B(52, 244, 86, 278), fill=SKIN_B + (255,))
-    hx, hy = 222 + 34 * arm, 262 - 150 * arm
-    d.line([P(206, 176), P(hx, hy)], fill=BOY_KURTA + (255,), width=int(26 * K))
-    d.ellipse(B(hx - 18, hy - 18, hx + 18, hy + 18), fill=SKIN_B + (255,))
+    # the white dhoti over the crossed legs
+    d.rounded_rectangle(B(46, 262, 254, 348), radius=int(34 * K), fill=DHOTI + (255,))
+    d.ellipse(B(30, 288, 122, 346), fill=DHOTI + (255,))
+    d.ellipse(B(178, 288, 270, 346), fill=DHOTI + (255,))
+    d.rounded_rectangle(B(46, 328, 254, 348), radius=int(14 * K), fill=DHOTI_D + (255,))
+    d.line([P(118, 294), P(150, 332), P(182, 294)], fill=DHOTI_D + (255,), width=int(6 * K))
+    # torso
+    d.rounded_rectangle(B(96, 150, 204, 276), radius=int(30 * K), fill=SKIN + (255,))
+    # the angavastram over his left shoulder
+    d.polygon([P(98, 150), P(128, 148), P(114, 240), P(92, 262)], fill=DHOTI + (255,))
+    # the sacred thread
+    d.line([P(154, 156), P(192, 246)], fill=(250, 240, 220, 255), width=int(6 * K))
+    # arms folded at the chest (anjali)
+    d.line([P(102, 186), P(130, 232)], fill=SKIN + (255,), width=int(24 * K))
+    d.line([P(198, 186), P(170, 232)], fill=SKIN + (255,), width=int(24 * K))
+    d.ellipse(B(126, 214, 158, 252), fill=shade(SKIN, 0.94) + (255,))
+    d.ellipse(B(144, 214, 176, 252), fill=shade(SKIN, 0.94) + (255,))
     # neck + head
-    d.rectangle(B(132, 124, 168, 158), fill=SKIN_B + (255,))
-    d.ellipse(B(96, 34, 214, 156), fill=SKIN_B + (255,))
-    d.ellipse(B(88, 14, 220, 94), fill=BOY_HAIR + (255,))
-    d.ellipse(B(178, 4, 226, 46), fill=BOY_HAIR + (255,))
-    d.ellipse(B(90, 62, 110, 98), fill=shade(SKIN_B, 0.9) + (255,))
-    ey = 104 - 8 * look_up
-    for sx in (-26, 26):
-        ex = 155 + sx + 6 * look
-        if blink > 0.5:
-            d.line([P(ex - 12, ey), P(ex + 12, ey)], fill=DARK + (255,), width=int(5 * K))
-        else:
-            d.ellipse(B(ex - 9, ey - 10, ex + 9, ey + 10), fill=DARK + (255,))
+    d.rectangle(B(132, 124, 168, 156), fill=SKIN + (255,))
+    d.ellipse(B(100, 44, 200, 148), fill=SKIN + (255,))
+    d.ellipse(B(92, 26, 208, 92), fill=HAIR_W + (255,))
+    d.ellipse(B(176, 8, 212, 44), fill=HAIR_W + (255,))          # the kudumi
+    d.ellipse(B(86, 76, 108, 112), fill=shade(SKIN, 0.9) + (255,))
+    d.ellipse(B(192, 76, 214, 112), fill=shade(SKIN, 0.9) + (255,))
+    # vibhuti on the forehead
+    for i in range(3):
+        d.line([P(136, 76 + i * 9), P(164, 76 + i * 9)], fill=(250, 248, 240, 255), width=int(5 * K))
+    # closed eyes and white brows
+    d.arc(B(116, 100, 148, 126), 20, 160, fill=DARK + (255,), width=int(5 * K))
+    d.arc(B(152, 100, 184, 126), 20, 160, fill=DARK + (255,), width=int(5 * K))
+    d.arc(B(114, 86, 148, 110), 200, 340, fill=HAIR_WD + (255,), width=int(4 * K))
+    d.arc(B(152, 86, 186, 110), 200, 340, fill=HAIR_WD + (255,), width=int(4 * K))
     if smile > 0.5:
-        d.arc(B(126, 112, 190, 152), 18, 162, fill=DARK + (255,), width=int(5 * K))
+        d.arc(B(134, 118, 166, 144), 20, 160, fill=DARK + (255,), width=int(5 * K))
     else:
-        d.arc(B(130, 122, 186, 158), 200, 340, fill=DARK + (255,), width=int(5 * K))
+        d.line([P(138, 132), P(162, 132)], fill=DARK + (255,), width=int(5 * K))
     return c.resize((w, h), Image.LANCZOS)
 
 
-FF_GLOW = glow_sprite(80, (255, 236, 150), 2.0)
+def king_sprite(s=1.0, arm=0.0):
+    """a small distant king: gold crown, orange shawl, white dhoti."""
+    k = 2
+    w, h = int(120 * s), int(220 * s)
+    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    K = s * k
 
+    def P(x, y):
+        return (x * K, y * K)
 
-def draw_firefly(img, x, y, t, seed=0.0, k=1.0):
-    """one firefly: a breathing glow, two wings and a bright body."""
-    pulse = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(t * (2.2 + 0.3 * math.sin(seed)) + seed))
-    add_glow(img, FF_GLOW, x, y, 0.85 * k * pulse)
-    d = ImageDraw.Draw(img, "RGBA")
-    flap = 0.5 + 0.5 * math.sin(t * 26 + seed)
-    wl = 6 + 5 * flap
-    d.ellipse((x - wl - 2, y - 15, x - 2, y - 3), fill=FF_WING + (105,))
-    d.ellipse((x + 2, y - 15, x + wl + 2, y - 3), fill=FF_WING + (105,))
-    r = 9 * k
-    d.ellipse((x - r, y - r * 1.2, x + r, y + r * 1.2), fill=FF_COL + (255,))
-    d.ellipse((x - r * 0.45, y - r * 0.7, x + r * 0.25, y - r * 0.05), fill=(255, 255, 236, 255))
-    d.ellipse((x - 3.5 * k, y + r * 1.1, x + 3.5 * k, y + r * 1.1 + 7 * k), fill=(255, 214, 110, 220))
+    def B(x0, y0, x1, y1):
+        return (x0 * K, y0 * K, x1 * K, y1 * K)
 
-
-def fly_pos(seed, hx, hy, t, amp=34.0):
-    """two-frequency Lissajous wander round a home point (technique: Crucible UI
-    fireflies - seeded Lissajous wander + breathing pulse, no code copied)."""
-    ax = amp * (math.sin(t * (0.42 + 0.08 * seed) + seed) * 0.7
-                + math.sin(t * (0.19 + 0.05 * seed) + seed * 2.1) * 0.3)
-    ay = amp * 0.8 * (math.sin(t * (0.36 + 0.07 * seed) + seed * 1.7) * 0.7
-                      + math.sin(t * (0.16 + 0.04 * seed) + seed * 3.1) * 0.3)
-    return hx + ax, hy + ay
+    d.line([P(48, 152), P(46, 204)], fill=SKIN + (255,), width=int(16 * K))
+    d.line([P(72, 152), P(74, 204)], fill=SKIN + (255,), width=int(16 * K))
+    d.ellipse(B(32, 198, 62, 214), fill=shade(SKIN, 0.86) + (255,))
+    d.ellipse(B(60, 198, 90, 214), fill=shade(SKIN, 0.86) + (255,))
+    d.rounded_rectangle(B(30, 116, 90, 166), radius=int(14 * K), fill=DHOTI + (255,))
+    d.rounded_rectangle(B(32, 62, 88, 124), radius=int(20 * K), fill=SKIN + (255,))
+    d.polygon([P(32, 64), P(88, 64), P(80, 122), P(40, 122)], fill=KING_SHAWL + (255,))
+    d.line([P(34, 74), P(16, 112)], fill=SKIN + (255,), width=int(16 * K))
+    hx, hy = 96 + 14 * arm, 106 - 58 * arm
+    d.line([P(86, 74), P(hx, hy)], fill=SKIN + (255,), width=int(16 * K))
+    d.rectangle(B(52, 40, 68, 64), fill=SKIN + (255,))
+    d.ellipse(B(40, 20, 80, 62), fill=SKIN + (255,))
+    d.ellipse(B(38, 12, 82, 34), fill=HAIR + (255,))
+    d.polygon([P(36, 24), P(60, 2), P(84, 24)], fill=CROWN + (255,))
+    d.polygon([P(36, 24), P(43, 6), P(52, 22)], fill=CROWN_D + (255,))
+    d.polygon([P(84, 24), P(77, 6), P(68, 22)], fill=CROWN_D + (255,))
+    for sx in (-1, 1):
+        d.ellipse(B(60 + sx * 11 - 5, 40, 60 + sx * 11 + 5, 50), fill=DARK + (255,))
+    d.arc(B(50, 46, 72, 62), 20, 160, fill=DARK + (255,), width=int(4 * K))
+    return c.resize((w, h), Image.LANCZOS)
 
 
 def put(img, sp, cx, bottom):
@@ -731,7 +854,6 @@ def boil(img, i):
     return Image.fromarray(flat.reshape(H, W, 4), "RGBA")
 
 
-
 # ------------------------------------------------------------------ text
 def hook_layer(lines, size=96):
     s = fit_size(lines, DISP, size, 800)
@@ -765,15 +887,15 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["இருட்டில் வழி தவறிய", "சிறுவன்!"],
-    "b2": ["மின்மினிப் பூச்சி ஒன்று", "அருகில் வந்தது"],
-    "b3": ["அது முன்னால் பறந்தது —", "வழி காட்டியது!"],
-    "b4": ["சிறிய உதவியும்", "பெரிய வெளிச்சம் தான்!"],
+    "b1": ["மனதிலேயே கோயில்", "கட்டிய பூசலார்!"],
+    "b2": ["காஞ்சியில் மன்னன்", "கல்லால் கோயில் கட்டினான்"],
+    "b3": ["இறைவன் தேர்ந்தது", "பூசலாரின் மனக்கோயிலை!"],
+    "b4": ["உள்ளத்தின் அன்பே", "பெரிய கோயில்!"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
 L = {
-    "hook": hook_layer(TEXT["b1"], 92),
+    "hook": hook_layer(TEXT["b1"], 88),
     "b2": line_layer(TEXT["b2"], 72),
     "b3": line_layer(TEXT["b3"], 72),
     "b4": line_layer(TEXT["b4"], 86, fill=ACCENT),
@@ -810,6 +932,7 @@ VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
 
 
 def build_bgs():
+    build_mind()
     BG["wide"] = field_bg()
     build_cloud_layer()
 
@@ -819,86 +942,143 @@ def blink(t, phase, period):
     return 1.0 if ((t + phase) % period) < 0.10 else 0.0
 
 
+# ------------------------------------------------------- the paper finish
+# A fine paper tooth + a soft vignette over the finished frame (own numpy code,
+# the grainy picture-book idea - cloveric/claude-drawing-skill, MIT). It takes
+# the digital smoothness off the flat fills so the picture reads like a print.
+_GRAIN = None
+_VIG = None
+
+
+def build_look():
+    global _GRAIN, _VIG
+    rnd = np.random.default_rng(20261230)
+    n1 = rnd.normal(0, 1.0, (H, W)).astype(np.float32)
+    small = rnd.normal(0, 1.0, (H // 3, W // 3)).astype(np.float32)
+    n2 = np.asarray(Image.fromarray(small).resize((W, H), Image.BILINEAR), np.float32)
+    g = 0.62 * n1 + 0.55 * n2
+    g /= (g.std() or 1.0)
+    _GRAIN = np.clip(g * 5.0, -12, 12).astype(np.int16)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2)
+    _VIG = np.clip(1.0 - 0.30 * np.clip(r - 0.55, 0, 1) ** 1.3, 0.82, 1.0).astype(np.float32)
+
+
+def paper_finish(img):
+    if _GRAIN is None:
+        build_look()
+    arr = np.asarray(img.convert("RGB")).astype(np.float32)
+    arr = arr * _VIG[..., None] + _GRAIN[..., None]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+
+
+def birds_fill(img, t):
+    """three filled bird silhouettes crossing the dawn sky, below the caption."""
+    d = ImageDraw.Draw(img, "RGBA")
+    col = shade(GROUND, 0.42)
+    for k in range(3):
+        x = ((t * (52 + k * 15) + k * 430) % (W + 320)) - 160
+        y = 656 + k * 54 + math.sin(t * 1.6 + k) * 12
+        w = 20 + k * 5
+        lift = 10 + 8 * math.sin(t * 7.5 + k * 1.7)
+        d.polygon([(x, y), (x - w, y - lift), (x - w * 0.30, y - lift * 0.25)], fill=col + (228,))
+        d.polygon([(x, y), (x + w, y - lift), (x + w * 0.30, y - lift * 0.25)], fill=col + (228,))
+        d.ellipse((x - 5, y - 4, x + 5, y + 4), fill=col + (228,))
+
+
+def shimmer(img, t):
+    """glints running across the village tank."""
+    d = ImageDraw.Draw(img, "RGBA")
+    cx, cy, rx, ry = POND
+    for k in range(7):
+        yy = cy - 96 + k * 32
+        hw = rx * math.sqrt(max(0.0, 1 - ((yy - cy) / ry) ** 2)) * 0.70
+        if hw < 40:
+            continue
+        x = cx + math.sin(t * (0.6 + 0.1 * k) + k * 1.9) * (hw - 60)
+        w = 56 + 28 * math.sin(t * 0.9 + k)
+        a = int(70 + 50 * (0.5 + 0.5 * math.sin(t * 1.6 + k * 1.3)))
+        d.rounded_rectangle((x - w, yy - 5, x + w, yy + 5), radius=5, fill=WATER_HI + (a,))
+
+
+def draw_scaffold(img, t, tl):
+    """bamboo scaffolding and a dust puff on the king's temple while it is built."""
+    a = int(210 * max(0.0, 1.0 - tl / 4.2))
+    if a <= 6:
+        return
+    d = ImageDraw.Draw(img, "RGBA")
+    col = shade(GROUND, 0.70) + (a,)
+    x0, x1 = TEMPLE_X0 + 16, TEMPLE_X1 - 16
+    top, bot = 966, 1216
+    for x in range(x0, x1 + 1, 62):
+        d.line((x, top, x, bot), fill=col, width=6)
+    for y in (992, 1070, 1146, 1212):
+        d.line((x0, y, x1, y), fill=col, width=5)
+    for k in range(4):
+        p = (t * 0.5 + k * 0.25) % 1.0
+        r = 6 + 14 * p
+        cx = x0 + 50 + k * 62
+        cy = bot - 10 - 40 * p
+        d.ellipse((cx - r, cy - r, cx + r, cy + r),
+                  fill=(228, 192, 162, int(a * 0.32 * (1 - p))))
+
+
 def frame(i):
     t = i / FPS
     img = BG["wide"].copy()
-    stars(img, t, STARS1)                                  # stars only in the sky band
-    add_glow(img, GLOW_S, MOON[0], MOON[1], 0.16 + 0.03 * math.sin(t * 1.1))
-    fireflies(img, t, 8)                                   # the far field of fireflies
-    boy_bob = 3 * math.sin(t * 1.6)
+    draw_clouds(img, t, 14)                              # drifting dawn clouds
+    birds_fill(img, t)                                   # filled silhouettes, below the caption
+    leaves(img, t)                                       # a few leaves, below the caption band
+    shimmer(img, t)                                      # glints on the village tank
+    add_glow(img, GLOW_S, SUN_POS[0], SUN_POS[1], 0.16 + 0.03 * math.sin(t * 1.1))
+    poo_bob = 2 * math.sin(t * 1.5)                      # slow breathing
 
-    if t < BEAT_T[1][0]:                                   # 1 hook - lost on the dark path
-        look = 0.7 * math.sin(t * 1.9)
-        put(img, boy_sprite(0.92, blink=blink(t, 0.4, 2.0), smile=0.0, look=look),
-            BOY_X0, BOY_FOOT0 + boy_bob)
-        for s, hx0, hy0 in ((1.0, 760, 1180), (2.0, 880, 1080), (3.0, 660, 1250)):
-            fx, fy = fly_pos(s, hx0, hy0, t, 26)
-            draw_firefly(img, fx, fy, t, seed=s, k=0.55)
+    if t < BEAT_T[1][0]:                                 # 1 hook - the mind-temple over him
+        draw_mind(img, t, 0.42 + 0.05 * math.sin(t * 1.6))
+        put(img, poosalar_sprite(0.95, smile=0.0), POO_X, POO_FOOT + poo_bob)
         img = camera(boil(img, i), t)
-        centered(img, L["hook"], TEXT_AT)                  # frame 0 is the thumbnail: no fade
+        centered(img, L["hook"], TEXT_AT)                # frame 0 is the thumbnail: no fade
 
-    elif t < BEAT_T[2][0]:                                 # 2 setup - a firefly comes to him
+    elif t < BEAT_T[2][0]:                               # 2 setup - the king's stone temple
         tl = t - BEAT_T[1][0]
-        e = ease_out(min(1.0, tl / 1.7))
-        lx = 1000 + (640 - 1000) * e
-        ly = 1140 + (1310 - 1140) * e
-        hx, hy = fly_pos(4.0, lx, ly, t, 30)
-        draw_firefly(img, hx, hy, t, seed=1.3, k=1.0)
-        for s, hx0, hy0 in ((1.0, 760, 1180), (2.0, 880, 1080), (3.0, 660, 1250)):
-            fx, fy = fly_pos(s, hx0, hy0, t, 26)
-            draw_firefly(img, fx, fy, t, seed=s, k=0.55)
-        put(img, boy_sprite(0.92, blink=blink(t, 0.4, 2.0), smile=1.0 if tl > 1.6 else 0.0,
-                            look=0.8, look_up=1.0, arm=0.35 * min(1.0, tl / 1.5)),
-            BOY_X0, BOY_FOOT0 + boy_bob)
+        draw_mind(img, t, 0.30 + 0.04 * math.sin(t * 1.4))
+        draw_scaffold(img, t, tl)
+        put(img, king_sprite(0.62, arm=0.5 + 0.4 * math.sin(t * 2.2)), KING_X, KING_FOOT)
+        put(img, poosalar_sprite(0.95, smile=0.0), POO_X, POO_FOOT + poo_bob)
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[3][0]:                                 # 3 turn - it flies ahead, he follows
+    elif t < BEAT_T[3][0]:                               # 3 turn - the lord picks the mind-temple
         tl = t - BEAT_T[2][0]
-        w = ease_out(min(1.0, tl / 3.7))
-        bx = BOY_X0 + (BOY_X1 - BOY_X0) * w
-        by = BOY_FOOT0 + (BOY_FOOT1 - BOY_FOOT0) * w
-        step = abs(math.sin(t * 7.0)) if w < 1.0 else 0.0
-        lx = bx + 110 + 30 * math.sin(t * 1.5)
-        ly = by - 400 + 24 * math.sin(t * 1.9 + 0.8)
-        draw_firefly(img, lx, ly, t, seed=1.3, k=1.0)
-        for j in range(3):                                 # three fireflies trail behind
-            fx = bx - 90 - j * 62 + 18 * math.sin(t * 1.3 + j)
-            fy = by - 300 - j * 40 + 20 * math.sin(t * 1.7 + j * 1.3)
-            draw_firefly(img, fx, fy, t, seed=2.0 + j, k=0.7)
-        put(img, boy_sprite(0.92, blink=blink(t, 0.4, 2.0), smile=1.0, look=0.8,
-                            look_up=0.8, step=step, arm=0.35),
-            bx, by - 6 * step)
+        k = 0.42 + 0.58 * ease_out(min(1.0, tl / 1.1))
+        k = min(1.0, k) * (0.92 + 0.08 * math.sin(t * 2.4))
+        light_beam(img, t, min(1.0, tl / 0.6))
+        draw_mind(img, t, k)
+        sparkles(img, t, tl, 14)
+        put(img, king_sprite(0.62, arm=0.2), KING_X, KING_FOOT)
+        put(img, poosalar_sprite(0.95, smile=1.0 if tl > 1.2 else 0.0), POO_X, POO_FOOT + poo_bob)
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[4][0]:                                 # 4 moral - home at the lit door
+    elif t < BEAT_T[4][0]:                               # 4 moral - his folded hands
         tl = t - BEAT_T[3][0]
-        add_glow(img, GLOW_S, 912, 1330, 0.34 + 0.08 * math.sin(tl * 2.6))
-        wave = 0.5 + 0.5 * math.sin(t * 6.0)
-        put(img, boy_sprite(0.92, blink=blink(t, 0.4, 2.0), smile=1.0, look=0.6,
-                            look_up=0.5, arm=0.55 + 0.3 * wave),
-            BOY_X1, BOY_FOOT1 + boy_bob)
-        fx, fy = fly_pos(4.0, 900, 1250, t, 26)
-        draw_firefly(img, fx, fy, t, seed=1.3, k=1.0)
-        for j in range(3):
-            gx, gy = fly_pos(2.0 + j, 720 - j * 60, 1310 - j * 30, t, 24)
-            draw_firefly(img, gx, gy, t, seed=2.0 + j, k=0.7)
+        light_beam(img, t, 0.45)
+        draw_mind(img, t, 0.95 + 0.05 * math.sin(t * 2.2))
+        sparkles(img, t, tl + 5.0, 10)
+        put(img, king_sprite(0.62, arm=0.0), KING_X, KING_FOOT)
+        put(img, poosalar_sprite(0.95, smile=1.0), POO_X, POO_FOOT + poo_bob)
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 30, tl)
 
-    else:                                                  # 5 end card
+    else:                                                # 5 end card
         tl = t - BEAT_T[4][0]
-        add_glow(img, GLOW_S, 912, 1330, 0.30 + 0.06 * math.sin(tl * 2.2))
-        put(img, boy_sprite(0.92, blink=blink(t, 0.4, 2.0), smile=1.0, look=0.6,
-                            look_up=0.5, arm=0.6), BOY_X1, BOY_FOOT1 + boy_bob)
-        fx, fy = fly_pos(4.0, 900, 1250, t, 26)
-        draw_firefly(img, fx, fy, t, seed=1.3, k=1.0)
-        for j in range(3):
-            gx, gy = fly_pos(2.0 + j, 720 - j * 60, 1310 - j * 30, t, 24)
-            draw_firefly(img, gx, gy, t, seed=2.0 + j, k=0.7)
-        img.alpha_composite(VEIL_END)                      # the night path stays, veiled, behind the card
-        img.alpha_composite(scrim_layer(820, 660, r=46, a=96), (90, 140))   # a clean panel for the CTA text
+        draw_mind(img, t, 0.80 + 0.05 * math.sin(t * 2.0))
+        put(img, poosalar_sprite(0.95, smile=1.0), POO_X, POO_FOOT + poo_bob)
+        img.alpha_composite(VEIL_END)                      # the dawn bank stays, veiled, behind the card
+        if TEXT_INK:
+            img.alpha_composite(scrim_layer(820, 744, r=46, a=226, col=(250, 238, 212)), (90, 140))
+        else:
+            img.alpha_composite(scrim_layer(820, 744, r=46, a=96), (90, 140))
         img = fade_in(camera(boil(img, i), t), tl, dur=0.20)
         e = ease_out(tl / 0.35)
         centered(img, L["end1"], 205, dy=int(30 * (1 - e)), alpha=e)
@@ -917,8 +1097,7 @@ def frame(i):
         if e5 > 0:
             centered(img, L["end5"], 772, dy=int(24 * (1 - e5)), alpha=e5)
 
-    return img.convert("RGB")
-
+    return paper_finish(img)
 
 
 def render_frames(a=0, b=NF):
@@ -1010,10 +1189,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "இருட்டில் வழி தவறிய சிறுவன்!",
-    "மின்மினிப் பூச்சி ஒன்று அவன் அருகில் வந்தது.",
-    "அது மெல்ல முன்னால் பறந்து, வீட்டு வழி காட்டியது.",
-    "சிறிய உதவியும் பெரிய வெளிச்சம் தான்!",
+    "மனதிலேயே கோயில் கட்டிய பூசலார்!",
+    "காஞ்சியில் மன்னன் கல்லால் கோயில் கட்டினான்.",
+    "இறைவன் தேர்ந்தது பூசலாரின் மனக்கோயிலை!",
+    "உள்ளத்தின் அன்பே பெரிய கோயில்!",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
