@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "dusk")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "night")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -501,372 +501,442 @@ def grass_tuft(d, x, y, s, col):
         d.line(S(x + dx, y, x + dx * 1.5 + dx, y - (26 + dy) * s), fill=col,
                width=int(5 * SS))
 
-# ------------------------------------------------- the Kaveri and the Kallanai
-# Story: "கல்லணை" - the stone dam. Two thousand years ago, when the Kaveri
-# flooded the delta villages, the Chola king Karikala sank a wall of unhewn
-# stone across the river. It is still there, still holding water for the delta.
-# Dusk light: a low sun on the right, a purple-to-coral sky, the river filling
-# the lower half with the sunset's path on the water, the stone dam across it.
+# --------------------------------------------- the lighthouse on the night coast
+# Story: "கலங்கரை விளக்கு" - the lighthouse keeper. One night three people came
+# to his door asking for lamp oil - an old man, a traveller, an old woman. He
+# gave from the lighthouse's own oil. The barrel ran dry, the lamp went out and
+# a ship lost its way on the rocks. Moral: never forget your first duty.
+#
+# Night light: a small moon top-left, a star field, the sea filling the lower
+# half with the moon's path on it, a stone cliff in the lower right with the
+# keeper's hut and the tall banded lighthouse whose two beams sweep the sky.
 
-SUN_X, SUN_Y, SUN_R = 780, 880, 100
-BANK_TOP, BANK_BOT = 1220, 1330
-WATER_TOP = 1306
-DAM_TOP, DAM_BOT = 1466, 1594
-POOL = 1594
-W_FAR = (162, 100, 112)
-W_MID = (74, 58, 108)
-W_NEAR = (26, 24, 60)
-STONE = (114, 100, 126)
-STONE_HI = (156, 136, 152)
-STONE_LO = (52, 42, 72)
-FOAM = (255, 238, 224)
+SEA_Y = 1120
+SEA_TOP = (30, 46, 92)
+SEA_BOT = (9, 15, 40)
+MOON_X, MOON_Y, MOON_R = 152, 208, 62
+LAMP_X, LAMP_Y = 902, 766
+CLIFF = [(430, 1920), (470, 1600), (520, 1500), (560, 1470), (760, 1452),
+         (900, 1432), (1080, 1384), (1080, 1920)]
+MOON_GLOW = glow_sprite(300, (206, 216, 255), 2.6)
+CLIFF_FACE = (34, 38, 68)
+CLIFF_LIT = (62, 66, 104)
+CREAM_T = (206, 194, 170)
+MAROON_T = (146, 50, 56)
+HUT_X0, HUT_X1, HUT_BASE = 592, 726, 1466
+DOOR_X = 664
+BARREL_X, BARREL_BASE = 802, 1478
+KEEPER_X, KEEPER_BASE = 748, 1496
+ROCK = (352, 1448)
 
+# the star field: kept off the caption block (y 270-600) and off the moon
+STARS = [p for p in star_field(19, 84, 1090)
+         if not (p[1] > 262 and p[1] < 610) and
+         (p[0] - MOON_X) ** 2 + (p[1] - MOON_Y) ** 2 > (MOON_R + 26) ** 2]
 
-def water_col(y):
-    """the river's colour at height y - coral near the far bank, deep below."""
-    if y <= WATER_TOP:
-        return W_FAR
-    t = max(0.0, min(1.0, (y - WATER_TOP) / (H - WATER_TOP)))
-    if t < 0.42:
-        k = t / 0.42
-        a, b = W_FAR, W_MID
-    else:
-        k = (t - 0.42) / 0.58
-        a, b = W_MID, W_NEAR
-    return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
-
-
-def _gopuram(d, x, base, s):
-    """a village temple tower, a dark silhouette against the dusk sky."""
-    col = shade(HILL2, 0.62)
-    y = base
-    w = 132 * s
-    for k in range(4):
-        hh = 40 * s
-        d.polygon(S(x - w / 2, y, x + w / 2, y, x + w * 0.42, y - hh,
-                    x - w * 0.42, y - hh), fill=col)
-        y -= hh
-        w *= 0.80
-    d.ellipse(S(x - 13 * s, y - 24 * s, x + 13 * s, y), fill=col)
-    d.polygon(S(x - 5 * s, y - 62 * s, x + 5 * s, y - 62 * s, x, y - 28 * s), fill=col)
-    d.rectangle(S(x - 15 * s, base - 40 * s, x + 15 * s, base),
-                fill=shade(HILL2, 0.40))
+# ------------------------------------------------------------------ the sea
+RND = random.Random(4417)
+WAVES = [(RND.uniform(0, W), RND.uniform(SEA_Y + 18, H - 40),
+          RND.uniform(26, 92), RND.uniform(0.5, 1.6)) for _ in range(70)]
+MOONPATH = [(RND.uniform(-1, 1), RND.uniform(SEA_Y + 12, 1520),
+             RND.uniform(14, 46), RND.uniform(0, 6.28)) for _ in range(44)]
 
 
-def _palm(d, x, base, s):
-    """a coconut palm silhouette."""
-    col = shade(HILL2, 0.58)
-    d.line(S(x, base, x + 10 * s, base - 120 * s), fill=col, width=int(11 * s * SS))
-    tx, ty = x + 10 * s, base - 120 * s
-    for k in range(7):
-        a = -math.pi * (0.08 + 0.14 * k)
-        ex = tx + math.cos(a) * 78 * s
-        ey = ty + math.sin(a) * 30 * s + 22 * s
-        d.line(S(tx, ty, ex, ey), fill=col, width=int(8 * s * SS))
-        d.line(S(ex, ey, ex + math.cos(a) * 26 * s, ey + 26 * s),
-               fill=col, width=int(6 * s * SS))
-
-
-def _hut2(d, x, base, s):
-    """a thatched hut on the far bank."""
-    w, h = 120 * s, 78 * s
-    d.rectangle(S(x - w / 2, base - h, x + w / 2, base), fill=HUT_WALL)
-    d.polygon(S(x - w / 2 - 16 * s, base - h, x + w / 2 + 16 * s, base - h,
-                x, base - h - 74 * s), fill=HUT_ROOF)
-    d.rectangle(S(x - 18 * s, base - 50 * s, x + 18 * s, base), fill=HUT_DOOR)
-    d.rectangle(S(x + 28 * s, base - 58 * s, x + 50 * s, base - 36 * s), fill=WIN_LIT)
-
-
-def kaveri_bg():
-    """static dusk art: sun low on the right, far hills, a village skyline on
-    the far bank, and the river painted in as a gradient from the waterline."""
-    im, d = new_art()
-    celestial(d)
-    d.ellipse(S(SUN_X - SUN_R, SUN_Y - SUN_R, SUN_X + SUN_R, SUN_Y + SUN_R),
-              outline=(255, 226, 190, 130), width=int(9 * SS))
-    clouds(d, 60, seed=5, n=3)
-    d.polygon(S(0, HORIZON + 6, 0, 1136, 170, 1092, 360, 1146, 600, 1084, 840, 1140,
-                1080, 1098, 1080, HORIZON + 6), fill=HILL2)
-    d.polygon(S(130, HORIZON + 6, 430, 1170, 720, 1210, 1080, 1152,
-                1080, HORIZON + 6), fill=HILL1)
-    # the far bank
-    d.rectangle(S(0, BANK_TOP, W, BANK_BOT), fill=GROUND)
-    for k in range(6):                      # lighter haze at the bank's top edge
-        f = 1.0 - k / 6.0
-        col = tuple(int(GROUND[i] + (GROUND_EDGE[i] - GROUND[i]) * 0.55 * f)
-                    for i in range(3))
-        d.rectangle(S(0, BANK_TOP + k * 8, W, BANK_TOP + (k + 1) * 8), fill=col)
-    _gopuram(d, 152, BANK_TOP + 8, 1.0)
-    _hut2(d, 352, BANK_TOP + 10, 0.92)
-    _hut2(d, 486, BANK_TOP + 10, 0.72)
-    _palm(d, 934, BANK_TOP + 8, 1.0)
-    _palm(d, 1036, BANK_TOP + 8, 0.82)
-    rnd = random.Random(41)
-    for _ in range(70):
-        x = rnd.uniform(0, W)
-        y = rnd.uniform(BANK_TOP + 30, BANK_BOT - 6)
-        if 60 < x < 560 or 900 < x < 1080:
-            continue
-        grass_tuft(d, x, y, 0.22 + (y - BANK_TOP) / 500, shade(GROUND, 1.55))
-    im = done(im)
-
-    # the river: a vertical gradient from the waterline to the bottom
-    arr = np.asarray(im).astype(np.float32)
-    for y in range(WATER_TOP, H):
-        arr[y, :, :3] = water_col(y)
-    for k in range(14):                     # a soft lighter lip at the waterline
-        y = WATER_TOP + k
-        f = 1.0 - k / 14.0
-        c = tuple(int(water_col(y)[i] + (255 - water_col(y)[i]) * 0.30 * f)
-                  for i in range(3))
-        arr[y, :, :3] = c
-    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
-
-
-def _lay():
-    """a transparent overlay: ImageDraw on an RGBA image REPLACES pixels, so
-    every translucent stroke has to be drawn on its own layer and composited."""
+def sea_glitter(img, t, k=1.0):
+    """the moon's path and the slow wave strokes on the water"""
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    return lay, ImageDraw.Draw(lay)
-
-
-# --------------------------------------------------------- the moving water
-RND = random.Random(909)
-RIPPLES = [(RND.uniform(-40, W), RND.uniform(1316, 1912), RND.uniform(40, 130),
-            RND.uniform(0, 6.28), RND.uniform(0.6, 1.8)) for _ in range(96)]
-
-
-def water_motion(img, t):
-    """the river is never still: drifting ripple dashes and the sun's path."""
-    lay, d = _lay()
-    for (x0, y, w, ph, sp) in RIPPLES:
-        x = (x0 + t * 26 * sp) % (W + 220) - 110
-        a = 44 + 26 * math.sin(t * 1.6 + ph)
-        col = shade(water_col(y), 1.75)
-        d.line((x, y, x + w, y), fill=col + (int(max(12, a)),),
-               width=max(2, int(3 + (y - 1300) / 260)))
-    for k in range(24):                     # the sun's path on the water
-        y = 1312 + k * 26
-        if y > H:
-            break
-        w = 46 + k * 10
-        cx = SUN_X + math.sin(t * 1.3 + k * 0.8) * 14
-        a = 74 - k * 2.4 + 18 * math.sin(t * 2.2 + k)
-        a = max(0, min(150, int(a)))
-        if a > 6:
-            d.ellipse((cx - w / 2, y - 6, cx + w / 2, y + 6),
-                      fill=(255, 178, 124, a))
+    d = ImageDraw.Draw(lay)
+    for i, (x, y, w, sp) in enumerate(WAVES):
+        xx = (x + t * 16 * sp) % (W + 120) - 60
+        a = int(26 + 22 * math.sin(t * 1.3 * sp + i))
+        d.line((xx, y, xx + w, y), fill=(120, 150, 214, max(0, a)), width=3)
+    for i, (u, y, w, ph) in enumerate(MOONPATH):
+        p = (y - SEA_Y) / (1520 - SEA_Y)
+        cx = MOON_X + u * (30 + 190 * p)
+        a = (0.35 + 0.65 * abs(math.sin(t * 1.9 + ph))) * (1 - 0.5 * p) * k
+        ww = w * (0.5 + 0.9 * p)
+        d.line((cx - ww, y, cx + ww, y), fill=(255, 240, 196, int(110 * a)), width=4)
     img.alpha_composite(lay)
 
 
-_WATER_STRIP = None
+# ------------------------------------------------------------- the lighthouse
+def tower_poly(y0, y1):
+    """the tower's half-width at a given height (tapered)"""
+    p = (y1 - 830) / (1420 - 830)
+    return 86 - 24 * p, 56 - 18 * p
 
 
-def water_strip():
-    """one RGBA strip of the river gradient, full frame height so the flood can
-    rise above the normal waterline (a crop past the top used to pin it)."""
-    global _WATER_STRIP
-    if _WATER_STRIP is None:
-        arr = np.zeros((H, W, 4), np.uint8)
-        for y in range(H):
-            arr[y, :, :3] = water_col(max(y, WATER_TOP))
-            arr[y, :, 3] = 242
-        _WATER_STRIP = Image.fromarray(arr, "RGBA")
-    return _WATER_STRIP
+def lighthouse(d):
+    # plinth
+    d.rounded_rectangle(S(806, 1392, 998, 1440), radius=10 * SS, fill=shade(CLIFF_LIT, 1.25))
+    # the tower: three cream bands and two maroon ones, tapering upward
+    ys = [1420, 1310, 1200, 1090, 980, 870, 830]
+    for i in range(len(ys) - 1):
+        ya, yb = ys[i], ys[i + 1]
+        wb = 86 - (1420 - ya) * 30 / 590.0
+        wt = 86 - (1420 - yb) * 30 / 590.0
+        col = MAROON_T if i % 2 else CREAM_T
+        d.polygon(S(902 - wb, ya, 902 + wb, ya, 902 + wt, yb, 902 - wt, yb), fill=col)
+        # a soft shadow down the left flank so the tower reads round
+        d.polygon(S(902 - wb, ya, 902 - wb * 0.35, ya, 902 - wt * 0.35, yb, 902 - wt, yb),
+                  fill=shade(col, 0.72))
+    # gallery deck
+    d.rectangle(S(828, 812, 976, 836), fill=(74, 68, 74))
+    d.rectangle(S(836, 806, 968, 814), fill=(120, 110, 108))
+    for k in range(9):
+        x = 840 + k * 16
+        d.line(S(x, 786, x, 812), fill=(150, 140, 132), width=int(4 * SS))
+    d.line(S(834, 786, 970, 786), fill=(150, 140, 132), width=int(4 * SS))
+    # lantern room frame (the glass is lit per frame)
+    d.rectangle(S(858, 700, 946, 812), fill=(34, 38, 62))
+    for k in range(4):
+        x = 858 + k * 22
+        d.line(S(x, 700, x, 812), fill=(86, 82, 78), width=int(4 * SS))
+    d.line(S(858, 700, 946, 700), fill=(86, 82, 78), width=int(4 * SS))
+    # roof + finial
+    d.polygon(S(850, 700, 902, 636, 954, 700), fill=(104, 40, 46))
+    d.polygon(S(850, 700, 902, 636, 902, 700), fill=(140, 56, 62))
+    d.ellipse(S(894, 618, 910, 634), fill=(190, 168, 110))
+    d.line(S(902, 606, 902, 624), fill=(170, 160, 150), width=int(4 * SS))
 
 
-def flood_level(t):
-    """the flood water surface in beat 2, or None when the river is normal."""
-    if not (BEAT_T[1][0] <= t < BEAT_T[2][0]):
-        return None
-    p = (t - BEAT_T[1][0]) / (BEAT_T[2][0] - BEAT_T[1][0])
-    return 1430 - 280 * ease_out(min(1.0, p * 1.25))
+def hut(d):
+    # wall
+    d.rectangle(S(HUT_X0, 1300, HUT_X1, HUT_BASE), fill=HUT_WALL)
+    d.rectangle(S(HUT_X0, 1300, HUT_X0 + 14, HUT_BASE), fill=shade(HUT_WALL, 0.72))
+    # roof: thatch
+    d.polygon(S(HUT_X0 - 26, 1306, (HUT_X0 + HUT_X1) // 2, 1208, HUT_X1 + 26, 1306),
+              fill=HUT_ROOF)
+    d.polygon(S(HUT_X0 - 26, 1306, (HUT_X0 + HUT_X1) // 2, 1208,
+                (HUT_X0 + HUT_X1) // 2, 1306), fill=shade(HUT_ROOF, 0.78))
+    d.line(S(HUT_X0 - 26, 1306, HUT_X1 + 26, 1306), fill=shade(HUT_ROOF, 0.62),
+           width=int(7 * SS))
+    # door (lit)
+    d.rounded_rectangle(S(DOOR_X - 34, 1356, DOOR_X + 34, HUT_BASE), radius=16 * SS,
+                        fill=DOOR_LIT)
+    d.rectangle(S(DOOR_X - 34, 1356, DOOR_X - 26, HUT_BASE), fill=shade(DOOR_LIT, 0.80))
+    # window
+    d.rounded_rectangle(S(HUT_X0 + 18, 1330, HUT_X0 + 74, 1384), radius=8 * SS,
+                        fill=WIN_LIT)
+    d.line(S(HUT_X0 + 46, 1330, HUT_X0 + 46, 1384), fill=shade(WIN_LIT, 0.6), width=int(5 * SS))
+    d.line(S(HUT_X0 + 18, 1357, HUT_X0 + 74, 1357), fill=shade(WIN_LIT, 0.6), width=int(5 * SS))
 
 
-def draw_flood(img, t, level):
-    lv = int(max(120, min(H - 1, level)))
-    strip = water_strip()
-    img.alpha_composite(strip.crop((0, lv, W, H)), (0, lv))
-    lay, d = _lay()
-    pts = []
-    for x in range(-20, W + 40, 20):
-        pts.append((x, lv + math.sin(x * 0.012 + t * 2.6) * 11
-                    + math.sin(x * 0.031 - t * 1.9) * 6))
-    d.line(pts, fill=FOAM + (185,), width=7)
-    for k in range(7):                       # swells rolling across the flood
-        y = lv + 60 + k * 74
-        if y > H:
-            break
-        for j in range(4):
-            x = ((t * 90 + j * 300 + k * 120) % (W + 300)) - 150
-            d.arc((x, y - 16, x + 150, y + 16), 200, 340, fill=FOAM + (60,), width=5)
+def cliff_top_y(x):
+    """the cliff's top edge: 1470 at x 560, rising to 1384 at x 1080"""
+    if x <= 760:
+        return 1470 - (x - 560) * 18 / 200.0
+    if x <= 900:
+        return 1452 - (x - 760) * 20 / 140.0
+    return 1432 - (x - 900) * 48 / 180.0
+
+
+def cliff(d):
+    d.polygon(S(*[c for p in CLIFF for c in p]), fill=CLIFF_FACE)
+    # the lit top lip
+    top = CLIFF[3:7]
+    d.polygon(S(*[c for p in top for c in p]) + S(1080, 1410, 760, 1476, 560, 1492),
+              fill=CLIFF_LIT)
+    # a few rock facets on the face - brighter on the moonlit side
+    rnd = random.Random(31)
+    for k in range(8):
+        x = 470 + k * 74 + rnd.randint(-20, 20)
+        y = 1530 + rnd.randint(0, 300)
+        w = 70 + rnd.randint(0, 40)
+        h = 90 + rnd.randint(0, 70)
+        d.polygon(S(x, y, x + w, y + 26, x + w * 0.62, y + h, x + 10, y + h * 0.8),
+                  fill=shade(CLIFF_FACE, 1.16))
+        d.polygon(S(x, y, x + w, y + 26, x + w * 0.55, y + 34, x + 12, y + 16),
+                  fill=shade(CLIFF_FACE, 1.30))
+    # grass along the lip so the top edge is not a clean cut
+    for k in range(22):
+        x = 566 + k * 23
+        grass_tuft(d, x, cliff_top_y(x) + 4, 0.55 + (k % 3) * 0.10, shade(CLIFF_LIT, 0.80))
+    # a few pebbles
+    for k in range(9):
+        x = 590 + k * 53
+        y = cliff_top_y(x) + 16 + (k % 3) * 9
+        d.ellipse(S(x - 9, y - 5, x + 9, y + 5), fill=shade(CLIFF_LIT, 0.66))
+
+
+def rocks(d):
+    x, y = ROCK
+    d.polygon(S(x - 62, y + 46, x - 30, y - 22, x + 6, y - 6, x + 34, y + 10, x + 62, y + 46),
+              fill=(40, 46, 76))
+    d.polygon(S(x - 30, y - 22, x + 6, y - 6, x - 4, y + 30, x - 40, y + 24),
+              fill=(66, 74, 108))
+
+
+def light_bg():
+    im, d = new_art()
+    celestial(d, MOON_X, MOON_Y, MOON_R)
+    # a far dark headland on the left horizon
+    d.polygon(S(0, SEA_Y, 0, 1046, 96, 1012, 214, 1044, 330, 1076, 400, SEA_Y),
+              fill=shade(HILL2, 0.72))
+    # sea
+    for y in range(SEA_Y, H):
+        p = (y - SEA_Y) / (H - SEA_Y)
+        col = tuple(int(SEA_TOP[i] * (1 - p) ** 1.25 + SEA_BOT[i] * (1 - (1 - p) ** 1.25))
+                    for i in range(3))
+        d.rectangle((0, y * SS, W * SS, (y + 1) * SS + 1), fill=col)
+    d.rectangle((0, SEA_Y * SS, W * SS, (SEA_Y + 5) * SS), fill=(58, 78, 128))
+    rocks(d)
+    cliff(d)
+    hut(d)
+    lighthouse(d)
+    return done(im)
+
+
+# ------------------------------------------------------------ per-frame pieces
+BEAM_L = 980
+BEAM_CV = 2000          # the square canvas the beam is rotated on
+BEAM_SPRITE = None
+
+
+def make_beam_sprite():
+    L, half = BEAM_L, 0.085
+    hb = int(2 * L * math.tan(half)) + 40
+    yy, xx = np.mgrid[0:hb, 0:L].astype(np.float32)
+    dx = xx
+    dy = yy - hb / 2
+    r = np.sqrt(dx * dx + dy * dy)
+    ang = np.abs(np.arctan2(dy, dx))
+    a = np.clip(1 - ang / half, 0, 1) ** 1.7 * np.clip(1 - r / L, 0, 1) ** 1.4
+    arr = np.zeros((hb, L, 4), np.uint8)
+    arr[..., 0], arr[..., 1], arr[..., 2] = 255, 230, 158
+    arr[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA")
+
+
+def beam(img, t, k):
+    """two opposite beams from the lantern, slowly sweeping; k = lamp strength"""
+    global BEAM_SPRITE
+    if k <= 0.03:
+        return
+    if BEAM_SPRITE is None:
+        BEAM_SPRITE = make_beam_sprite()
+    cv = Image.new("RGBA", (BEAM_CV, BEAM_CV), (0, 0, 0, 0))
+    cv.alpha_composite(BEAM_SPRITE, (BEAM_CV // 2, BEAM_CV // 2 - BEAM_SPRITE.height // 2))
+    for off in (0.0, 180.0):
+        ang = 16.0 + t * 52.0 + off          # degrees, clockwise on screen
+        rot = cv.rotate(-ang, resample=Image.BILINEAR, center=(BEAM_CV // 2, BEAM_CV // 2))
+        if k < 0.99:
+            rot.putalpha(rot.getchannel("A").point(lambda v: int(v * k)))
+        img.alpha_composite(rot, (int(LAMP_X - BEAM_CV // 2), int(LAMP_Y - BEAM_CV // 2)))
+
+
+def lantern(img, t, k):
+    """the glass, the glow and the lit room"""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    if k > 0.05:
+        c = tuple(int(40 + (255 - 40) * k) for _ in range(3))
+        d.rectangle((862, 704, 942, 808), fill=(int(70 + 185 * k), int(76 + 150 * k),
+                                                int(96 + 60 * k), 255))
+        d.rectangle((880, 716, 924, 800), fill=(255, int(214 + 20 * k), int(120 + 60 * k), 255))
+    else:
+        d.rectangle((862, 704, 942, 808), fill=(30, 36, 62, 255))
+    for kk in range(4):
+        x = 858 + kk * 22
+        d.line((x, 700, x, 812), fill=(30, 34, 54, 255), width=5)
+    img.alpha_composite(lay)
+    if k > 0.05:
+        add_glow(img, GLOW_S, LAMP_X, LAMP_Y, 0.42 * k * (0.92 + 0.08 * math.sin(t * 3.1)))
+        add_glow(img, GLOW_L, LAMP_X, LAMP_Y, 0.20 * k)
+        # the flame itself
+        flame(img, LAMP_X, 796, 20, 40, t, seed=1.3, strength=0.6 * k)
+
+
+def door_light(img, t):
+    """the warm spill from the hut door on the ground"""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.polygon([(DOOR_X - 34, HUT_BASE), (DOOR_X + 34, HUT_BASE),
+               (DOOR_X + 96, HUT_BASE + 62), (DOOR_X - 96, HUT_BASE + 62)],
+              fill=(255, 198, 110, 30))
+    img.alpha_composite(lay)
+    add_glow(img, GLOW_S, DOOR_X, HUT_BASE - 40, 0.16 + 0.03 * math.sin(t * 2.3))
+
+
+def ship_pos(t):
+    """the little ship on the sea: it drifts off its course in beat 3"""
+    if t < BEAT_T[2][0]:                     # beats 1-2: sailing on, steady
+        p = t / BEAT_T[2][0]
+        return 232 + 84 * p, 1296 + 18 * p, 0.0
+    if t < BEAT_T[3][0]:                     # beat 3: it loses its way
+        p = (t - BEAT_T[2][0]) / (BEAT_T[3][0] - BEAT_T[2][0])
+        return 316 + 52 * p, 1314 + 96 * p, -16.0 * max(0.0, p - 0.45) / 0.55
+    return 368, 1410, -16.0
+
+
+def draw_ship(img, t):
+    x, y, tilt = ship_pos(t)
+    s = 1.0 + 0.55 * (y - 1300) / 100.0
+    w, h = 104 * s, 26 * s
+    lay = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    cx, cy = 120, 170
+    d.polygon([(cx - w / 2, cy), (cx + w / 2, cy), (cx + w * 0.36, cy + h),
+               (cx - w * 0.36, cy + h)], fill=(22, 26, 48))
+    d.line((cx, cy, cx, cy - 78 * s), fill=(30, 34, 58), width=int(5 * s))
+    d.polygon([(cx + 4, cy - 78 * s), (cx + 4, cy - 12 * s), (cx + 54 * s, cy - 12 * s)],
+              fill=(52, 58, 92))
+    d.polygon([(cx - 4, cy - 64 * s), (cx - 4, cy - 14 * s), (cx - 40 * s, cy - 14 * s)],
+              fill=(40, 46, 78))
+    d.ellipse((cx - 6, cy - 90 * s, cx + 6, cy - 78 * s), fill=(255, 220, 140))
+    if tilt:
+        lay = lay.rotate(tilt, resample=Image.BILINEAR, center=(cx, cy))
+    img.alpha_composite(lay, (int(x - cx), int(y - cy)))
+
+
+def splash(img, t):
+    """the white spray when the ship strikes the rocks (end of beat 3)"""
+    t0 = BEAT_T[2][0] + 4.05
+    if t < t0:
+        return
+    p = min(1.0, (t - t0) / 1.1)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    x, y = ROCK[0] + 6, ROCK[1] - 16
+    for k in range(11):
+        ang = -1.9 + k * 0.30
+        r0 = 18 + 118 * p
+        r1 = r0 + 40 * (1 - p) + 14
+        d.line((x + math.cos(ang) * r0, y + math.sin(ang) * r0 * 0.85,
+                x + math.cos(ang) * r1, y + math.sin(ang) * r1 * 0.85),
+               fill=(226, 236, 255, int(210 * (1 - p))), width=6)
+    d.ellipse((x - 70 * p, y - 14 * p, x + 70 * p, y + 14 * p),
+              outline=(226, 236, 255, int(150 * (1 - p))), width=5)
     img.alpha_composite(lay)
 
 
-def rain(img, t):
-    lay, d = _lay()
-    for k in range(48):
-        x = (k * 97 + t * 250) % (W + 220) - 110
-        y = (k * 211 + t * 1150) % (H + 220) - 110
-        d.line((x, y, x - 12, y + 48), fill=(228, 216, 228, 74), width=3)
+def lamp_k(t):
+    """how strongly the lighthouse burns at time t"""
+    if t < BEAT_T[2][0]:
+        return 1.0
+    if t < BEAT_T[3][0]:                     # beat 3: the oil runs out
+        p = (t - BEAT_T[2][0]) / 2.5
+        return max(0.0, 1.0 - p) ** 1.6
+    if t < BEAT_T[4][0]:                     # beat 4: the keeper lights it again
+        p = (t - BEAT_T[3][0]) / 0.9
+        return min(1.0, max(0.0, p)) ** 0.7
+    return 1.0
+
+
+def oil_level(t):
+    """the barrel's oil level, 1.0 -> 0.0 across beats 2 and 3"""
+    a = BEAT_T[1][0] + 0.5
+    b = BEAT_T[2][0] + 1.6
+    if t <= a:
+        return 0.92
+    if t >= b:
+        return 0.03
+    return 0.92 - 0.89 * (t - a) / (b - a)
+
+
+def barrel(img, t):
+    x, base = BARREL_X, BARREL_BASE
+    w, h = 40, 58
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((x - w, base - h, x + w, base), radius=10, fill=(74, 52, 34))
+    d.rounded_rectangle((x - w + 5, base - h + 6, x + w - 5, base - 5), radius=8,
+                        fill=(40, 30, 22))
+    lv = oil_level(t)
+    if lv > 0.02:
+        top = base - 8 - (h - 16) * lv
+        d.rounded_rectangle((x - w + 8, top, x + w - 8, base - 6), radius=6,
+                            fill=(196, 150, 52))
+        d.rounded_rectangle((x - w + 12, top + 3, x + w - 16, top + 12), radius=4,
+                            fill=(240, 206, 110))
+    d.line((x - w, base - h + 12, x + w, base - h + 12), fill=(110, 84, 54), width=5)
     img.alpha_composite(lay)
 
 
-# ------------------------------------------------------------ the stone dam
-def make_stones():
-    """rows of unhewn boulders across the river - the dam's face."""
-    rnd = random.Random(20261231)
-    rows = [(1488, 46), (1534, 46), (1580, 46)]
-    out = []
-    for r, (cy, hh) in enumerate(rows):
-        x = -24 + (r % 2) * 34
-        while x < W + 24:
-            w = rnd.uniform(64, 98)
-            out.append(dict(cx=x + w / 2, cy=cy + rnd.uniform(-5, 5), w=w,
-                            h=hh + rnd.uniform(-4, 6), tint=rnd.uniform(0.84, 1.18)))
-            x += w + rnd.uniform(2, 7)
-    out.sort(key=lambda s: (s["cx"], s["cy"]))
-    return out
+def person(lay, x, base, s=1.0, coat=(46, 58, 96), lower=(198, 186, 162),
+           skin=(190, 124, 82), hair=(24, 18, 22), cap=None, stick=False,
+           bundle=False, hunch=0.0, arm_up=0.0):
+    d = ImageDraw.Draw(lay)
+    h = 150.0 * s
+    hw = h * 0.17
+    by = base - hunch * h * 0.06
+    # lower garment
+    d.rounded_rectangle((x - hw * 1.05, by - h * 0.34, x + hw * 1.05, by),
+                        radius=int(h * 0.10), fill=lower)
+    # torso
+    d.rounded_rectangle((x - hw, by - h * 0.74, x + hw, by - h * 0.30),
+                        radius=int(h * 0.12), fill=coat)
+    # arms
+    d.rounded_rectangle((x - hw * 1.34, by - h * 0.72, x - hw * 0.86, by - h * 0.36),
+                        radius=int(h * 0.06), fill=shade(coat, 0.86))
+    d.rounded_rectangle((x + hw * 0.86, by - h * 0.72 - arm_up * h * 0.2,
+                         x + hw * 1.34, by - h * 0.36 - arm_up * h * 0.2),
+                        radius=int(h * 0.06), fill=shade(coat, 0.86))
+    # head
+    r = h * 0.135
+    hy = by - h * 0.80 - r * 0.7
+    d.ellipse((x - r, hy - r, x + r, hy + r), fill=skin)
+    if cap:
+        d.rounded_rectangle((x - r * 1.12, hy - r * 1.24, x + r * 1.12, hy - r * 0.42),
+                            radius=int(r * 0.5), fill=cap)
+        d.rectangle((x - r * 1.34, hy - r * 0.58, x + r * 1.34, hy - r * 0.30), fill=cap)
+    else:
+        d.pieslice((x - r * 1.04, hy - r * 1.20, x + r * 1.04, hy + r * 0.72),
+                   180, 360, fill=hair)
+    if stick:
+        d.line((x + hw * 1.3, by - h * 0.60, x + hw * 1.7, by), fill=(96, 68, 42), width=6)
+    if bundle:
+        d.ellipse((x - r * 1.5, hy - r * 2.7, x + r * 1.5, hy - r * 1.1), fill=(150, 116, 60))
+    return lay
 
 
-STONES = make_stones()
-BUILD0 = BEAT_T[2][0] + 0.30
-BUILD_STEP = 0.062
-BUILD_DONE = BUILD0 + (len(STONES) - 1) * BUILD_STEP + 0.05
-
-
-def draw_dam(img, t):
-    """the wall of stones. In beat 3 the stones drop into the river one by one;
-    every other beat the dam is standing. Returns True when the wall is whole."""
-    d = ImageDraw.Draw(img)
-    slay, sd = _lay()
-    whole = True
-    for k, st in enumerate(STONES):
-        land = BUILD0 + k * BUILD_STEP
-        age = 9.0
-        yoff = 0.0
-        if BEAT_T[2][0] <= t < BEAT_T[3][0]:
-            if t < land - 0.38:
-                whole = False
-                continue
-            if t < land:
-                whole = False
-                p = (t - (land - 0.38)) / 0.38
-                yoff = -170 * (1 - p * p)
-                age = -1.0
-            else:
-                age = t - land
-        x0 = st["cx"] - st["w"] / 2
-        y0 = st["cy"] - st["h"] / 2 + yoff
-        base = shade(STONE, st["tint"])
-        d.rounded_rectangle((x0, y0, x0 + st["w"], y0 + st["h"]), radius=14,
-                            fill=base + (255,))
-        d.rounded_rectangle((x0 + 6, y0 + 5, x0 + st["w"] - 6, y0 + 14), radius=6,
-                            fill=STONE_HI + (140,))
-        d.line((x0 + 8, y0 + st["h"] - 7, x0 + st["w"] - 8, y0 + st["h"] - 7),
-               fill=STONE_LO + (190,), width=5)
-        if 0.0 <= age < 0.45:                # the splash where it lands
-            p = age / 0.45
-            rr = 16 + 44 * p
-            a = int(170 * (1 - p))
-            sd.ellipse((st["cx"] - rr, st["cy"] + 20 - rr * 0.28,
-                        st["cx"] + rr, st["cy"] + 20 + rr * 0.28),
-                       outline=FOAM + (a,), width=4)
-            for q in range(3):
-                ang = -math.pi * (0.22 + 0.28 * q)
-                dx = math.cos(ang) * rr * 0.8
-                dy = math.sin(ang) * rr * 0.9
-                sd.ellipse((st["cx"] + dx - 5, st["cy"] + 20 + dy - 5,
-                            st["cx"] + dx + 5, st["cy"] + 20 + dy + 5),
-                           fill=FOAM + (a,))
-    img.alpha_composite(slay)
-    return whole
-
-
-def spill(img, t):
-    """the Kaveri pouring over the crest: a foam curtain down the face of the
-    dam, thin running streaks, small broken foam at the crest and the foot."""
-    lay, d = _lay()
-    # a soft curtain of falling water over the dam face
-    top, bot = [], []
-    for x in range(-20, W + 40, 18):
-        top.append((x, DAM_TOP + 2 + math.sin(x * 0.021 + t * 3.1) * 5))
-        bot.append((x, POOL - 4 - 10 * math.sin(x * 0.017 - t * 2.3)))
-    d.polygon(top + bot[::-1], fill=(255, 242, 232, 128))
-    for x in range(-10, W + 26, 22):
-        ph = (t * 1.5 + x * 0.047) % 1.0
-        hh = 34 + 22 * math.sin(t * 3.0 + x * 0.9)
-        y = DAM_TOP + 6 + ph * (POOL - DAM_TOP - 26)
-        d.line((x, y, x + 3 * math.sin(t * 2.0 + x), min(POOL, y + hh)),
-               fill=FOAM + (188,), width=9)
-    pts = [(x, DAM_TOP + 1 + math.sin(x * 0.03 + t * 4.0) * 4) for x in range(-20, W + 40, 20)]
-    d.line(pts, fill=(255, 250, 244, 200), width=8)
-    rnd = random.Random(5)
-    for x in range(-10, W + 26, 13):         # broken foam on the crest
-        r = rnd.uniform(6, 11) + 2.5 * math.sin(t * 5.0 + x * 0.3)
-        yy = DAM_TOP + rnd.uniform(-3, 5)
-        d.ellipse((x - r, yy - r * 0.7, x + r, yy + r * 0.7),
-                  fill=FOAM + (205,))
-    for x in range(-10, W + 40, 26):         # foam at the foot of the dam
-        r = rnd.uniform(10, 18) + 4 * math.sin(t * 2.6 + x * 0.05)
-        d.ellipse((x - r, POOL - r * 0.5, x + r, POOL + r * 0.7),
-                  fill=(255, 246, 236, 175))
+def people(img, t):
+    """the keeper, and the three who come to his door in beat 2"""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # the keeper: cap, dark coat; in beat 4 he lifts his arm to the lamp
+    up = 0.0
+    if BEAT_T[3][0] <= t < BEAT_T[4][0]:
+        up = 0.5 + 0.5 * math.sin((t - BEAT_T[3][0]) * 6.0)
+    person(lay, KEEPER_X, KEEPER_BASE, s=1.0, coat=(38, 52, 92), lower=(190, 178, 156),
+           cap=(58, 74, 120), arm_up=up)
+    # the three visitors fade in one after another during beat 2
+    t2 = BEAT_T[1][0]
+    visitors = [(592, 1506, 1.02, (104, 70, 46), (206, 198, 176), True, False, 0.75),   # old man
+                (524, 1498, 0.96, (72, 96, 84), (60, 62, 84), False, True, 0.0),          # traveller
+                (452, 1488, 0.92, (140, 62, 66), (212, 196, 164), False, False, 0.6)]     # old woman
+    for i, (x, base, s, coat, low, stick, bundle, hunch) in enumerate(visitors):
+        a = max(0.0, min(1.0, (t - (t2 + 0.35 + i * 0.95)) / 0.45))
+        if a <= 0.0:
+            continue
+        sl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        person(sl, x, base, s=s, coat=coat, lower=low, stick=stick, bundle=bundle,
+               hunch=hunch)
+        if a < 0.99:
+            sl.putalpha(sl.getchannel("A").point(lambda v: int(v * a)))
+        lay.alpha_composite(sl)
     img.alpha_composite(lay)
 
 
-# ----------------------------------------------------------------- the king
-def draw_king(img, t, arm):
-    """Karikala Cholan on the bank, a dark silhouette, arm waving the stones in."""
+def night_flies(img, t, n=7):
+    """a few slow sparks over the cliff grass, low in the frame only"""
     d = ImageDraw.Draw(img, "RGBA")
-    col = (26, 18, 42, 255)
-    x, base, s = 620, 1304, 1.05
-    bob = 3 * math.sin(t * 3.2)
-    base += bob
-    d.polygon([(x - 24 * s, base), (x + 24 * s, base), (x + 17 * s, base - 72 * s),
-               (x - 17 * s, base - 72 * s)], fill=col)
-    d.polygon([(x - 28 * s, base - 68 * s), (x + 28 * s, base - 68 * s),
-               (x + 19 * s, base - 124 * s), (x - 19 * s, base - 124 * s)], fill=col)
-    d.ellipse((x - 18 * s, base - 158 * s, x + 18 * s, base - 120 * s), fill=col)
-    d.ellipse((x - 11 * s, base - 174 * s, x + 11 * s, base - 148 * s), fill=col)
-    hx = x + (52 + 12 * arm) * s
-    hy = base - (74 + 96 * arm) * s
-    d.line((x + 17 * s, base - 116 * s, hx, hy), fill=col, width=int(14 * s))
-    d.line((hx, hy + 44 * s, hx, hy - 92 * s), fill=col, width=int(5 * s))
-    d.polygon([(hx, hy - 122 * s), (hx - 10 * s, hy - 90 * s),
-               (hx + 10 * s, hy - 90 * s)], fill=col)
-
-
-def dusk_flies(img, t, n=9):
-    """a few small fireflies drifting low over the bank and the river."""
-    lay, d = _lay()
     for k in range(n):
-        x = (k * 173 + math.sin(t * 0.6 + k * 1.3) * 46 + t * 7) % W
-        y = 1210 + (k * 61) % 520 + math.sin(t * 0.9 + k * 2.1) * 22
-        a = 42 + 58 * (0.5 + 0.5 * math.sin(t * 2.2 + k * 1.7))
-        r = 2 + (k % 3)
-        d.ellipse((x - r * 2.2, y - r * 2.2, x + r * 2.2, y + r * 2.2),
-                  fill=(255, 236, 150, int(a * 0.18)))
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 190, int(a)))
-    img.alpha_composite(lay)
+        x = 520 + (k * 97) % 520 + math.sin(t * 0.7 + k * 1.9) * 26
+        y = 1520 + (k * 53) % 300 + math.sin(t * 1.1 + k * 2.3) * 16
+        a = 50 + 80 * (0.5 + 0.5 * math.sin(t * 2.4 + k * 1.7))
+        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 240, 170, int(a * 0.25)))
+        d.ellipse((x - 2.5, y - 2.5, x + 2.5, y + 2.5), fill=(255, 248, 200, int(a)))
 
 
-def sky_birds(img, t, n=3):
-    """dark bird silhouettes crossing the dusk sky."""
-    lay, d = _lay()
-    col = shade(HILL2, 0.55)
-    for k in range(n):
-        x = ((t * (62 + k * 14) + k * 380) % (W + 340)) - 170
-        y = 640 + k * 54 + math.sin(t * 1.6 + k) * 9
-        w = 30 + k * 5
-        lift = 11 + 5 * math.sin(t * 8.0 + k * 1.7)
-        d.polygon([(x - w, y - lift), (x - w * 0.34, y - lift * 0.30), (x, y + 3),
-                   (x - w * 0.44, y - lift * 0.30 + 9)], fill=col + (225,))
-        d.polygon([(x + w, y - lift), (x + w * 0.34, y - lift * 0.30), (x, y + 3),
-                   (x + w * 0.44, y - lift * 0.30 + 9)], fill=col + (225,))
-    img.alpha_composite(lay)
+def dusk_flies(img, t, n=0):
+    """(kept for the shared ambient() helper - the night scene uses night_flies)"""
+    night_flies(img, t)
 
 
-# ------------------------------------------------------------------ text
+def sky_birds(img, t, n=0):
+    """no birds in this night sky"""
+    return
+
 def hook_layer(lines, size=96):
     s = fit_size(lines, DISP, size, 800)
     return layer_from_lines(lines, DISP, s, TEXT_FILL, stroke=8, stroke_fill=TEXT_STROKE)
@@ -900,10 +970,10 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["ரெண்டாயிரம் வருஷம் பழைய", "கல் அணை - இன்னும் உடையல!"],
-    "b2": ["காவிரி வெள்ளம் வந்து", "ஊரை மூழ்கடித்தது"],
-    "b3": ["கரிகால் சோழன் கல்லை", "கொண்டு அணை கட்டினான்"],
-    "b4": ["நல்ல செயல்", "காலத்தை வெல்லும்!"],
+    "b1": ["கலங்கரை விளக்கு", "அணைந்த அந்த இரவு!"],
+    "b2": ["எண்ணெய் கேட்டு", "மூன்று பேர் வந்தாங்க"],
+    "b3": ["எண்ணெய் தீர்ந்து", "விளக்கு அணைந்தது"],
+    "b4": ["முதன்மைக் கடமையை", "மறக்கக் கூடாது!"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
@@ -944,8 +1014,7 @@ VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
 
 
 def build_bgs():
-    BG["wide"] = kaveri_bg()
-    build_cloud_layer()
+    BG["wide"] = light_bg()
 
 # ------------------------------------------------------- the paper finish
 # A fine paper tooth + a soft vignette over the finished frame (own numpy code,
@@ -980,45 +1049,35 @@ def paper_finish(img):
 def frame(i):
     t = i / FPS
     img = BG["wide"].copy()
-    draw_clouds(img, t, 15)
-    sky_birds(img, t)
-    add_glow(img, GLOW_S, SUN_X, SUN_Y, 0.17 + 0.03 * math.sin(t * 1.1))
-    water_motion(img, t)
+    stars(img, t, STARS)
+    add_glow(img, MOON_GLOW, MOON_X, MOON_Y, 0.30 + 0.04 * math.sin(t * 0.9))
+    sea_glitter(img, t, 1.0)
+    k = lamp_k(t)
+    beam(img, t, k)
+    lantern(img, t, k)
+    door_light(img, t)
+    barrel(img, t)
+    draw_ship(img, t)
+    splash(img, t)
+    people(img, t)
+    night_flies(img, t)
 
-    fl = flood_level(t)
-    if fl is not None:                       # beat 2: the Kaveri rises over the bank
-        draw_flood(img, t, fl)
-        rain(img, t)
-
-    whole = False
-    if fl is None:
-        whole = draw_dam(img, t)             # beat 1, 3 (building), 4
-        if whole:
-            spill(img, t)
-
-    if BEAT_T[2][0] <= t < BEAT_T[3][0]:    # beat 3: the king on the bank
-        arm = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(t * 7.0))
-        draw_king(img, t, arm)
-
-    dusk_flies(img, t)
-
-    if t < BEAT_T[1][0]:                     # 1 hook - the dam stands, no fade
+    if t < BEAT_T[1][0]:                     # 1 hook - the lamp is burning, no fade
         img = camera(boil(img, i), t)
         centered(img, L["hook"], TEXT_AT)
 
-    elif t < BEAT_T[2][0]:                   # 2 setup - the flood drowns the village
+    elif t < BEAT_T[2][0]:                   # 2 setup - three people ask for lamp oil
         tl = t - BEAT_T[1][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[3][0]:                   # 3 turn - stones drop, the dam is built
+    elif t < BEAT_T[3][0]:                   # 3 turn - the barrel is dry, the lamp dies
         tl = t - BEAT_T[2][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[4][0]:                   # 4 moral - the dam holds, the sun glows
+    elif t < BEAT_T[4][0]:                   # 4 moral - he lights it again
         tl = t - BEAT_T[3][0]
-        add_glow(img, GLOW_L, SUN_X, SUN_Y, 0.10 + 0.03 * math.sin(t * 2.0))
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 30, tl)
 
@@ -1034,8 +1093,8 @@ def frame(i):
         centered(img, L["end1"], 205, dy=int(30 * (1 - e)), alpha=e)
         e2 = ease_out((tl - 0.25) / 0.30)
         if e2 > 0:
-            k = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
-            pill(img, 540, 365, 560, 132, "SUBSCRIBE", size=54, k=k)
+            kk = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
+            pill(img, 540, 365, 560, 132, "SUBSCRIBE", size=54, k=kk)
         e3 = ease_out((tl - 0.55) / 0.30)
         if e3 > 0:
             centered(img, L["end2"], 465, dy=int(24 * (1 - e3)), alpha=e3)
@@ -1178,10 +1237,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "ரெண்டாயிரம் வருஷம்! இன்னும் உடையல!",
-    "காவிரியில் வெள்ளம் வந்து ஊரை மூழ்கடித்தது. மக்கள் பயந்து போனாங்க.",
-    "கரிகால் சோழன் பெரிய கற்களைக் கொண்டு வந்து அணை கட்டினான்.",
-    "நல்ல செயல் காலத்தை வெல்லும்.",
+    "கலங்கரை விளக்கு அணைந்த அந்த இரவு!",
+    "மூன்று பேர் வந்து எண்ணெய் கேட்டாங்க. காப்பாளன் எல்லாம் கொடுத்தான்.",
+    "எண்ணெய் தீர்ந்து விளக்கு அணைந்தது. கப்பல் வழி தவறியது.",
+    "முதன்மைக் கடமையை மறக்கக் கூடாது.",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
