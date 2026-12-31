@@ -527,7 +527,7 @@ HUT_X0, HUT_X1, HUT_BASE = 592, 726, 1466
 DOOR_X = 664
 BARREL_X, BARREL_BASE = 802, 1478
 KEEPER_X, KEEPER_BASE = 748, 1496
-ROCK = (352, 1448)
+ROCK = (402, 1460)
 
 # the star field: kept off the caption block (y 270-600) and off the moon
 STARS = [p for p in star_field(19, 84, 1090)
@@ -790,23 +790,35 @@ def draw_ship(img, t):
 
 
 def splash(img, t):
-    """the white spray when the ship strikes the rocks (end of beat 3)"""
+    """the spray thrown up when the ship strikes the rocks (end of beat 3)"""
     t0 = BEAT_T[2][0] + 4.05
     if t < t0:
         return
-    p = min(1.0, (t - t0) / 1.1)
+    p = min(1.0, (t - t0) / 1.25)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
-    x, y = ROCK[0] + 6, ROCK[1] - 16
-    for k in range(11):
-        ang = -1.9 + k * 0.30
-        r0 = 18 + 118 * p
-        r1 = r0 + 40 * (1 - p) + 14
-        d.line((x + math.cos(ang) * r0, y + math.sin(ang) * r0 * 0.85,
-                x + math.cos(ang) * r1, y + math.sin(ang) * r1 * 0.85),
-               fill=(226, 236, 255, int(210 * (1 - p))), width=6)
-    d.ellipse((x - 70 * p, y - 14 * p, x + 70 * p, y + 14 * p),
-              outline=(226, 236, 255, int(150 * (1 - p))), width=5)
+    x, y = 398, 1452
+    # a foam ring spreading on the water
+    rx = 24 + 88 * p
+    d.ellipse((x - rx, y - rx * 0.30, x + rx, y + rx * 0.30),
+              outline=(206, 224, 255, int(140 * (1 - p))), width=5)
+    # droplets thrown up and falling back
+    rnd = random.Random(77)
+    for k in range(22):
+        ang = -2.55 + rnd.random() * 1.70
+        sp = 84 + rnd.random() * 150
+        dx = math.cos(ang) * sp * p
+        dy = math.sin(ang) * sp * p + 230 * p * p
+        r = 3.0 + rnd.random() * 5.0 * (1 - 0.6 * p)
+        a = int(235 * (1 - p) ** 0.7)
+        if a > 8:
+            d.ellipse((x + dx - r, y + dy - r, x + dx + r, y + dy + r),
+                      fill=(232, 242, 255, a))
+    # a low white foam wedge at the hull
+    if p < 0.72:
+        w = 18 + 62 * p
+        d.polygon([(x - w, y - 6), (x, y - 30 - 14 * (1 - p)), (x + w, y - 6), (x, y + 8)],
+                  fill=(228, 240, 255, int(205 * (1 - p / 0.72))))
     img.alpha_composite(lay)
 
 
