@@ -4,9 +4,10 @@ render_body.py - a 40-second Tamil pixel-art body-explainer Short.
 
 Drawn on a 270x480 low-res canvas with PIL and blown up 4x with NEAREST, so
 the anatomy, the HUD and the Tamil type are all chunky pixel art.  Today's
-topic: why do we yawn?  A tired brain warms up -> the brain sends a signal ->
-the jaw swings wide open and a deep breath pulls cool air in -> the cool air
-reaches the brain and cools it -> and a yawn is catching: see one, yawn too.
+topic: why does the stomach growl?  The stomach and gut squeeze and relax
+(peristalsis) to push food, liquid and gas along -> that moving squeeze makes
+the rumbling sound -> an empty stomach is hollow, so the same sound echoes
+louder -> after eating it quiets down.
 
     python3 render_body.py still 0 1.5 8 15 22 30 37
     python3 render_body.py frames
@@ -29,53 +30,55 @@ TAM_B = "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf"
 LAT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # ------------------------------------------------------------------ palette
-# 2026-12-30: a teal-navy night (29/12 violet-navy, 28/12 indigo-navy)
-BG = (14, 42, 72)
-BG_LN = (20, 54, 88)
-BG_DOT = (8, 24, 46)
-OUTL = (6, 10, 22)
-SKIN = (214, 158, 96)
-FLESH = (140, 34, 50)
-FLESH_D = (100, 20, 36)
-LUNG = (240, 150, 160)
-LUNG_D = (176, 84, 104)
-LUNG_HI = (255, 200, 204)
-TUBE = (232, 232, 220)
-TUBE_D = (150, 152, 150)
-MOUTH_D = (54, 12, 24)
-TONGUE = (226, 108, 116)
-TONGUE_D = (160, 60, 74)
-BRAIN_COOL = (128, 214, 250)
-BRAIN_WARM = (252, 232, 150)
-BRAIN_HOT = (255, 140, 56)
-DIA = (206, 70, 78)
-DIA_D = (136, 30, 46)
-DIA_HI = (248, 128, 118)
-AIR = (120, 232, 255)
-AIR_HI = (238, 252, 255)
+# 2026-12-31: a warm plum night (30/12 teal-navy, 29/12 violet-navy, 28/12 indigo)
+# plus a warm lamp-glow pool of light behind the gut.
+BG_PAL = [(18, 8, 26), (26, 12, 36), (38, 18, 46), (52, 26, 56),
+          (68, 36, 60), (86, 48, 62)]
+BG_SCAN = (50, 24, 56)
+BG_DOT = (10, 4, 16)
+BG_STAR = (126, 100, 134)
+OUTL = (8, 6, 18)
+FLESH = (132, 40, 56)
+FLESH_D = (96, 24, 40)
+SKIN = (214, 158, 100)
+STOM = (252, 190, 132)
+STOM_D = (188, 112, 66)
+STOM_HI = (255, 228, 184)
+GUT = (246, 172, 166)
+GUT_D = (182, 92, 108)
+GUT_HI = (255, 220, 212)
+COL = (228, 150, 176)
+COL_D = (154, 80, 112)
+COL_HI = (255, 208, 226)
+CHUNK = (128, 92, 48)
+CHUNK_D = (74, 50, 22)
+GAS = (176, 240, 255)
+GAS_HI = (240, 254, 255)
 YELLOW = (255, 226, 96)
 WHITE = (246, 246, 240)
 RED = (226, 44, 38)
+AIR = (120, 232, 255)
+AIR_HI = (238, 252, 255)
 
 # ------------------------------------------------------------------ timeline
 B = [0.0, 5.2, 13.2, 20.4, 27.6, 35.4, 40.0]     # 6 beats
 VO_AT = [0.15, 5.40, 13.40, 20.60, 27.80, 35.60]  # voice clip start per beat
-YAWN = [0.7, 3.0, 6.6, 9.3, 11.5, 14.8, 17.3, 19.4,
-        21.8, 24.3, 26.2, 28.5, 31.4, 33.5]
+# every growl: the gut squeezes hard, the body jolts, the counter ticks
+GROWL = [0.8, 2.4, 4.0, 5.8, 7.4, 9.0, 10.6, 12.2, 13.8, 15.6, 17.4, 19.0,
+         21.0, 22.6, 24.2, 26.0, 28.6, 31.4, 33.8]
 
 # ------------------------------------------------------------------ text
 TEXT = {
-    "b1": ["கொட்டாவி ஏன் வருது?", "மூளைக்கு என்ன ஆகும்?"],
-    "b2": ["சோர்வா இருக்கும்போது", "மூளை கொஞ்சம் சூடாகும்"],
-    "b3": ["மூளை சிக்னல் அனுப்பும்", "வாய் அகலமா திறக்கும்"],
-    "b4": ["குளிர்ந்த காற்று உள்ளே", "மூளை குளிரும்!"],
-    "b5": ["கொட்டாவி தொற்றும்!", "ஒருத்தர் விட்டா நமக்கும் வரும்"],
-    "tags": ["ஏன்?", "சூடு", "சிக்னல்", "குளிர்", "தொற்று"],
-    "count": "கொட்டாவி",
-    "label_brain": "மூளை",
-    "label_jaw": "தாடை",
-    "label_lung": "நுரையீரல்",
-    "pop": "ஆஆ...",
+    "b1": ["வயிறு ஏன் சத்தம் போடுது?", "கும்முன்னு கேக்குதே!"],
+    "b2": ["வயிறும் குடலும் சுருங்கி", "விரியும் — உணவை தள்ளும்"],
+    "b3": ["உணவு, நீர், காற்று உள்ளே", "நகர்ந்தா சத்தம் வரும்!"],
+    "b4": ["வயிறு காலியா இருந்தா", "அதே சத்தம் அதிகமா கேக்கும்!"],
+    "b5": ["சாப்பிட்டா கொஞ்சம் அமைதி", "வயிறு பேசுவது இயல்பு தான்"],
+    "tags": ["ஏன்?", "அசைவு", "சத்தம்", "எதிரொலி", "இயல்பு"],
+    "count": "கும்மும்",
+    "label_sto": "வயிறு",
+    "label_gut": "குடல்",
+    "pop": "கும்மும்!",
     "end1": "New Shorts daily on YouTube",
     "end2": "@bossbaby449",
     "end3": "Follow on Instagram",
@@ -128,32 +131,30 @@ def text_layer(lines, size, fill, stroke=2, stroke_fill=OUTL,
 
 
 # ------------------------------------------------------------------ geometry
-# the head is a right-facing cutaway: a fixed upper head + a jaw that swings
-# on a hinge, so the mouth really opens.
-HINGE = (150, 208)
-UPHEAD = [(92, 138), (98, 120), (122, 106), (152, 104), (176, 114), (190, 130),
-          (196, 148), (192, 162), (202, 174), (212, 186), (206, 198), (192, 200),
-          (160, 204), (150, 208),
-          (146, 210), (134, 218), (126, 236), (124, 252), (110, 254), (96, 244),
-          (88, 214), (88, 172)]
-JAW = [(150, 208), (190, 204), (200, 212), (196, 226), (180, 238), (158, 244),
-       (144, 240), (140, 224)]
-HBX, HBY, HBW, HBH = 64, 82, 176, 212            # head layer box
-HDY = 28                                         # head sits this much lower
-HINGE_L = (HINGE[0] - HBX, HINGE[1] - HBY)        # hinge inside the box
+# a front-view torso cutaway: esophagus -> stomach (top right) -> small
+# intestine coil (centre) -> colon framing it.  The gut tube itself pinches
+# and swells as a peristaltic wave travels along it.
+TORSO = [(92, 148), (178, 148), (192, 166), (202, 210), (204, 270),
+         (200, 330), (194, 390), (188, 440), (178, 452), (82, 452),
+         (72, 440), (66, 390), (60, 330), (56, 270), (58, 210), (68, 166)]
+CX = 131
 
-NECK = [(116, 264), (162, 264), (170, 300), (108, 300)]
-TORSO = [(112, 298), (166, 298), (182, 312), (200, 334), (206, 388), (200, 428),
-         (192, 458), (88, 458), (80, 428), (74, 388), (70, 334), (76, 312),
-         (96, 298)]
-CX = 138
-TR_X0, TR_X1 = 131, 145
-TR_TOP, TR_BOT = 264, 306
-LUNG_L = (78, 314, 128, 404)
-LUNG_R = (150, 314, 200, 404)
-DIA_BASE = 422
-DIA_X0, DIA_X1 = 74, 202
-DIA_CX = (DIA_X0 + DIA_X1) / 2
+ESO = [(136, 146), (136, 176), (137, 200), (141, 208)]
+ESO_R = 7.0
+
+STO = [(146, 206), (160, 214), (170, 232), (172, 250), (165, 266),
+       (152, 274), (138, 274)]
+STO_ANCH = [(0.0, 12), (0.14, 17), (0.32, 21), (0.52, 21), (0.72, 18),
+            (0.88, 14), (1.0, 10)]
+
+SI = [(138, 274), (128, 290), (112, 304), (108, 322), (166, 322),
+      (166, 344), (108, 344), (108, 366), (166, 366), (166, 388),
+      (108, 388), (108, 410), (156, 410), (166, 420)]
+SI_R = 7.0
+
+COLON = [(88, 440), (88, 316), (94, 304), (104, 302), (176, 302),
+         (186, 306), (186, 318), (186, 440)]
+COL_R = 8.5
 
 SAFE_L, SAFE_R, SAFE_T, SAFE_B = 11, 259, 14, 466   # camera-safe canvas box
 
@@ -163,28 +164,31 @@ TEXT_Y = 66
 
 
 def dithered_bg():
-    """Teal-navy gradient in three shades, Bayer 4x4 ordered dither.
-    Dithering comes from the MIT-licensed `dithering` package
-    (github.com/tensorhead/dithering, pip install dithering).  If it is not
-    installed the plain flat background is used instead."""
+    """Warm plum gradient with a lamp-glow pool of light behind the gut,
+    Bayer 4x4 ordered dither via the MIT `dithering` package; falls back to
+    the flat plum if the package is missing."""
     try:
         import dithering
-        top = np.array([22, 56, 88], np.float32)
-        bot = np.array([6, 18, 36], np.float32)
+        top = np.array([64, 32, 70], np.float32)
+        bot = np.array([18, 8, 26], np.float32)
         g = np.linspace(0, 1, LH, dtype=np.float32)[:, None, None]
-        arr = np.repeat((top * (1 - g) + bot * g).astype(np.uint8), LW, axis=1)
-        out = dithering.dither(arr, "bayer4",
-                               palette=[(6, 18, 36), (14, 42, 72), (22, 56, 88)])
+        arr = top * (1 - g) + bot * g
+        yy, xx = np.mgrid[0:LH, 0:LW].astype(np.float32)
+        d2 = ((xx - 135) / 96.0) ** 2 + ((yy - 322) / 150.0) ** 2
+        glow = np.exp(-d2 * 1.6)[:, :, None]
+        arr = arr + glow * np.array([46, 20, 6], np.float32)
+        arr = np.clip(arr, 0, 255).astype(np.uint8)
+        out = dithering.dither(arr, "bayer4", palette=BG_PAL)
         im = Image.fromarray(out, "RGB")
         d = ImageDraw.Draw(im)
         for y in range(0, LH, 3):
-            d.line((0, y, LW, y), fill=(18, 48, 78))
+            d.line((0, y, LW, y), fill=BG_SCAN)
         return im
     except Exception:
-        im = Image.new("RGB", (LW, LH), BG)
+        im = Image.new("RGB", (LW, LH), BG_PAL[1])
         d = ImageDraw.Draw(im)
         for y in range(0, LH, 3):
-            d.line((0, y, LW, y), fill=BG_LN)
+            d.line((0, y, LW, y), fill=BG_SCAN)
         return im
 
 
@@ -197,7 +201,7 @@ def build_base():
         y = rnd.randrange(0, LH - 1)
         d.rectangle((x, y, x + 1, y + 1), fill=BG_DOT)
     for (sx, sy) in [(22, 170), (248, 140), (18, 340), (248, 320), (30, 440)]:
-        d.rectangle((sx, sy, sx + 1, sy + 1), fill=(70, 120, 150))
+        d.rectangle((sx, sy, sx + 1, sy + 1), fill=BG_STAR)
     return im
 
 
@@ -211,9 +215,8 @@ def build_layers():
     d["b5"] = text_layer(TEXT["b5"], 19, WHITE, stroke=2, max_w=238)
     d["tag"] = [text_layer([t], 11, YELLOW, stroke=1, max_w=200) for t in TEXT["tags"]]
     d["count"] = text_layer([TEXT["count"]], 11, WHITE, stroke=1, max_w=120)
-    d["label_brain"] = text_layer([TEXT["label_brain"]], 11, YELLOW, stroke=1, max_w=120)
-    d["label_jaw"] = text_layer([TEXT["label_jaw"]], 11, YELLOW, stroke=1, max_w=120)
-    d["label_lung"] = text_layer([TEXT["label_lung"]], 11, YELLOW, stroke=1, max_w=120)
+    d["label_sto"] = text_layer([TEXT["label_sto"]], 11, YELLOW, stroke=1, max_w=120)
+    d["label_gut"] = text_layer([TEXT["label_gut"]], 11, YELLOW, stroke=1, max_w=120)
     d["pop"] = text_layer([TEXT["pop"]], 22, YELLOW, stroke=3, max_w=150)
     d["end1"] = text_layer([TEXT["end1"]], 13, WHITE, stroke=2, font=LAT_B, max_w=230)
     d["end2"] = text_layer([TEXT["end2"]], 15, YELLOW, stroke=2, font=LAT_B, max_w=230)
@@ -271,253 +274,14 @@ def label_box(img, layer, x, y, alpha=1.0):
     d = ImageDraw.Draw(img, "RGBA")
     a = int(235 * alpha)
     d.rounded_rectangle((x - 3, y - 2, x + layer.width + 3, y + layer.height + 1),
-                        radius=3, fill=(10, 14, 36, a),
+                        radius=3, fill=(18, 8, 28, a),
                         outline=YELLOW + (int(255 * alpha),), width=1)
     img.alpha_composite(layer, (x, y))
 
 
-# ------------------------------------------------------------------ the body
-def yawn_env(t):
-    """0..1 how far the mouth is open at time t"""
-    o = 0.0
-    for t0 in YAWN:
-        dt = t - t0
-        if -0.55 <= dt < 0.0:
-            o = max(o, smooth((dt + 0.55) / 0.55))
-        elif 0.0 <= dt < 0.30:
-            o = max(o, 1.0)
-        elif 0.30 <= dt < 0.80:
-            o = max(o, 1.0 - (dt - 0.30) / 0.50)
-    return o
-
-
-def yawn_count(t):
-    return sum(1 for t0 in YAWN if t0 <= t)
-
-
-def brain_heat(t):
-    """the brain warms up when tired, and cools again on the deep cool breath"""
-    if t < B[1]:
-        h = 0.22
-    elif t < B[2]:
-        h = 0.22 + 0.78 * (t - B[1]) / (B[2] - B[1])
-    elif t < B[3]:
-        h = 1.0
-    elif t < B[4]:
-        h = 1.0 - (t - B[3]) / (B[4] - B[3])
-    else:
-        h = 0.12
-    h += 0.06 * math.sin(t * 7.0)
-    return max(0.0, min(1.0, h))
-
-
-def _rot(p, ang, c=HINGE):
-    cs, sn = math.cos(ang), math.sin(ang)
-    dx, dy = p[0] - c[0], p[1] - c[1]
-    return (c[0] + dx * cs - dy * sn, c[1] + dx * sn + dy * cs)
-
-
-def brain_col(heat):
-    """cyan (cool) -> warm yellow -> orange (hot); no muddy mid-tone"""
-    if heat <= 0.5:
-        return mix(BRAIN_COOL, BRAIN_WARM, heat / 0.5)
-    return mix(BRAIN_WARM, BRAIN_HOT, (heat - 0.5) / 0.5)
-
-
-def brain_glow(lay, P, ox, oy, heat):
-    """soft heat halo, clipped to the head so it never spills on the sky"""
-    gcol = mix((110, 200, 240), (255, 170, 60), heat)
-    g = Image.new("RGBA", (HBW, HBH), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(g, "RGBA")
-    for k, a in ((1.42, 44), (1.24, 62), (1.10, 82)):
-        gd.ellipse((132 - 34 * k - ox, 146 - 27 * k - oy,
-                    132 + 34 * k - ox, 146 + 27 * k - oy), fill=gcol + (a,))
-    mask = Image.new("L", (HBW, HBH), 0)
-    ImageDraw.Draw(mask).polygon(P(UPHEAD), fill=255)
-    g.putalpha(ImageChops.multiply(g.getchannel("A"), mask))
-    lay.alpha_composite(g)
-
-
-def draw_brain(d, ox, oy, heat, t):
-    """brain; colour slides cyan -> orange as the brain warms up"""
-    col = brain_col(heat)
-    d.ellipse((100 - ox, 121 - oy, 164 - ox, 171 - oy),
-              fill=col + (255,), outline=OUTL + (255,), width=2)
-    gd = mix((40, 96, 136), (168, 62, 30), heat)
-    d.arc((108 - ox, 128 - oy, 132 - ox, 154 - oy), 200, 340, fill=gd + (255,), width=2)
-    d.arc((128 - ox, 126 - oy, 152 - ox, 156 - oy), 20, 160, fill=gd + (255,), width=2)
-    d.arc((112 - ox, 148 - oy, 136 - ox, 168 - oy), 200, 340, fill=gd + (255,), width=2)
-    d.arc((136 - ox, 144 - oy, 158 - ox, 168 - oy), 30, 170, fill=gd + (255,), width=2)
-    # a little heat shimmer rising off the brain when it is hot
-    if heat > 0.55:
-        a = int(200 * (heat - 0.55) / 0.45)
-        for j in range(3):
-            ph = (t * 1.6 + j / 3.0) % 1.0
-            xx = 112 + j * 16 - ox
-            yy = 118 - oy - ph * 20
-            d.line((xx, yy, xx, yy - 5), fill=(255, 190, 90, int(a * (1 - ph))), width=2)
-
-
-def head_layer(t, openv, heat, blink, beat):
-    """the head cutaway as its own RGBA box layer: skull, brain, eye, a
-    mouth cavity that opens, and a jaw that really swings on its hinge"""
-    lay = Image.new("RGBA", (HBW, HBH), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay, "RGBA")
-    ox, oy = HBX, HBY
-
-    def P(pts):
-        return [(x - ox, y - oy) for (x, y) in pts]
-
-    # upper head
-    d.polygon(P(UPHEAD), fill=FLESH)
-    d.line(P(UPHEAD + [UPHEAD[0]]), fill=SKIN, width=3)
-
-    brain_glow(lay, P, ox, oy, heat)
-    draw_brain(d, ox, oy, heat, t)
-
-    # eye — big enough to read; shuts while the yawn is under way
-    ex0, ey0, ex1, ey1 = 158, 146, 184, 172
-    if blink:
-        d.arc((ex0 - 2 - ox, ey0 + 6 - oy, ex1 + 2 - ox, ey1 + 10 - oy), 200, 340,
-              fill=WHITE + (255,), width=4)
-    else:
-        d.ellipse((ex0 - ox, ey0 - oy, ex1 - ox, ey1 - oy), fill=WHITE + (255,),
-                  outline=OUTL + (255,), width=2)
-        d.ellipse((ex0 + 9 - ox, ey0 + 8 - oy, ex0 + 19 - ox, ey0 + 18 - oy),
-                  fill=OUTL + (255,))
-
-    # the jaw swings down about the hinge
-    ang = 0.75 * openv
-    jaw = [_rot(p, ang) for p in JAW]
-
-    # mouth cavity between the upper lip line and the jaw
-    cav = [(150, 208), (170, 203), (192, 200)] + [_rot(p, ang) for p in
-                                                    ((200, 212), (196, 226),
-                                                     (180, 238), (158, 244),
-                                                     (144, 240), (140, 224))]
-    d.polygon(P(cav), fill=MOUTH_D)
-    # a glint of teeth on the upper lip
-    d.line(P([(184, 202), (190, 200)]), fill=(250, 250, 240), width=2)
-
-    # jaw over the cavity: only its outer edge is stroked, so it reads as one
-    # piece of face and not as a lump stuck under the mouth
-    d.polygon(P(jaw), fill=FLESH)
-    d.line(P(jaw[1:] + [jaw[0]]), fill=SKIN, width=3)
-    if openv < 0.30:                       # shut mouth: a dark lip line
-        d.line(P([(150, 208), (172, 203), (191, 200)]), fill=MOUTH_D + (255,), width=2)
-
-    # the tongue sits on the floor of the mouth, so it rides the jaw
-    if openv > 0.12:
-        tc = _rot((172, 226), ang)
-        d.ellipse((tc[0] - 14 - ox, tc[1] - 6 - oy, tc[0] + 14 - ox, tc[1] + 6 - oy),
-                  fill=TONGUE + (255,), outline=TONGUE_D + (255,), width=2)
-
-    # the nerve signal: brain -> jaw hinge (beat 3)
-    if B[2] <= t < B[3]:
-        for j in range(3):
-            p = ((t * 2.0 + j / 3.0) % 1.0)
-            xx = 132 + (152 - 132) * p
-            yy = 172 + (206 - 172) * p
-            d.rectangle((int(xx) - 3 - ox, int(yy) - 3 - oy,
-                         int(xx) + 3 - ox, int(yy) + 3 - oy), fill=AIR + (255,))
-            d.rectangle((int(xx) - 1 - ox, int(yy) - 1 - oy,
-                         int(xx) + 1 - ox, int(yy) + 1 - oy), fill=AIR_HI + (255,))
-    return lay
-
-
-def draw_lungs(anat, inf, sx):
-    """inf 0..1 lung inflation; the lungs swell sideways and up"""
-    d = ImageDraw.Draw(anat, "RGBA")
-    kw = 1.0 + 0.42 * inf
-    kh = 1.0 + 0.10 * inf
-    for (x0, y0, x1, y1) in (LUNG_L, LUNG_R):
-        cx = CX + ((x0 + x1) / 2 - CX) * sx
-        w = (x1 - x0) * kw * sx
-        h = (y1 - y0) * kh
-        ax0, ax1 = cx - w / 2, cx + w / 2
-        ay1 = y1
-        ay0 = y1 - h
-        d.rounded_rectangle((ax0, ay0, ax1, ay1), radius=int(w / 2),
-                            fill=LUNG + (255,), outline=LUNG_D + (255,), width=2)
-        d.rounded_rectangle((ax0 + 5, ay0 + 12, ax0 + 15, ay0 + h * 0.60),
-                            radius=5, fill=LUNG_HI + (255,))
-        d.arc((ax0 + 6, ay1 - 40, ax1 - 6, ay1 - 6), 200, 340,
-              fill=LUNG_D + (255,), width=2)
-    d.line((CX, TR_BOT, CX - 32, 322), fill=TUBE_D + (255,), width=5)
-    d.line((CX, TR_BOT, CX + 32, 322), fill=TUBE_D + (255,), width=5)
-    d.line((CX - 32, 322, CX - 40, 356), fill=TUBE_D + (255,), width=3)
-    d.line((CX + 32, 322, CX + 40, 356), fill=TUBE_D + (255,), width=3)
-
-
-def draw_diaphragm(anat, h, drop):
-    """dome muscle under the lungs: h = dome height, drop = how far it sank"""
-    d = ImageDraw.Draw(anat, "RGBA")
-    base = DIA_BASE + drop
-    pts = []
-    for x in range(DIA_X0, DIA_X1 + 1, 4):
-        u = (x - DIA_CX) / ((DIA_X1 - DIA_X0) / 2)
-        pts.append((x, base - h * (1 - u * u)))
-    poly = pts + [(DIA_X1, base + 12), (DIA_X0, base + 12)]
-    d.polygon(poly, fill=DIA + (255,))
-    d.line(pts, fill=DIA_HI + (255,), width=3)
-    d.line([(DIA_X0, base + 12), (DIA_X1, base + 12)], fill=DIA_D + (255,), width=3)
-
-
-def _resample(pts, n=160):
-    out = []
-    for i in range(len(pts) - 1):
-        x0, y0 = pts[i]
-        x1, y1 = pts[i + 1]
-        seg = max(2, int(math.hypot(x1 - x0, y1 - y0)))
-        for k in range(seg):
-            u = k / seg
-            out.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u))
-    out.append(pts[-1])
-    # resample to n even points
-    idx = [int(i * (len(out) - 1) / (n - 1)) for i in range(n)]
-    return [out[i] for i in idx]
-
-
-AIR_PATH = _resample([(208, 250), (188, 252), (166, 258), (150, 268),
-                      (139, 278), (139, 292), (139, 302)], 180)
-
-
-def draw_air(anat, t, openv):
-    """cool air rushes in through the open mouth and down to the lungs"""
-    if openv <= 0.25:
-        return
-    d = ImageDraw.Draw(anat, "RGBA")
-    a = int(255 * min(1.0, (openv - 0.25) / 0.45))
-    for k in range(5):
-        ph = ((t * 2.4 + k / 5.0) % 1.0)
-        i = int(ph * (len(AIR_PATH) - 2))
-        x, y = AIR_PATH[i]
-        x2, y2 = AIR_PATH[i + 1]
-        ang = math.atan2(y2 - y, x2 - x)
-        dx, dy = math.cos(ang), math.sin(ang)
-        px, py = -dy, dx
-        tipx, tipy = x + dx * 4, y + dy * 4
-        d.polygon([(tipx, tipy),
-                   (x - dx * 4 + px * 5, y - dy * 4 + py * 5),
-                   (x - dx * 4 - px * 5, y - dy * 4 - py * 5)],
-                  fill=AIR + (a,))
-        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=AIR_HI + (a,))
-
-
-def ripples(img, t, mx, my):
-    """beat 5: the yawn spreads out — a yawn is catching"""
-    d = ImageDraw.Draw(img, "RGBA")
-    for j in range(3):
-        ph = ((t * 0.85 + j / 3.0) % 1.0)
-        r = 8 + 36 * ph
-        a = int(210 * (1 - ph))
-        if a <= 0:
-            continue
-        d.arc((mx - r, my - r, mx + r, my + r), -46, 46, fill=AIR + (a,), width=2)
-
-
 def arrow_label(img, x0, y0, x1, y1, alpha=1.0):
-    """small pixel arrow from a label box to a body part"""
+    """small pixel arrow from a label box to a body part (starts clear of
+    the plate so it never draws over the text)"""
     d = ImageDraw.Draw(img, "RGBA")
     a = int(255 * alpha)
     d.line((x0, y0, x1, y1), fill=YELLOW + (a,), width=2)
@@ -527,17 +291,165 @@ def arrow_label(img, x0, y0, x1, y1, alpha=1.0):
                fill=YELLOW + (a,), width=2)
 
 
+# ------------------------------------------------------------------ paths
+def build_path(pts, step=2.0):
+    out = []
+    s = 0.0
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        L_ = math.hypot(x1 - x0, y1 - y0)
+        n = max(1, int(round(L_ / step)))
+        for k in range(n):
+            u = k / n
+            out.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, s + L_ * u))
+        s += L_
+    out.append((pts[-1][0], pts[-1][1], s))
+    return out, s
+
+
+def radius_curve(total, anchors):
+    def f(s):
+        u = max(0.0, min(1.0, s / total))
+        for i in range(len(anchors) - 1):
+            a0, r0 = anchors[i]
+            a1, r1 = anchors[i + 1]
+            if u <= a1:
+                k = (u - a0) / (a1 - a0) if a1 > a0 else 0.0
+                return r0 + (r1 - r0) * max(0.0, min(1.0, k))
+        return anchors[-1][1]
+    return f
+
+
+ESO_PATH, ESO_TOT = build_path(ESO, 2.0)
+STO_PATH, STO_TOT = build_path(STO, 2.0)
+SI_PATH, SI_TOT = build_path(SI, 2.0)
+COL_PATH, COL_TOT = build_path(COLON, 2.0)
+STO_R = radius_curve(STO_TOT, STO_ANCH)
+
+
+def pinch(s, phase, period, width):
+    dd = ((s - phase + period / 2.0) % period) - period / 2.0
+    return math.exp(-(dd / width) ** 2)
+
+
+def draw_tube(d, path, rfun, phase, period, width, amp, fill, hi, outl,
+              sq=1.0):
+    """draw a tube along path: outline, fill, then a highlight stripe.
+    rfun(s) is the base radius; the travelling pinch squeezes it."""
+    for (x, y, s) in path:
+        r = rfun(s) * sq * (1.0 - amp * pinch(s, phase, period, width))
+        if r < 1.2:
+            r = 1.2
+        d.ellipse((x - r - 2, y - r - 2, x + r + 2, y + r + 2), fill=outl)
+    for (x, y, s) in path:
+        r = rfun(s) * sq * (1.0 - amp * pinch(s, phase, period, width))
+        if r < 1.2:
+            r = 1.2
+        d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
+    for (x, y, s) in path:
+        r = rfun(s) * sq * (1.0 - amp * pinch(s, phase, period, width))
+        if r < 3.0:
+            continue
+        hx = x - r * 0.30
+        hy = y - r * 0.34
+        hr = r * 0.42
+        d.ellipse((hx - hr, hy - hr, hx + hr, hy + hr), fill=hi)
+
+
+def growl_env(t):
+    e = 0.0
+    for g in GROWL:
+        dt = t - g
+        if -0.05 <= dt < 0.75:
+            if dt < 0.10:
+                v = smooth((dt + 0.05) / 0.15)
+            else:
+                v = max(0.0, 1 - (dt - 0.10) / 0.65)
+            e = max(e, v)
+    return e
+
+
+def growl_count(t):
+    return sum(1 for g in GROWL if g <= t)
+
+
+def growl_strength(g):
+    """after eating (beat 5) the growl is quieter"""
+    return 1.0 if g < B[4] else 0.55
+
+
+# ------------------------------------------------------------------ drawing
+def draw_organs(anat, t, env, empty):
+    d = ImageDraw.Draw(anat, "RGBA")
+    breath = 0.5 + 0.5 * math.sin(2 * math.pi * t / 4.2)
+    sq_all = 1.0 - 0.055 * env - 0.012 * breath
+
+    # esophagus — food slips down into the stomach
+    draw_tube(d, ESO_PATH, lambda s: ESO_R, 0.0, 1e9, 1.0, 0.0,
+              GUT, GUT_HI, OUTL)
+    if not empty:
+        for k in range(2):
+            u = ((t * 0.55 + k * 0.5) % 1.0)
+            i = int(u * (len(ESO_PATH) - 1))
+            x, y, _ = ESO_PATH[i]
+            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=CHUNK,
+                      outline=CHUNK_D)
+
+    # colon (frames the coil) — a slow pinch wave
+    draw_tube(d, COL_PATH, lambda s: COL_R, (t * 38.0) % 130.0, 130.0, 16.0,
+              0.34, COL, COL_HI, OUTL, sq=sq_all)
+
+    # small intestine coil — the fast peristaltic pinch that really travels
+    draw_tube(d, SI_PATH, lambda s: SI_R, (t * 64.0) % 98.0, 98.0, 10.0,
+              0.52, GUT, GUT_HI, OUTL, sq=sq_all)
+
+    # stomach — a J-shaped sac that squeezes on every growl
+    draw_tube(d, STO_PATH, STO_R, (t * 46.0) % 76.0, 76.0, 13.0, 0.20,
+              STOM, STOM_HI, OUTL, sq=sq_all - 0.14 * env)
+
+    # food chunks travelling along the small intestine
+    if not empty:
+        n = 7
+        for i in range(n):
+            s = (t * 44.0 + i * SI_TOT / n) % SI_TOT
+            idx = min(len(SI_PATH) - 1, int(s / 2.0))
+            x, y, _ = SI_PATH[idx]
+            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=CHUNK,
+                      outline=CHUNK_D)
+
+    # gas bubbles rising inside the stomach (more of them when it is empty)
+    nb = 9 if empty else 5
+    for i in range(nb):
+        u = ((t * 0.42 + i / nb) % 1.0)
+        by = 280 - u * 66
+        bx = 160 + 12 * math.sin(2 * math.pi * (u * 1.3 + i * 0.37))
+        rr = 2 + (i % 2)
+        d.ellipse((bx - rr, by - rr, bx + rr, by + rr),
+                  outline=GAS + (255,), width=1, fill=GAS_HI + (60,))
+
+    # sound arcs from the gut on every growl (bigger when the gut is empty)
+    if env > 0.05:
+        a = int(230 * min(1.0, env * 1.4))
+        k = 1.35 if empty else 1.0
+        for j in range(3):
+            r = (58 + 20 * j) * k + 6 * env
+            for (a0, a1) in ((150, 210), (-30, 30)):
+                d.arc((CX - r, 356 - r, CX + r, 356 + r), a0, a1,
+                      fill=AIR + (a,), width=2)
+
+
 def hud(img, beat, tl, t, cnt, flash):
     d = ImageDraw.Draw(img, "RGBA")
     tag = L["tag"][min(beat, 4)]
     d.rounded_rectangle((8, 8, 8 + tag.width + 8, 8 + tag.height + 4), radius=4,
-                        fill=(10, 14, 36, 235), outline=YELLOW + (255,), width=1)
+                        fill=(18, 8, 28, 235), outline=YELLOW + (255,), width=1)
     img.alpha_composite(tag, (12, 10))
 
     bx0, by0, bx1, by1 = counter_box()
     d.rounded_rectangle((bx0, by0, bx1, by1), radius=4,
-                        fill=(10, 14, 36, 235),
-                        outline=(YELLOW if flash else (120, 140, 200)) + (255,),
+                        fill=(18, 8, 28, 235),
+                        outline=(YELLOW if flash else (130, 120, 180)) + (255,),
                         width=1)
     lab = L["count"]
     img.alpha_composite(lab, (bx0 + (bx1 - bx0 - lab.width) // 2, by0 + 4))
@@ -550,21 +462,21 @@ def hud(img, beat, tl, t, cnt, flash):
 
 
 def pop_text(img, t):
-    """the 'ஆஆ...' that pops on every yawn, kept inside the camera-safe area"""
-    for t0 in YAWN:
-        dt = t - t0
-        if 0.05 <= dt < 0.70:
+    """the 'கும்மும்!' that pops on every growl, kept inside the safe area"""
+    for g in GROWL:
+        dt = t - g
+        if 0.04 <= dt < 0.66:
             k = 1.25 if dt < 0.18 else 1.0
             lay = L["pop"]
             if k != 1.0:
                 lay = lay.resize((int(lay.width * k), int(lay.height * k)),
                                  Image.NEAREST)
-            a = 1.0 if dt < 0.45 else max(0.0, 1 - (dt - 0.45) / 0.25)
+            a = 1.0 if dt < 0.40 else max(0.0, 1 - (dt - 0.40) / 0.26)
             if a < 0.99:
                 lay = lay.copy()
                 lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
-            px = max(SAFE_L + 2, min(SAFE_R - lay.width - 2, 52 - lay.width // 2))
-            py = max(SAFE_T + 2, min(SAFE_B - lay.height - 2, 232 - lay.height // 2))
+            px = max(SAFE_L + 2, min(SAFE_R - lay.width - 2, 14))
+            py = max(SAFE_T + 2, min(SAFE_B - lay.height - 2, 196))
             img.alpha_composite(lay, (int(px), int(py)))
 
 
@@ -594,71 +506,42 @@ def frame(i):
             beat = k
     tl = t - B[beat]
 
-    openv = yawn_env(t)
-    breath = 0.5 + 0.5 * math.sin(2 * math.pi * t / 4.0)
-    heat = brain_heat(t)
-    sx = 1.0 + 0.022 * breath + 0.055 * openv
-    blink = openv > 0.45
+    env = growl_env(t)
+    empty = B[3] <= t < B[4]
 
     img = BASE.convert("RGBA")
     anat = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
     d = ImageDraw.Draw(anat, "RGBA")
 
-    # torso, lifting with the deep breath
+    # torso, breathing slightly
+    sx = 1.0 + 0.012 * (0.5 + 0.5 * math.sin(2 * math.pi * t / 4.2)) + 0.02 * env
     tp = [(CX + (x - CX) * sx, y) for (x, y) in TORSO]
     d.polygon(tp, fill=FLESH)
     d.line(tp + [tp[0]], fill=SKIN, width=3)
-    d.line([(CX + 62 * sx, 320), (CX + 60 * sx, 410)], fill=FLESH_D, width=4)
-    d.line([(CX - 62 * sx, 320), (CX - 60 * sx, 410)], fill=FLESH_D, width=4)
+    inner = [(CX + (x - CX) * 0.90 * sx, 300 + (y - 300) * 0.94) for (x, y) in TORSO]
+    d.polygon(inner, fill=FLESH_D)
 
-    # neck
-    np_ = [(CX + (x - CX) * sx, y) for (x, y) in NECK]
-    d.polygon(np_, fill=FLESH)
-    d.line(np_ + [np_[0]], fill=SKIN, width=3)
+    draw_organs(anat, t, env, empty)
 
-    # trachea
-    d.rectangle((TR_X0, TR_TOP, TR_X1, TR_BOT), fill=TUBE, outline=TUBE_D, width=2)
-    for ry in range(TR_TOP + 8, TR_BOT, 12):
-        d.line((TR_X0 + 1, ry, TR_X1 - 1, ry), fill=TUBE_D, width=1)
-
-    draw_lungs(anat, openv, sx)
-    draw_diaphragm(anat, 26 - 7 * breath - 10 * openv, 14 * openv)
-    draw_air(anat, t, openv)
-
-    # the head cutaway, on its own box layer so it can jolt and tilt
-    hl = head_layer(t, openv, heat, blink, beat)
-    if openv > 0.01:                        # the head tips back as the jaw drops
-        hl = hl.rotate(6.0 * openv, resample=Image.NEAREST, center=HINGE_L)
-    anat.alpha_composite(hl, (HBX, HBY + HDY))
-
-    # beat-5 ripples: a yawn spreads
-    if beat == 4:
-        ripples(anat, t, 208, 250)
-
-    # the whole body jolts on the peak of the yawn
-    jolt_x = 3 if openv > 0.9 else 0
-    img.alpha_composite(anat, (jolt_x, 0))
+    # the whole body jolts on every growl
+    jolt = int(round(3 * env)) if env > 0.35 else 0
+    jolt_y = -int(round(2 * env)) if env > 0.5 else 0
+    img.alpha_composite(anat, (jolt, jolt_y))
 
     # ---------------- scene-space labels (they follow the anatomy) --------
     if beat == 1:
         a = ease_out((tl - 0.30) / 0.40)
         if a > 0:
-            lay = L["label_brain"]
-            label_box(img, lay, 12 - int(10 * (1 - a)), 150, a)
-            arrow_label(img, 12 + lay.width + 5, 156, 104, 172, a)
+            lay = L["label_sto"]
+            lx = SAFE_R - lay.width - 4
+            label_box(img, lay, lx + int(10 * (1 - a)), 196, a)
+            arrow_label(img, lx - 7, 204, 176, 226, a)
     elif beat == 2:
         a = ease_out((tl - 0.30) / 0.40)
         if a > 0:
-            lay = L["label_jaw"]
-            lx = SAFE_R - lay.width - 3
-            label_box(img, lay, lx - int(10 * (1 - a)), 300, a)
-            arrow_label(img, lx - 4, 306, 192, 258, a)
-    elif beat == 3:
-        a = ease_out((tl - 0.40) / 0.40)
-        if a > 0:
-            lay = L["label_lung"]
-            label_box(img, lay, 12 - int(10 * (1 - a)), 336, a)
-            arrow_label(img, 12 + lay.width + 5, 342, 92, 348, a)
+            lay = L["label_gut"]
+            label_box(img, lay, 12 - int(10 * (1 - a)), 356, a)
+            arrow_label(img, 12 + lay.width + 7, 364, 100, 366, a)
 
     pop_text(img, t)
 
@@ -667,8 +550,8 @@ def frame(i):
 
     # ---------------- screen-space overlay: HUD, beat text, end card -------
     ov = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    cnt = yawn_count(t)
-    flash = any(0 <= t - t0 < 0.35 for t0 in YAWN)
+    cnt = growl_count(t)
+    flash = any(0 <= t - g < 0.32 for g in GROWL)
     hud(ov, beat, tl, t, cnt, flash)
 
     if beat == 0:
@@ -682,8 +565,8 @@ def frame(i):
     elif beat == 4:
         beat_text(ov, L["b5"], TEXT_Y, tl)
     else:
-        d = ImageDraw.Draw(ov, "RGBA")
-        d.rectangle((0, 0, LW, LH), fill=(6, 14, 30, 214))
+        d2 = ImageDraw.Draw(ov, "RGBA")
+        d2.rectangle((0, 0, LW, LH), fill=(14, 6, 22, 214))
         e1 = ease_out(tl / 0.35)
         put(ov, L["end1"], 150, dy=int(20 * (1 - e1)), alpha=e1)
         e2 = ease_out((tl - 0.25) / 0.30)
@@ -749,23 +632,24 @@ def music_bed(n, sr):
     return y
 
 
-def yawn_sfx(n, sr):
-    """a soft open-mouth 'aaah' swell on every yawn, so the yawn is heard too"""
-    rng = np.random.default_rng(11)
+def growl_sfx(n, sr):
+    """a low stomach rumble on every growl: filtered noise + a wobbling
+    low tone, plus a little bubble blip"""
+    rng = np.random.default_rng(7)
     y = np.zeros(n, np.float32)
-    dur = int(0.85 * sr)
+    dur = int(0.62 * sr)
     seg = np.arange(dur, dtype=np.float32) / sr
-    env = np.sin(np.pi * np.clip(seg / 0.85, 0, 1)) ** 1.4
+    env = np.sin(np.pi * np.clip(seg / 0.62, 0, 1)) ** 1.1
     noise = rng.standard_normal(dur).astype(np.float32)
-    noise = np.convolve(noise, np.ones(26) / 26.0, mode="same")
-    f = 190 + 130 * np.clip(seg / 0.45, 0, 1) - 90 * np.clip((seg - 0.45) / 0.4, 0, 1)
+    noise = np.convolve(noise, np.ones(70) / 70.0, mode="same")
+    f = 62 + 26 * np.sin(2 * np.pi * 3.1 * seg + 0.4) + 10 * np.sin(2 * np.pi * 7.3 * seg)
     ph = 2 * np.pi * np.cumsum(f) / sr
-    tone = 0.55 * np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)
-    swell = (noise * 0.55 + tone * 0.9) * env
-    for t0 in YAWN:
-        i0 = int(t0 * sr)
+    tone = 0.70 * np.sin(ph) + 0.30 * np.sin(2 * ph) + 0.14 * np.sin(3 * ph)
+    swell = (noise * 2.4 + tone * 0.55) * env
+    for g in GROWL:
+        i0 = int(g * sr)
         if i0 + dur <= n:
-            y[i0:i0 + dur] += swell.astype(np.float32)
+            y[i0:i0 + dur] += swell.astype(np.float32) * growl_strength(g)
     return y
 
 
@@ -792,7 +676,7 @@ def build_audio():
     track = track / peak * 0.75 * 32767.0
     bed = music_bed(len(track), sr)
     track = track + bed * (vrms / peak) * 0.75 * 32767.0 * MUSIC_GAIN
-    track = track + yawn_sfx(len(track), sr) * 0.75 * 32767.0 * 0.26
+    track = track + growl_sfx(len(track), sr) * 0.75 * 32767.0 * 0.30
     track = np.clip(track, -32767, 32767)
     w = wave.open(str(OUT / "vo.wav"), "wb")
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
@@ -820,11 +704,11 @@ def encode():
 # --------------------------------------------------------------- the voice
 # The 6 spoken Tamil lines (one per beat).
 VO = [
-    "கொட்டாவி ஏன் வருது? அதுக்கு பின்னாடி ஒரு காரணம் இருக்கு!",
-    "நமக்கு தூக்கம் வரும் போது, மூளை கொஞ்சம் சூடாகும்.",
-    "அப்போ மூளை ஒரு சிக்னல் அனுப்பும். வாய் அகலமா திறக்கும், நிறைய காற்று உள்ளே போகும்.",
-    "குளிர்ந்த காற்று மூளைக்கு போய், அதை குளிர்விக்கும். அதான் கொட்டாவி!",
-    "கொட்டாவி தொற்றிக்கொள்ளும். ஒருத்தர் கொட்டாவி விட்டா, நமக்கும் வரும்!",
+    "வயிறு ஏன் சத்தம் போடுது? அதுக்கு பின்னாடி ஒரு காரணம் இருக்கு!",
+    "வயிறும் குடலும் சுருங்கி விரியும். அது உணவை முன்னால தள்ளும்.",
+    "உள்ளே உணவு, நீர், காற்று இருக்கும். அவை நகர்ந்தா தான் சத்தம் வரும்!",
+    "வயிறு காலியா இருந்தா, அதே சத்தம் அதிகமா எதிரொலிக்கும்!",
+    "சாப்பிட்டதும் கொஞ்சம் அமைதியாகும். வயிறு பேசுவது இயல்பு தான்!",
     "தினமும் புதிய தகவல். சப்ஸ்கிரைப் பண்ணுங்க!",
 ]
 
