@@ -18,6 +18,12 @@
    "id": "mice_bell",
    "title": "செய்ய முடியாத திட்டம் பயனில்லை",
    "subject": "mice, a cat, a golden bell in a village kitchen"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "friends_bear",
+   "title": "ஆபத்தில் கைவிடும் நண்பன் நண்பன் இல்லை",
+   "subject": "two friends and a bear in a forest clearing"
   }
  ],
  "stories": [
@@ -558,6 +564,104 @@
     {
      "kind": "squeak",
      "t": 22.8
+    }
+   ]
+  },
+  {
+   "id": "crane_crab",
+   "set": "pond",
+   "title": "தீய செயலின் பலன் தீயதே",
+   "subject": "a white crane, a crab, a village pond, fish and a rock with fish bones",
+   "moral": "தீய செயலின் பலன் தீயதே.",
+   "cast": [
+    {
+     "id": "kokku",
+     "name": "கொக்கு",
+     "role": "the crane who promises a bigger pond and eats the fish",
+     "look": "tall white crane, long curved neck, long orange beak, thin orange legs, black wing tips",
+     "voice": "male",
+     "speed": 0.92
+    },
+    {
+     "id": "nandu",
+     "name": "நண்டு",
+     "role": "the crab on the bank who asks to come along and pinches the crane's neck",
+     "look": "orange-red crab, two big pincers, eyes on stalks, pale belly, standing on a stone slab",
+     "voice": "female",
+     "speed": 1.12
+    }
+   ],
+   "beats": [
+    {
+     "screen": [
+      "குளத்து மீன்கள்",
+      "காணாமல் போனது!"
+     ],
+     "vo": "குளத்துல மீன்கள் ஒவ்வொன்றா காணாம போகுது! எங்க போகுது?",
+     "speaker": "nandu"
+    },
+    {
+     "screen": [
+      "கொக்கு சொன்னது:",
+      "பெரிய குளம் காட்டுறேன்"
+     ],
+     "vo": "நான் உங்களை பெரிய குளத்துக்கு கூட்டிட்டு போறேன். அங்க நிறைய மீன் இருக்கு! வாங்க!",
+     "speaker": "kokku"
+    },
+    {
+     "screen": [
+      "ஒவ்வொரு மீனும்",
+      "பாறையில் தின்றது!"
+     ],
+     "vo": "ஒவ்வொரு மீனையும் கொண்டு போய் பாறையில் தின்றேன்! இன்னும் மீன் இருக்கா?",
+     "speaker": "kokku"
+    },
+    {
+     "screen": [
+      "நண்டு கேட்டது:",
+      "என்னையும் கூட்டிப்போ!"
+     ],
+     "vo": "நண்டு கேட்டது: என்னையும் அந்த பெரிய குளத்துக்கு கூட்டிட்டு போங்க!",
+     "speaker": "nandu"
+    },
+    {
+     "screen": [
+      "நண்டு கிள்ளியது!",
+      "கொக்கு பறந்து போச்சு!"
+     ],
+     "vo": "பாறையில் மீன் எலும்பு! கொக்கு என்னை ஏமாத்துது! நண்டு கொக்கு கழுத்தை கிள்ளி விட்டது!",
+     "speaker": "nandu"
+    },
+    {
+     "screen": [],
+     "vo": "தீய செயலின் பலன் தீயதே. சப்ஸ்கிரைப் பண்ணுங்க!",
+     "speaker": "nandu"
+    }
+   ],
+   "sfx": [
+    {
+     "kind": "water",
+     "t": 0.95
+    },
+    {
+     "kind": "water",
+     "t": 14.6
+    },
+    {
+     "kind": "water",
+     "t": 18.9
+    },
+    {
+     "kind": "squeak",
+     "t": 29.7
+    },
+    {
+     "kind": "rustle",
+     "t": 31.3
+    },
+    {
+     "kind": "thud",
+     "t": 1.22
     }
    ]
   }
