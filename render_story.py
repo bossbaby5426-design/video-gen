@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "golden")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "dusk")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -457,7 +457,7 @@ def leaves(img, t, n=5):
 
 def ambient(img, t):
     """the small moving things in the air - fireflies at night, leaves by day"""
-    fireflies(img, t)
+    dusk_flies(img, t)
     leaves(img, t)
 
 
@@ -495,328 +495,375 @@ def beat_text(img, layer, y, tl, dur=0.32):
 def shade(c, k):
     return tuple(max(0, min(255, int(v * k))) for v in c)
 
-# ------------------------------------------------- the golden-hour path
-# Story: "ஓட்டைப் பானை" - the cracked pot. A farmer walks home at golden hour
-# with two clay pots hung from a bamboo pole on his shoulder. One pot is whole;
-# the other has a crack and drips half its water along the way. The cracked pot
-# is ashamed - but the farmer had sown flower seeds on its side of the path,
-# and the water it dripped made them bloom. One story, one moral: your flaw
-# can be your gift. Golden light: low sun on the left, warm path, birds.
-
-SUN_POS = (300, 812, 104)
-FARM_X, FARM_BOT, FARM_S = 398, 1810, 1.10
-POLE_L, POLE_R = (118, 1492), (752, 1442)
-POT_L, POT_R = (172, 1622), (712, 1572)
-PATH = shade(GROUND, 1.24)
-PATH_HI = GROUND_EDGE
-WATER = (156, 212, 242)
-WATER_D = (104, 172, 216)
-BAMBOO = (214, 184, 100)
-BAMBOO_D = (154, 126, 60)
-LEAF = (98, 152, 80)
-LEAF_D = (58, 108, 56)
-FLOWER_COLS = [(228, 66, 80), (242, 132, 48), (232, 86, 152), (250, 198, 74)]
-FLOWERS = [(614, 1318, 0.42), (650, 1378, 0.50), (680, 1446, 0.58),
-           (792, 1524, 0.68), (826, 1610, 0.78), (864, 1710, 0.90),
-           (906, 1822, 1.02), (958, 1932, 1.14)]
-STAR_PTS = []
-
-
-def path_x(y):
-    """the path's left and right edge at height y (it narrows to the horizon)."""
-    t = max(0.0, min(1.0, (y - HORIZON) / (H - HORIZON)))
-    return 468 + (36 - 468) * t, 560 + (772 - 560) * t
-
-
-def leaf_shape(d, cx, cy, rx, ry, ang, col):
-    """an almond leaf, rotated by ang."""
-    pts = []
-    for k in range(20):
-        a = k * math.tau / 20
-        x = math.cos(a) * rx
-        y = math.sin(a) * ry
-        pts.append((cx + x * math.cos(ang) - y * math.sin(ang),
-                    cy + x * math.sin(ang) + y * math.cos(ang)))
-    d.polygon(pts, fill=col)
-
 
 def grass_tuft(d, x, y, s, col):
     for dx, dy in ((-10, 0), (0, -6), (11, 0)):
         d.line(S(x + dx, y, x + dx * 1.5 + dx, y - (26 + dy) * s), fill=col,
                width=int(5 * SS))
 
+# ------------------------------------------------- the Kaveri and the Kallanai
+# Story: "கல்லணை" - the stone dam. Two thousand years ago, when the Kaveri
+# flooded the delta villages, the Chola king Karikala sank a wall of unhewn
+# stone across the river. It is still there, still holding water for the delta.
+# Dusk light: a low sun on the right, a purple-to-coral sky, the river filling
+# the lower half with the sunset's path on the water, the stone dam across it.
 
-def pebble(d, x, y, r, col):
-    d.ellipse(S(x - r, y - r * 0.55, x + r, y + r * 0.55), fill=col)
-
-
-def _puff(d, cx, cy, s):
-    """one soft cloud puff at a fixed spot in the sky."""
-    if CLOUD_COL is None:
-        return
-    for dx, dy, rr in ((-70, 14, 44), (0, 0, 60), (68, 14, 42), (26, 24, 38),
-                       (-30, 26, 38)):
-        d.ellipse(S(cx + dx * s - rr * s, cy + dy * s - rr * s,
-                    cx + dx * s + rr * s, cy + dy * s + rr * s), fill=CLOUD_COL)
-
-
-def _bush(d, x, base, s):
-    """a low bush on the far skyline."""
-    for dx, dy, r in ((0, 0, 30), (-24, 8, 22), (24, 8, 22)):
-        d.ellipse(S(x + dx * s - r * s, base + dy * s - r * s,
-                    x + dx * s + r * s, base + dy * s + r * s),
-                  fill=shade(HILL2, 0.92))
+SUN_X, SUN_Y, SUN_R = 780, 880, 100
+BANK_TOP, BANK_BOT = 1220, 1330
+WATER_TOP = 1306
+DAM_TOP, DAM_BOT = 1466, 1594
+POOL = 1594
+W_FAR = (162, 100, 112)
+W_MID = (74, 58, 108)
+W_NEAR = (26, 24, 60)
+STONE = (114, 100, 126)
+STONE_HI = (156, 136, 152)
+STONE_LO = (52, 42, 72)
+FOAM = (255, 238, 224)
 
 
-def _hut(d, x, base, s):
-    """a thatched village hut with a lit window."""
-    w, h = 130 * s, 84 * s
+def water_col(y):
+    """the river's colour at height y - coral near the far bank, deep below."""
+    if y <= WATER_TOP:
+        return W_FAR
+    t = max(0.0, min(1.0, (y - WATER_TOP) / (H - WATER_TOP)))
+    if t < 0.42:
+        k = t / 0.42
+        a, b = W_FAR, W_MID
+    else:
+        k = (t - 0.42) / 0.58
+        a, b = W_MID, W_NEAR
+    return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
+
+
+def _gopuram(d, x, base, s):
+    """a village temple tower, a dark silhouette against the dusk sky."""
+    col = shade(HILL2, 0.62)
+    y = base
+    w = 132 * s
+    for k in range(4):
+        hh = 40 * s
+        d.polygon(S(x - w / 2, y, x + w / 2, y, x + w * 0.42, y - hh,
+                    x - w * 0.42, y - hh), fill=col)
+        y -= hh
+        w *= 0.80
+    d.ellipse(S(x - 13 * s, y - 24 * s, x + 13 * s, y), fill=col)
+    d.polygon(S(x - 5 * s, y - 62 * s, x + 5 * s, y - 62 * s, x, y - 28 * s), fill=col)
+    d.rectangle(S(x - 15 * s, base - 40 * s, x + 15 * s, base),
+                fill=shade(HILL2, 0.40))
+
+
+def _palm(d, x, base, s):
+    """a coconut palm silhouette."""
+    col = shade(HILL2, 0.58)
+    d.line(S(x, base, x + 10 * s, base - 120 * s), fill=col, width=int(11 * s * SS))
+    tx, ty = x + 10 * s, base - 120 * s
+    for k in range(7):
+        a = -math.pi * (0.08 + 0.14 * k)
+        ex = tx + math.cos(a) * 78 * s
+        ey = ty + math.sin(a) * 30 * s + 22 * s
+        d.line(S(tx, ty, ex, ey), fill=col, width=int(8 * s * SS))
+        d.line(S(ex, ey, ex + math.cos(a) * 26 * s, ey + 26 * s),
+               fill=col, width=int(6 * s * SS))
+
+
+def _hut2(d, x, base, s):
+    """a thatched hut on the far bank."""
+    w, h = 120 * s, 78 * s
     d.rectangle(S(x - w / 2, base - h, x + w / 2, base), fill=HUT_WALL)
     d.polygon(S(x - w / 2 - 16 * s, base - h, x + w / 2 + 16 * s, base - h,
-                x, base - h - 78 * s), fill=HUT_ROOF)
-    d.rectangle(S(x - 20 * s, base - 54 * s, x + 20 * s, base), fill=HUT_DOOR)
-    d.rectangle(S(x + 30 * s, base - 62 * s, x + 54 * s, base - 38 * s), fill=WIN_LIT)
+                x, base - h - 74 * s), fill=HUT_ROOF)
+    d.rectangle(S(x - 18 * s, base - 50 * s, x + 18 * s, base), fill=HUT_DOOR)
+    d.rectangle(S(x + 28 * s, base - 58 * s, x + 50 * s, base - 36 * s), fill=WIN_LIT)
 
 
-def golden_bg():
-    """the static golden-hour art: low sun on the left, clouds, far hills, a
-    bush line and a thatched hut on the skyline, a dusty path narrowing to the
-    horizon, tufts and pebbles kept off the path."""
+def kaveri_bg():
+    """static dusk art: sun low on the right, far hills, a village skyline on
+    the far bank, and the river painted in as a gradient from the waterline."""
     im, d = new_art()
-    celestial(d, SUN_POS[0], SUN_POS[1], SUN_POS[2])
-    d.ellipse(S(SUN_POS[0] - SUN_POS[2], SUN_POS[1] - SUN_POS[2],
-                SUN_POS[0] + SUN_POS[2], SUN_POS[1] + SUN_POS[2]),
-              outline=(255, 246, 206, 150), width=int(9 * SS))
-    clouds(d, 56, seed=9, n=4)
-    _puff(d, 812, 686, 0.92)                 # two low clouds on the right of the sky
-    _puff(d, 604, 764, 0.62)
-    d.polygon(S(0, HORIZON + 6, 0, 1150, 200, 1094, 430, 1156, 660, 1092, 880, 1150,
-                1080, 1100, 1080, HORIZON + 6), fill=HILL2)
-    d.polygon(S(150, HORIZON + 6, 470, 1190, 760, 1214, 1080, 1172,
+    celestial(d)
+    d.ellipse(S(SUN_X - SUN_R, SUN_Y - SUN_R, SUN_X + SUN_R, SUN_Y + SUN_R),
+              outline=(255, 226, 190, 130), width=int(9 * SS))
+    clouds(d, 60, seed=5, n=3)
+    d.polygon(S(0, HORIZON + 6, 0, 1136, 170, 1092, 360, 1146, 600, 1084, 840, 1140,
+                1080, 1098, 1080, HORIZON + 6), fill=HILL2)
+    d.polygon(S(130, HORIZON + 6, 430, 1170, 720, 1210, 1080, 1152,
                 1080, HORIZON + 6), fill=HILL1)
-    rnd0 = random.Random(31)
-    for k in range(9):
-        _bush(d, 30 + k * 52 + rnd0.randint(-8, 8), HORIZON + 4, rnd0.uniform(0.5, 0.78))
-    d.rectangle(S(0, HORIZON, W, H), fill=GROUND)
-    for k in range(8):                       # haze: the ground is lighter at the horizon
-        f = 1.0 - k / 8.0
+    # the far bank
+    d.rectangle(S(0, BANK_TOP, W, BANK_BOT), fill=GROUND)
+    for k in range(6):                      # lighter haze at the bank's top edge
+        f = 1.0 - k / 6.0
         col = tuple(int(GROUND[i] + (GROUND_EDGE[i] - GROUND[i]) * 0.55 * f)
                     for i in range(3))
-        d.rectangle(S(0, HORIZON + k * 22, W, HORIZON + (k + 1) * 22), fill=col)
-    d.polygon(S(36, H, 772, H, 560, HORIZON, 468, HORIZON), fill=PATH)
-    d.polygon(S(36, H, 180, H, 492, HORIZON, 468, HORIZON), fill=shade(PATH, 0.86))
-    d.polygon(S(660, H, 772, H, 560, HORIZON, 548, HORIZON), fill=shade(PATH, 0.90))
-    _hut(d, 918, HORIZON + 12, 0.62)
-    rnd = random.Random(77)
-    for _ in range(130):
-        y = rnd.uniform(1246, H - 14)
-        x = rnd.uniform(8, W - 8)
-        xl, xr = path_x(y)
-        if xl - 26 < x < xr + 26:
+        d.rectangle(S(0, BANK_TOP + k * 8, W, BANK_TOP + (k + 1) * 8), fill=col)
+    _gopuram(d, 152, BANK_TOP + 8, 1.0)
+    _hut2(d, 352, BANK_TOP + 10, 0.92)
+    _hut2(d, 486, BANK_TOP + 10, 0.72)
+    _palm(d, 934, BANK_TOP + 8, 1.0)
+    _palm(d, 1036, BANK_TOP + 8, 0.82)
+    rnd = random.Random(41)
+    for _ in range(70):
+        x = rnd.uniform(0, W)
+        y = rnd.uniform(BANK_TOP + 30, BANK_BOT - 6)
+        if 60 < x < 560 or 900 < x < 1080:
             continue
-        grass_tuft(d, x, y, 0.30 + (y - 1246) / 1150, shade(GROUND, 1.62))
-    for _ in range(24):
-        y = rnd.uniform(1290, H - 16)
-        x = rnd.uniform(20, W - 20)
-        xl, xr = path_x(y)
-        if xl - 20 < x < xr + 20:
-            continue
-        pebble(d, x, y, rnd.uniform(5, 11), shade(GROUND_EDGE, 1.05))
-    for _ in range(18):
-        y = rnd.uniform(1400, H - 22)
-        xl, xr = path_x(y)
-        pebble(d, rnd.uniform(xl + 24, xr - 24), y, rnd.uniform(3, 7),
-               shade(PATH, 1.30))
-    return done(im)
+        grass_tuft(d, x, y, 0.22 + (y - BANK_TOP) / 500, shade(GROUND, 1.55))
+    im = done(im)
+
+    # the river: a vertical gradient from the waterline to the bottom
+    arr = np.asarray(im).astype(np.float32)
+    for y in range(WATER_TOP, H):
+        arr[y, :, :3] = water_col(y)
+    for k in range(14):                     # a soft lighter lip at the waterline
+        y = WATER_TOP + k
+        f = 1.0 - k / 14.0
+        c = tuple(int(water_col(y)[i] + (255 - water_col(y)[i]) * 0.30 * f)
+                  for i in range(3))
+        arr[y, :, :3] = c
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
 
 
-# ------------------------------------------------------------- the cast
-def figure(s=1.0, shirt=(92, 110, 158), dhoti=(244, 232, 206), dhoti_b=(150, 62, 66),
-           hair=(30, 22, 28), skin=SKIN, hand_l=(100, 300), hand_r=(260, 300),
-           smile=0.0, eyes=1.0, moustache=0.0, head_dy=0.0):
-    """a standing villager facing the viewer: head, hair, shirt, dhoti, arms."""
-    k = 2
-    w, h = int(360 * s), int(470 * s)
-    c = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(c)
-    K = s * k
-
-    def B(a, b, cc, dd):
-        return (a * K, b * K, cc * K, dd * K)
-
-    def P2(a, b):
-        return (a * K, b * K)
-
-    d.ellipse(B(126, 442, 178, 466), fill=shade(skin, 0.92) + (255,))
-    d.ellipse(B(182, 442, 234, 466), fill=shade(skin, 0.92) + (255,))
-    d.polygon([P2(126, 258), P2(234, 258), P2(244, 452), P2(116, 452)],
-              fill=dhoti + (255,))
-    d.line([P2(180, 276), P2(170, 448)], fill=shade(dhoti, 0.86) + (255,),
-           width=int(5 * K))
-    d.line([P2(116, 448), P2(244, 448)], fill=dhoti_b + (255,), width=int(12 * K))
-    d.rounded_rectangle(B(128, 140, 232, 272), radius=int(26 * K), fill=shirt + (255,))
-    d.line([P2(180, 152), P2(180, 262)], fill=shade(shirt, 0.86) + (255,),
-           width=int(4 * K))
-    d.rectangle(B(166, 112, 194, 152), fill=shade(skin, 0.90) + (255,))
-    for sh, hd in (((138, 162), hand_l), ((222, 162), hand_r)):
-        ex = sh[0] + (hd[0] - sh[0]) * 0.55
-        ey = sh[1] + (hd[1] - sh[1]) * 0.55
-        d.line([P2(*sh), P2(ex, ey)], fill=shirt + (255,), width=int(24 * K))
-        d.line([P2(ex, ey), P2(*hd)], fill=skin + (255,), width=int(19 * K))
-        d.ellipse(B(hd[0] - 13, hd[1] - 13, hd[0] + 13, hd[1] + 13),
-                  fill=skin + (255,))
-    hy = head_dy
-    d.ellipse(B(130, 20 + hy, 230, 116 + hy), fill=hair + (255,))
-    d.ellipse(B(138, 50 + hy, 222, 148 + hy), fill=skin + (255,))
-    d.ellipse(B(126, 88 + hy, 142, 110 + hy), fill=shade(skin, 0.92) + (255,))
-    d.ellipse(B(218, 88 + hy, 234, 110 + hy), fill=shade(skin, 0.92) + (255,))
-    if eyes > 0.5:
-        d.ellipse(B(160, 88 + hy, 172, 100 + hy), fill=DARK + (255,))
-        d.ellipse(B(188, 88 + hy, 200, 100 + hy), fill=DARK + (255,))
-    else:
-        d.line([P2(160, 95 + hy), P2(172, 95 + hy)], fill=DARK + (255,),
-               width=int(5 * K))
-        d.line([P2(188, 95 + hy), P2(200, 95 + hy)], fill=DARK + (255,),
-               width=int(5 * K))
-    by = -5 if smile > 0.5 else 0
-    d.line([P2(156, 77 + hy + by), P2(176, 77 + hy + by)], fill=shade(hair, 0.85) + (255,),
-           width=int(5 * K))
-    d.line([P2(184, 77 + hy + by), P2(204, 77 + hy + by)], fill=shade(hair, 0.85) + (255,),
-           width=int(5 * K))
-    if moustache > 0.5:
-        d.ellipse(B(150, 105 + hy, 180, 118 + hy), fill=(240, 236, 226, 255))
-        d.ellipse(B(180, 105 + hy, 210, 118 + hy), fill=(240, 236, 226, 255))
-    if smile > 0.35:
-        d.arc(B(156, 110 + hy, 204, 150 + hy), 20, 160, fill=(96, 40, 36, 255),
-              width=int(7 * K))
-    else:
-        d.line([P2(164, 132 + hy), P2(196, 132 + hy)], fill=(96, 40, 36, 255),
-               width=int(6 * K))
-    return c.resize((w, h), Image.LANCZOS)
+def _lay():
+    """a transparent overlay: ImageDraw on an RGBA image REPLACES pixels, so
+    every translucent stroke has to be drawn on its own layer and composited."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    return lay, ImageDraw.Draw(lay)
 
 
-def put(img, sp, cx, bottom):
-    img.alpha_composite(sp, (int(cx - sp.width / 2), int(bottom - sp.height)))
+# --------------------------------------------------------- the moving water
+RND = random.Random(909)
+RIPPLES = [(RND.uniform(-40, W), RND.uniform(1316, 1912), RND.uniform(40, 130),
+            RND.uniform(0, 6.28), RND.uniform(0.6, 1.8)) for _ in range(96)]
 
 
-# --------------------------------------------------------- the moving bits
-def flower(d, x, y, s, bloom, sway, col):
-    """one path-side flower: stem, two leaves, a six-petal blossom that opens
-    with `bloom` (0 = closed bud)."""
-    topx = x + sway * 7 * s
-    topy = y - 170 * s
-    d.line((x, y, topx, topy), fill=LEAF_D, width=max(3, int(7 * s)))
-    leaf_shape(d, x + 26 * s, y - 66 * s, 30 * s, 12 * s, 0.95, LEAF)
-    leaf_shape(d, x - 24 * s, y - 100 * s, 26 * s, 11 * s, -0.95, LEAF)
-    if bloom <= 0.02:
-        d.ellipse((topx - 8 * s, topy - 14 * s, topx + 8 * s, topy + 10 * s), fill=LEAF)
-        return
-    r = 36 * s * bloom
-    for k in range(6):
-        a = k * math.tau / 6 + 0.32
-        cx = topx + math.cos(a) * r * 0.70
-        cy = topy + math.sin(a) * r * 0.70
-        d.ellipse((cx - r * 0.64, cy - r * 0.64, cx + r * 0.64, cy + r * 0.64), fill=col)
-    d.ellipse((topx - r * 0.44, topy - r * 0.44, topx + r * 0.44, topy + r * 0.44),
-              fill=(255, 236, 156))
+def water_motion(img, t):
+    """the river is never still: drifting ripple dashes and the sun's path."""
+    lay, d = _lay()
+    for (x0, y, w, ph, sp) in RIPPLES:
+        x = (x0 + t * 26 * sp) % (W + 220) - 110
+        a = 44 + 26 * math.sin(t * 1.6 + ph)
+        col = shade(water_col(y), 1.75)
+        d.line((x, y, x + w, y), fill=col + (int(max(12, a)),),
+               width=max(2, int(3 + (y - 1300) / 260)))
+    for k in range(24):                     # the sun's path on the water
+        y = 1312 + k * 26
+        if y > H:
+            break
+        w = 46 + k * 10
+        cx = SUN_X + math.sin(t * 1.3 + k * 0.8) * 14
+        a = 74 - k * 2.4 + 18 * math.sin(t * 2.2 + k)
+        a = max(0, min(150, int(a)))
+        if a > 6:
+            d.ellipse((cx - w / 2, y - 6, cx + w / 2, y + 6),
+                      fill=(255, 178, 124, a))
+    img.alpha_composite(lay)
 
 
-def pot(d, cx, cy, s, anchor, cracked=False):
-    """a clay water pot hanging on a rope; the cracked one carries a dark
-    zig-zag crack and a leak hole at its foot."""
-    d.line((anchor[0], anchor[1], cx, cy - 96 * s), fill=(122, 92, 58),
-           width=max(2, int(5 * s)))
-    d.ellipse((cx - 66 * s, cy - 72 * s, cx + 66 * s, cy + 74 * s), fill=TERRA)
-    d.ellipse((cx - 66 * s, cy + 16 * s, cx + 66 * s, cy + 74 * s), fill=shade(TERRA, 0.80))
-    d.rounded_rectangle((cx - 48 * s, cy - 98 * s, cx + 48 * s, cy - 62 * s),
-                        radius=int(15 * s), fill=TERRA_D)
-    d.rounded_rectangle((cx - 40 * s, cy - 94 * s, cx + 40 * s, cy - 76 * s),
-                        radius=int(9 * s), fill=shade(TERRA, 1.18))
-    d.arc((cx - 44 * s, cy - 44 * s, cx + 16 * s, cy + 44 * s), 100, 200,
-          fill=shade(TERRA, 1.38), width=max(3, int(7 * s)))
-    if cracked:
-        pts = [(cx + 20 * s, cy - 58 * s), (cx + 4 * s, cy - 24 * s),
-               (cx + 24 * s, cy + 4 * s), (cx + 6 * s, cy + 36 * s),
-               (cx + 20 * s, cy + 62 * s)]
-        d.line(pts, fill=shade(TERRA_D, 0.68), width=max(3, int(6 * s)), joint="curve")
-        d.ellipse((cx + 4 * s, cy + 40 * s, cx + 24 * s, cy + 64 * s),
-                  fill=shade(TERRA_D, 0.60))
+_WATER_STRIP = None
 
 
-def drips(img, t, x, y0, y1, n=4):
-    """water falling from the crack down to the path, with a splash ring and
-    the wet patch it leaves."""
+def water_strip():
+    """one RGBA strip of the river gradient, for the flood overlay."""
+    global _WATER_STRIP
+    if _WATER_STRIP is None:
+        h = H - WATER_TOP
+        arr = np.zeros((h, W, 4), np.uint8)
+        for k in range(h):
+            arr[k, :, :3] = water_col(WATER_TOP + k)
+            arr[k, :, 3] = 242
+        _WATER_STRIP = Image.fromarray(arr, "RGBA")
+    return _WATER_STRIP
+
+
+def flood_level(t):
+    """the flood water surface in beat 2, or None when the river is normal."""
+    if not (BEAT_T[1][0] <= t < BEAT_T[2][0]):
+        return None
+    p = (t - BEAT_T[1][0]) / (BEAT_T[2][0] - BEAT_T[1][0])
+    return 1430 - 280 * ease_out(min(1.0, p * 1.25))
+
+
+def draw_flood(img, t, level):
+    lv = int(max(WATER_TOP + 2, min(H - 1, level)))
+    strip = water_strip()
+    img.alpha_composite(strip.crop((0, lv - WATER_TOP, W, H - WATER_TOP)), (0, lv))
+    lay, d = _lay()
+    pts = []
+    for x in range(-20, W + 40, 20):
+        pts.append((x, lv + math.sin(x * 0.012 + t * 2.6) * 11
+                    + math.sin(x * 0.031 - t * 1.9) * 6))
+    d.line(pts, fill=FOAM + (185,), width=7)
+    for k in range(7):                       # swells rolling across the flood
+        y = lv + 60 + k * 74
+        if y > H:
+            break
+        for j in range(4):
+            x = ((t * 90 + j * 300 + k * 120) % (W + 300)) - 150
+            d.arc((x, y - 16, x + 150, y + 16), 200, 340, fill=FOAM + (60,), width=5)
+    img.alpha_composite(lay)
+
+
+def rain(img, t):
+    lay, d = _lay()
+    for k in range(48):
+        x = (k * 97 + t * 250) % (W + 220) - 110
+        y = (k * 211 + t * 1150) % (H + 220) - 110
+        d.line((x, y, x - 12, y + 48), fill=(228, 216, 228, 74), width=3)
+    img.alpha_composite(lay)
+
+
+# ------------------------------------------------------------ the stone dam
+def make_stones():
+    """rows of unhewn boulders across the river - the dam's face."""
+    rnd = random.Random(20261231)
+    rows = [(1488, 46), (1534, 46), (1580, 46)]
+    out = []
+    for r, (cy, hh) in enumerate(rows):
+        x = -24 + (r % 2) * 34
+        while x < W + 24:
+            w = rnd.uniform(64, 98)
+            out.append(dict(cx=x + w / 2, cy=cy + rnd.uniform(-5, 5), w=w,
+                            h=hh + rnd.uniform(-4, 6), tint=rnd.uniform(0.84, 1.18)))
+            x += w + rnd.uniform(2, 7)
+    out.sort(key=lambda s: (s["cx"], s["cy"]))
+    return out
+
+
+STONES = make_stones()
+BUILD0 = BEAT_T[2][0] + 0.30
+BUILD_STEP = 0.062
+BUILD_DONE = BUILD0 + (len(STONES) - 1) * BUILD_STEP + 0.05
+
+
+def draw_dam(img, t):
+    """the wall of stones. In beat 3 the stones drop into the river one by one;
+    every other beat the dam is standing. Returns True when the wall is whole."""
+    d = ImageDraw.Draw(img)
+    slay, sd = _lay()
+    whole = True
+    for k, st in enumerate(STONES):
+        land = BUILD0 + k * BUILD_STEP
+        age = 9.0
+        yoff = 0.0
+        if BEAT_T[2][0] <= t < BEAT_T[3][0]:
+            if t < land - 0.38:
+                whole = False
+                continue
+            if t < land:
+                whole = False
+                p = (t - (land - 0.38)) / 0.38
+                yoff = -170 * (1 - p * p)
+                age = -1.0
+            else:
+                age = t - land
+        x0 = st["cx"] - st["w"] / 2
+        y0 = st["cy"] - st["h"] / 2 + yoff
+        base = shade(STONE, st["tint"])
+        d.rounded_rectangle((x0, y0, x0 + st["w"], y0 + st["h"]), radius=14,
+                            fill=base + (255,))
+        d.rounded_rectangle((x0 + 6, y0 + 5, x0 + st["w"] - 6, y0 + 14), radius=6,
+                            fill=STONE_HI + (140,))
+        d.line((x0 + 8, y0 + st["h"] - 7, x0 + st["w"] - 8, y0 + st["h"] - 7),
+               fill=STONE_LO + (190,), width=5)
+        if 0.0 <= age < 0.45:                # the splash where it lands
+            p = age / 0.45
+            rr = 16 + 44 * p
+            a = int(170 * (1 - p))
+            sd.ellipse((st["cx"] - rr, st["cy"] + 20 - rr * 0.28,
+                        st["cx"] + rr, st["cy"] + 20 + rr * 0.28),
+                       outline=FOAM + (a,), width=4)
+            for q in range(3):
+                ang = -math.pi * (0.22 + 0.28 * q)
+                dx = math.cos(ang) * rr * 0.8
+                dy = math.sin(ang) * rr * 0.9
+                sd.ellipse((st["cx"] + dx - 5, st["cy"] + 20 + dy - 5,
+                            st["cx"] + dx + 5, st["cy"] + 20 + dy + 5),
+                           fill=FOAM + (a,))
+    img.alpha_composite(slay)
+    return whole
+
+
+def spill(img, t):
+    """the Kaveri pouring over the crest: a foam curtain down the face of the
+    dam, thin running streaks, small broken foam at the crest and the foot."""
+    lay, d = _lay()
+    # a soft curtain of falling water over the dam face
+    top, bot = [], []
+    for x in range(-20, W + 40, 18):
+        top.append((x, DAM_TOP + 2 + math.sin(x * 0.021 + t * 3.1) * 5))
+        bot.append((x, POOL - 4 - 10 * math.sin(x * 0.017 - t * 2.3)))
+    d.polygon(top + bot[::-1], fill=(255, 242, 232, 128))
+    for x in range(-10, W + 26, 22):
+        ph = (t * 1.5 + x * 0.047) % 1.0
+        hh = 34 + 22 * math.sin(t * 3.0 + x * 0.9)
+        y = DAM_TOP + 6 + ph * (POOL - DAM_TOP - 26)
+        d.line((x, y, x + 3 * math.sin(t * 2.0 + x), min(POOL, y + hh)),
+               fill=FOAM + (188,), width=9)
+    pts = [(x, DAM_TOP + 1 + math.sin(x * 0.03 + t * 4.0) * 4) for x in range(-20, W + 40, 20)]
+    d.line(pts, fill=(255, 250, 244, 200), width=8)
+    rnd = random.Random(5)
+    for x in range(-10, W + 26, 13):         # broken foam on the crest
+        r = rnd.uniform(6, 11) + 2.5 * math.sin(t * 5.0 + x * 0.3)
+        yy = DAM_TOP + rnd.uniform(-3, 5)
+        d.ellipse((x - r, yy - r * 0.7, x + r, yy + r * 0.7),
+                  fill=FOAM + (205,))
+    for x in range(-10, W + 40, 26):         # foam at the foot of the dam
+        r = rnd.uniform(10, 18) + 4 * math.sin(t * 2.6 + x * 0.05)
+        d.ellipse((x - r, POOL - r * 0.5, x + r, POOL + r * 0.7),
+                  fill=(255, 246, 236, 175))
+    img.alpha_composite(lay)
+
+
+# ----------------------------------------------------------------- the king
+def draw_king(img, t, arm):
+    """Karikala Cholan on the bank, a dark silhouette, arm waving the stones in."""
     d = ImageDraw.Draw(img, "RGBA")
-    d.ellipse((x - 66, y1 - 18, x + 66, y1 + 20), fill=WATER_D + (78,))
+    col = (26, 18, 42, 255)
+    x, base, s = 620, 1304, 1.05
+    bob = 3 * math.sin(t * 3.2)
+    base += bob
+    d.polygon([(x - 24 * s, base), (x + 24 * s, base), (x + 17 * s, base - 72 * s),
+               (x - 17 * s, base - 72 * s)], fill=col)
+    d.polygon([(x - 28 * s, base - 68 * s), (x + 28 * s, base - 68 * s),
+               (x + 19 * s, base - 124 * s), (x - 19 * s, base - 124 * s)], fill=col)
+    d.ellipse((x - 18 * s, base - 158 * s, x + 18 * s, base - 120 * s), fill=col)
+    d.ellipse((x - 11 * s, base - 174 * s, x + 11 * s, base - 148 * s), fill=col)
+    hx = x + (52 + 12 * arm) * s
+    hy = base - (74 + 96 * arm) * s
+    d.line((x + 17 * s, base - 116 * s, hx, hy), fill=col, width=int(14 * s))
+    d.line((hx, hy + 44 * s, hx, hy - 92 * s), fill=col, width=int(5 * s))
+    d.polygon([(hx, hy - 122 * s), (hx - 10 * s, hy - 90 * s),
+               (hx + 10 * s, hy - 90 * s)], fill=col)
+
+
+def dusk_flies(img, t, n=9):
+    """a few small fireflies drifting low over the bank and the river."""
+    lay, d = _lay()
     for k in range(n):
-        p = (t * 1.15 + k / n) % 1.0
-        y = y0 + (y1 - y0) * (0.9 * p * p + 0.1 * p)
-        al = int(235 * min(1.0, (1 - p) * 4))
-        r = 6 - 2 * p
-        d.ellipse((x - r, y - r * 1.9, x + r, y + r * 1.9), fill=WATER + (al,))
-        d.ellipse((x - r * 0.4, y - r * 1.2, x + r * 0.4, y + r * 0.4),
-                  fill=(240, 250, 255, al))
-    p = (t * 1.15) % 1.0
-    rr = 8 + 26 * p
-    d.ellipse((x - rr, y1 - rr * 0.34, x + rr, y1 + rr * 0.34),
-              outline=WATER + (int(170 * (1 - p)),), width=4)
-
-
-def petals(img, t, n=5):
-    """a few loose petals drifting down from the flower row (below the caption)."""
-    d = ImageDraw.Draw(img, "RGBA")
-    for k in range(n):
-        p = (t * 0.16 + k * 0.19) % 1.0
-        x = 640 + (k * 63) % 360 + math.sin(t * 1.4 + k) * 40 - p * 90
-        y = 1200 + p * 700
-        col = FLOWER_COLS[k % len(FLOWER_COLS)]
-        w = 11 + (k % 3) * 3
-        leaf_shape(d, x, y, w, w * 0.42,
-                   math.sin(t * 1.1 + k) * 0.9 + 0.4, col + (168,))
-
-
-def butterflies(img, t, n=2):
-    """two butterflies over the flowers, wings flapping."""
-    d = ImageDraw.Draw(img, "RGBA")
-    for k in range(n):
-        cx = 700 + k * 130 + math.sin(t * 1.1 + k * 2.0) * 70
-        cy = 1300 + k * 150 + math.sin(t * 2.3 + k) * 46
-        w = 13 + 3 * math.sin(t * 14 + k)
-        col = FLOWER_COLS[(k + 1) % len(FLOWER_COLS)]
-        d.ellipse((cx - 20, cy - w, cx - 2, cy + w), fill=col + (215,))
-        d.ellipse((cx + 2, cy - w, cx + 20, cy + w), fill=col + (215,))
-        d.line((cx, cy - 6, cx, cy + 8), fill=DARK + (200,), width=3)
+        x = (k * 173 + math.sin(t * 0.6 + k * 1.3) * 46 + t * 7) % W
+        y = 1210 + (k * 61) % 520 + math.sin(t * 0.9 + k * 2.1) * 22
+        a = 42 + 58 * (0.5 + 0.5 * math.sin(t * 2.2 + k * 1.7))
+        r = 2 + (k % 3)
+        d.ellipse((x - r * 2.2, y - r * 2.2, x + r * 2.2, y + r * 2.2),
+                  fill=(255, 236, 150, int(a * 0.18)))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 190, int(a)))
+    img.alpha_composite(lay)
 
 
 def sky_birds(img, t, n=3):
-    """filled bird silhouettes crossing the golden sky, kept below the caption."""
-    d = ImageDraw.Draw(img, "RGBA")
-    col = shade(HILL2, 0.62)
+    """dark bird silhouettes crossing the dusk sky."""
+    lay, d = _lay()
+    col = shade(HILL2, 0.55)
     for k in range(n):
-        x = ((t * (58 + k * 13) + k * 360) % (W + 340)) - 170
-        y = 636 + k * 52 + math.sin(t * 1.6 + k) * 9
+        x = ((t * (62 + k * 14) + k * 380) % (W + 340)) - 170
+        y = 640 + k * 54 + math.sin(t * 1.6 + k) * 9
         w = 30 + k * 5
         lift = 11 + 5 * math.sin(t * 8.0 + k * 1.7)
         d.polygon([(x - w, y - lift), (x - w * 0.34, y - lift * 0.30), (x, y + 3),
                    (x - w * 0.44, y - lift * 0.30 + 9)], fill=col + (225,))
         d.polygon([(x + w, y - lift), (x + w * 0.34, y - lift * 0.30), (x, y + 3),
                    (x + w * 0.44, y - lift * 0.30 + 9)], fill=col + (225,))
-
-
-def sparkles(img, t, cx, cy, n=7, r0=44, r1=150):
-    """warm specks rising round the flowers as they open."""
-    d = ImageDraw.Draw(img, "RGBA")
-    for k in range(n):
-        p = ((t * 0.42) + k / n) % 1.0
-        a = math.radians(k * 51 + 12)
-        rr = r0 + (r1 - r0) * p
-        x = cx + math.cos(a) * rr
-        y = cy - math.sin(a) * rr * 1.25 - p * 26
-        al = int(210 * (1 - p) * min(1.0, p * 5))
-        if al > 4:
-            d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 236, 170, al))
-            d.line((x - 9, y, x + 9, y), fill=(255, 236, 170, al // 2), width=2)
-            d.line((x, y - 9, x, y + 9), fill=(255, 236, 170, al // 2), width=2)
+    img.alpha_composite(lay)
 
 
 # ------------------------------------------------------------------ text
@@ -853,17 +900,17 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["ஓட்டைப் பானை!", "அது என்ன சொல்லுது?"],
-    "b2": ["தினமும் பாதி நீர்", "வழியில் சிந்திப் போகுது"],
-    "b3": ["அந்த வழியெல்லாம்", "பூக்கள் பூத்திருக்கு!"],
-    "b4": ["உன் குறையே", "உன் சிறப்பாகும்!"],
+    "b1": ["ரெண்டாயிரம் வருஷம் பழைய", "கல் அணை - இன்னும் உடையல!"],
+    "b2": ["காவிரி வெள்ளம் வந்து", "ஊரை மூழ்கடித்தது"],
+    "b3": ["கரிகால் சோழன் கல்லை", "கொண்டு அணை கட்டினான்"],
+    "b4": ["நல்ல செயல்", "காலத்தை வெல்லும்!"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
 L = {
-    "hook": hook_layer(TEXT["b1"], 88),
-    "b2": line_layer(TEXT["b2"], 72),
-    "b3": line_layer(TEXT["b3"], 72),
+    "hook": hook_layer(TEXT["b1"], 82),
+    "b2": line_layer(TEXT["b2"], 70),
+    "b3": line_layer(TEXT["b3"], 70),
     "b4": line_layer(TEXT["b4"], 86, fill=ACCENT),
     "end1": latin_layer(["New Shorts daily on YouTube"], 62),
     "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
@@ -897,7 +944,7 @@ VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
 
 
 def build_bgs():
-    BG["wide"] = golden_bg()
+    BG["wide"] = kaveri_bg()
     build_cloud_layer()
 
 # ------------------------------------------------------- the paper finish
@@ -930,94 +977,54 @@ def paper_finish(img):
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
 
 
-GRIP_X = int(FARM_X + 78 * FARM_S)
-GRIP_Y = int(FARM_BOT - 470 * FARM_S + 150 * FARM_S)
-DRIP_X = POT_R[0] + 20
-DRIP_Y0 = POT_R[1] + 70
-DRIP_Y1 = 1848
-
-
-def draw_farmer(img, t, bob, smile):
-    blink = 0.0 if (t % 2.7) < 0.10 else 1.0
-    sp = figure(FARM_S, shirt=(198, 96, 68), dhoti=(244, 232, 206),
-                dhoti_b=(150, 62, 66), hair=(30, 22, 28), moustache=1.0,
-                smile=smile, eyes=blink, head_dy=3 * math.sin(t * 2.0),
-                hand_l=(110, 306), hand_r=(258, 150))
-    put(img, sp, FARM_X, FARM_BOT + bob)
-
-
 def frame(i):
     t = i / FPS
     img = BG["wide"].copy()
-    draw_clouds(img, t, 15)                    # golden-hour clouds drift
-    sky_birds(img, t)                          # filled bird silhouettes
-    add_glow(img, GLOW_S, SUN_POS[0], SUN_POS[1], 0.20 + 0.03 * math.sin(t * 1.1))
+    draw_clouds(img, t, 15)
+    sky_birds(img, t)
+    add_glow(img, GLOW_S, SUN_X, SUN_Y, 0.17 + 0.03 * math.sin(t * 1.1))
+    water_motion(img, t)
 
-    # how far the flowers have opened (they bloom through beat 3)
-    if t < BEAT_T[2][0]:
-        bloom_t = -1.0
-    elif t < BEAT_T[3][0]:
-        bloom_t = t - BEAT_T[2][0]
-    else:
-        bloom_t = 9.0
+    fl = flood_level(t)
+    if fl is not None:                       # beat 2: the Kaveri rises over the bank
+        draw_flood(img, t, fl)
+        rain(img, t)
 
-    walk = 1.0 if BEAT_T[1][0] <= t < BEAT_T[2][0] else 0.0
-    bob = 5.0 * math.sin(t * 5.4) * walk + 2.0 * math.sin(t * 1.9)
-    smile = 0.15 if t < BEAT_T[3][0] else 1.0
+    whole = False
+    if fl is None:
+        whole = draw_dam(img, t)             # beat 1, 3 (building), 4
+        if whole:
+            spill(img, t)
 
-    d = ImageDraw.Draw(img, "RGBA")
-    for k, (fx, fy, fs) in enumerate(FLOWERS):
-        if bloom_t < 0:
-            b = 0.0
-        else:
-            b = ease_out(max(0.0, min(1.0, (bloom_t - 0.12 * k) / 0.9)))
-        flower(d, fx, fy, fs, b, math.sin(t * 1.5 + k * 0.8),
-               FLOWER_COLS[k % len(FLOWER_COLS)])
+    if BEAT_T[2][0] <= t < BEAT_T[3][0]:    # beat 3: the king on the bank
+        arm = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(t * 7.0))
+        draw_king(img, t, arm)
 
-    petals(img, t)
-    if bloom_t > 0.6:
-        butterflies(img, t)
+    dusk_flies(img, t)
 
-    draw_farmer(img, t, bob, smile)
-
-    # the bamboo pole across his shoulder, the two clay pots hung from it
-    d = ImageDraw.Draw(img, "RGBA")
-    d.line((POLE_L[0], POLE_L[1] + bob, POLE_R[0], POLE_R[1] + bob), fill=BAMBOO, width=13)
-    d.line((POLE_L[0], POLE_L[1] + bob + 6, POLE_R[0], POLE_R[1] + bob + 6),
-           fill=BAMBOO_D, width=5)
-    for k in range(1, 6):
-        nx = POLE_L[0] + (POLE_R[0] - POLE_L[0]) * k / 6
-        ny = POLE_L[1] + (POLE_R[1] - POLE_L[1]) * k / 6 + bob
-        d.line((nx - 3, ny - 8, nx + 3, ny + 8), fill=BAMBOO_D, width=4)
-    pot(d, POT_L[0], POT_L[1] + bob, 1.0, (POLE_L[0] + 16, POLE_L[1] + bob))
-    pot(d, POT_R[0], POT_R[1] + bob, 1.0, (POLE_R[0] - 16, POLE_R[1] + bob), cracked=True)
-    d.ellipse((GRIP_X - 15, GRIP_Y - 15 + bob, GRIP_X + 15, GRIP_Y + 15 + bob), fill=SKIN)
-    drips(img, t, DRIP_X, DRIP_Y0 + bob, DRIP_Y1)
-
-    if t < BEAT_T[1][0]:                       # 1 hook - the cracked pot drips
+    if t < BEAT_T[1][0]:                     # 1 hook - the dam stands, no fade
         img = camera(boil(img, i), t)
-        centered(img, L["hook"], TEXT_AT)      # frame 0 is the thumbnail: no fade
+        centered(img, L["hook"], TEXT_AT)
 
-    elif t < BEAT_T[2][0]:                     # 2 setup - he walks home, water spills
+    elif t < BEAT_T[2][0]:                   # 2 setup - the flood drowns the village
         tl = t - BEAT_T[1][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[3][0]:                     # 3 turn - the flowers along the path bloom
+    elif t < BEAT_T[3][0]:                   # 3 turn - stones drop, the dam is built
         tl = t - BEAT_T[2][0]
-        sparkles(img, t, 760, 1560, n=7)
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[4][0]:                     # 4 moral - the farmer smiles
+    elif t < BEAT_T[4][0]:                   # 4 moral - the dam holds, the sun glows
         tl = t - BEAT_T[3][0]
-        add_glow(img, GLOW_L, 760, 1520, 0.10 + 0.03 * math.sin(t * 2.0))
+        add_glow(img, GLOW_L, SUN_X, SUN_Y, 0.10 + 0.03 * math.sin(t * 2.0))
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 30, tl)
 
-    else:                                       # 5 end card
+    else:                                    # 5 end card
         tl = t - BEAT_T[4][0]
-        img.alpha_composite(VEIL_END)           # the path stays, veiled, behind the card
+        img.alpha_composite(VEIL_END)
         if TEXT_INK:
             img.alpha_composite(scrim_layer(820, 744, r=46, a=226, col=(250, 238, 212)), (90, 140))
         else:
@@ -1041,7 +1048,6 @@ def frame(i):
             centered(img, L["end5"], 772, dy=int(24 * (1 - e5)), alpha=e5)
 
     return paper_finish(img)
-
 
 
 def render_frames(a=0, b=NF):
@@ -1172,10 +1178,10 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "ஓட்டைப் பானை! அது என்ன சொல்லுது?",
-    "தினமும் பாதி நீர் வழியில் சிந்திப் போகுது.",
-    "ஆனா அந்த வழியெல்லாம் பூக்கள் பூத்திருக்கு!",
-    "உன் குறையே உன் சிறப்பாகும்.",
+    "ரெண்டாயிரம் வருஷம்! இன்னும் உடையல!",
+    "காவிரியில் வெள்ளம் வந்து ஊரை மூழ்கடித்தது. மக்கள் பயந்து போனாங்க.",
+    "கரிகால் சோழன் பெரிய கற்களைக் கொண்டு வந்து அணை கட்டினான்.",
+    "நல்ல செயல் காலத்தை வெல்லும்.",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
