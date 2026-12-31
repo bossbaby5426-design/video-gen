@@ -663,14 +663,14 @@ _WATER_STRIP = None
 
 
 def water_strip():
-    """one RGBA strip of the river gradient, for the flood overlay."""
+    """one RGBA strip of the river gradient, full frame height so the flood can
+    rise above the normal waterline (a crop past the top used to pin it)."""
     global _WATER_STRIP
     if _WATER_STRIP is None:
-        h = H - WATER_TOP
-        arr = np.zeros((h, W, 4), np.uint8)
-        for k in range(h):
-            arr[k, :, :3] = water_col(WATER_TOP + k)
-            arr[k, :, 3] = 242
+        arr = np.zeros((H, W, 4), np.uint8)
+        for y in range(H):
+            arr[y, :, :3] = water_col(max(y, WATER_TOP))
+            arr[y, :, 3] = 242
         _WATER_STRIP = Image.fromarray(arr, "RGBA")
     return _WATER_STRIP
 
@@ -684,9 +684,9 @@ def flood_level(t):
 
 
 def draw_flood(img, t, level):
-    lv = int(max(WATER_TOP + 2, min(H - 1, level)))
+    lv = int(max(120, min(H - 1, level)))
     strip = water_strip()
-    img.alpha_composite(strip.crop((0, lv - WATER_TOP, W, H - WATER_TOP)), (0, lv))
+    img.alpha_composite(strip.crop((0, lv, W, H)), (0, lv))
     lay, d = _lay()
     pts = []
     for x in range(-20, W + 40, 20):
