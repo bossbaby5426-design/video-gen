@@ -276,7 +276,11 @@ def label_box(img, layer, x, y, alpha=1.0):
     d.rounded_rectangle((x - 3, y - 2, x + layer.width + 3, y + layer.height + 1),
                         radius=3, fill=(18, 8, 28, a),
                         outline=YELLOW + (int(255 * alpha),), width=1)
-    img.alpha_composite(layer, (x, y))
+    lay = layer
+    if alpha < 0.99:
+        lay = layer.copy()
+        lay.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha)))
+    img.alpha_composite(lay, (x, y))
 
 
 def arrow_label(img, x0, y0, x1, y1, alpha=1.0):
@@ -433,7 +437,7 @@ def draw_organs(anat, t, env, empty):
         a = int(230 * min(1.0, env * 1.4))
         k = 1.35 if empty else 1.0
         for j in range(3):
-            r = (58 + 20 * j) * k + 6 * env
+            r = (54 + 15 * j) * k + 4 * env
             for (a0, a1) in ((150, 210), (-30, 30)):
                 d.arc((CX - r, 356 - r, CX + r, 356 + r), a0, a1,
                       fill=AIR + (a,), width=2)
