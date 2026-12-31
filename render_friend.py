@@ -6,10 +6,11 @@ Same code-drawn flat-vector look as the channel's story_scene.py (PIL shapes
 only, Tamil type over the picture, one local indic-tiny-tts clip per beat),
 but this one is never published on @bossbaby449 — it is mailed to the friend.
 
-Story today (2026-12-30): சிங்கமும் தந்திரமான முயலும் (the lion and the clever
-rabbit — Panchatantra).  A NIGHT palette: a moonlit village well under a big
-moon and a sky full of stars; a lion leans over the rim and sees its own
-reflection in the water, leaps in, and the little rabbit hops home.
+Story today (2026-12-31): மூன்று மீன்கள் (the three fish — Panchatantra).
+A DAWN palette: a village pond at sunrise.  Three fish — முன்யோசனை,
+சமயோசிதம், பார்ப்போம் — hear two fishermen say they will cast a net at
+dawn.  One leaves tonight, one plays dead in the net, one waits and is
+caught.  Moral: வருமுன் காப்பதே அறிவு.
 
     python3 render_friend.py still 0.0 4.5 10.0 14.5
     python3 render_friend.py frames
@@ -36,59 +37,56 @@ BEAT_T = [(0.0, 3.20), (3.20, 8.10), (8.10, 12.90), (12.90, 17.00), (17.00, 20.0
 VO_AT = [0.00, 3.20, 8.10, 12.90, 17.00]
 
 # ----------------------------------------------------------------- palette
-# NIGHT — deep indigo sky with a big moon and a field of stars, cool blue
-# hills, blue-grey moonlit grass, a stone well with dark water.  Every colour
-# in the scene comes from this block.
-SKY_TOP = (10, 16, 46)
-SKY_BOT = (40, 56, 112)
-MOON = (250, 244, 206)
-MOON_D = (226, 214, 168)
-MOON_X, MOON_Y, MOON_R = 858, 622, 84
-HILL1 = (22, 32, 68)
-HILL2 = (16, 24, 54)
-GRASS = (26, 38, 66)
-GRASS_L = (44, 60, 96)
-GRASS_D = (15, 22, 42)
-STONE = (74, 82, 112)
-STONE_L = (110, 120, 152)
-STONE_D = (42, 48, 74)
-WATER = (18, 32, 68)
-WATER_HI = (128, 160, 216)
-MOON_REF = (248, 240, 198)
-TREE = (14, 20, 42)
-TREE_L = (24, 32, 60)
-LION = (208, 154, 76)
-LION_D = (166, 114, 50)
-LION_L = (236, 190, 116)
-LION_BELLY = (240, 216, 166)
-MANE = (122, 78, 38)
-MANE_L = (158, 106, 54)
-MANE_D = (86, 54, 26)
-RABBIT = (190, 180, 168)
-RABBIT_L = (216, 206, 192)
-RABBIT_D = (140, 130, 122)
-RABBIT_BELLY = (234, 228, 216)
+# DAWN — a violet-blue sky warming to peach at the horizon, a low sun on the
+# left, lilac hills, a brown bank, and a pond that mirrors the sky (peach at
+# the far edge, blue-violet in the near water).  Every colour comes from here.
+SKY_TOP = (74, 100, 164)
+SKY_BOT = (255, 192, 140)
+SUN = (255, 240, 196)
+SUN_D = (255, 214, 150)
+SUN_X, SUN_Y, SUN_R = 268, 872, 100
+HILL1 = (128, 104, 146)
+HILL2 = (106, 88, 128)
+BANK = (118, 92, 76)
+BANK_HI = (168, 130, 102)
+BANK_D = (92, 70, 60)
+WATER_FAR = (242, 178, 146)
+WATER_MID = (150, 152, 182)
+WATER_DEEP = (70, 100, 148)
+GLINT = (255, 236, 206)
+REED = (96, 78, 60)
+REED_L = (132, 110, 78)
+PAD = (86, 140, 110)
+PAD_L = (124, 178, 130)
+LOTUS = (255, 196, 214)
+LOTUS_C = (255, 226, 120)
+ROPE = (232, 214, 184)
+NET_C = (52, 40, 58)
+FISHER_COL = (58, 42, 60)
+FISHER_L = (92, 68, 86)
 DARK = (18, 16, 28)
 WHITE = (255, 255, 255)
 CREAM = (255, 246, 224)
-STROKE = (10, 14, 36)
+STROKE = (22, 16, 40)
 
-HORIZON = 1150
+# the three fish — gold, teal, rose: (body, back, belly, fin)
+FISH_A = ((255, 176, 76), (214, 118, 40), (255, 222, 150), (255, 128, 72))   # முன்யோசனை
+FISH_B = ((92, 194, 214), (40, 126, 156), (170, 234, 240), (64, 150, 196))   # சமயோசிதம்
+FISH_C = ((246, 138, 168), (188, 84, 120), (255, 194, 212), (214, 100, 150))  # பார்ப்போம்
+
+HORIZON = 1080
+WATER_TOP = 1150
 TEXT_AT = 196
 
-# the stone well (centre of the rim ellipse)
-RIM_CX, RIM_CY = 700, 1300
-RIM_RX, RIM_RY = 250, 80
-WATER_BOX = (512, 1262, 888, 1350)        # the water ellipse inside the rim
-WATER_W = WATER_BOX[2] - WATER_BOX[0]
-WATER_H = WATER_BOX[3] - WATER_BOX[1]
+FISH_W, FISH_H = 470, 270
+FISH_SCALE = 0.86
 
-LION_X = 272
-LION_FOOT = 1700
-LION_SCALE = 1.0
-RABBIT_X = 862
-RABBIT_FOOT = 1752
-RABBIT_SCALE = 0.92
+# where the three fish sit in the pond
+AX, AY = 330, 1280
+BX, BY = 600, 1510
+CX, CY = 400, 1740
+
+FISHER_FOOT = 1160
 
 
 def S(*v):
@@ -103,15 +101,22 @@ def mix(a, b, t):
     return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
 
 
-def paste_center(img, spr, cx, cy, alpha=1.0):
-    if alpha < 0.99:
-        spr = spr.copy()
-        spr.putalpha(spr.getchannel("A").point(lambda v: int(v * alpha)))
+def ease_in(x):
+    x = max(0.0, min(1.0, x))
+    return x * x
+
+
+def blit(img, spr, cx, cy):
+    """alpha-composite a sprite centred at (cx, cy), cropping it at the frame edge"""
     x = int(cx - spr.width / 2)
     y = int(cy - spr.height / 2)
-    x = max(0, min(img.width - spr.width, x))
-    y = max(0, min(img.height - spr.height, y))
-    img.alpha_composite(spr, (x, y))
+    x0 = max(0, -x)
+    y0 = max(0, -y)
+    x1 = min(spr.width, W - x)
+    y1 = min(spr.height, H - y)
+    if x1 <= x0 or y1 <= y0:
+        return
+    img.alpha_composite(spr.crop((x0, y0, x1, y1)), (max(0, x), max(0, y)))
 
 
 # --------------------------------------------------------------- static art
@@ -125,25 +130,22 @@ def bg_sky():
     im = Image.fromarray(arr, "RGB")
     d = ImageDraw.Draw(im, "RGBA")
 
-    # the moon and its halo
-    for k, a in ((3.4, 16), (2.5, 26), (1.8, 40), (1.35, 58)):
-        d.ellipse(S(MOON_X - MOON_R * k, MOON_Y - MOON_R * k,
-                    MOON_X + MOON_R * k, MOON_Y + MOON_R * k), fill=MOON + (a,))
-    d.ellipse(S(MOON_X - MOON_R, MOON_Y - MOON_R, MOON_X + MOON_R, MOON_Y + MOON_R), fill=MOON)
-    for (dx, dy, rr) in [(-28, -16, 22), (24, 14, 26), (-6, 34, 15), (30, -32, 12)]:
-        d.ellipse(S(MOON_X + dx - rr, MOON_Y + dy - rr,
-                    MOON_X + dx + rr, MOON_Y + dy + rr), fill=MOON_D)
+    # the low sun and its halo
+    for k, a in ((4.2, 14), (3.0, 24), (2.1, 38), (1.45, 56)):
+        d.ellipse(S(SUN_X - SUN_R * k, SUN_Y - SUN_R * k,
+                    SUN_X + SUN_R * k, SUN_Y + SUN_R * k), fill=SUN + (a,))
+    d.ellipse(S(SUN_X - SUN_R, SUN_Y - SUN_R, SUN_X + SUN_R, SUN_Y + SUN_R), fill=SUN)
+    d.ellipse(S(SUN_X - SUN_R * 0.62, SUN_Y - SUN_R * 0.62,
+                SUN_X + SUN_R * 0.62, SUN_Y + SUN_R * 0.62), fill=SUN_D)
 
-    # a field of baked stars
-    random.seed(77)
-    for k in range(190):
-        sx = random.randint(0, W)
-        sy = random.randint(0, 1110)
-        if (sx - MOON_X) ** 2 + (sy - MOON_Y) ** 2 < (MOON_R * 2.2) ** 2:
-            continue
-        rr = random.choice([2, 2, 2, 3, 3, 4])
-        a = random.randint(120, 240)
-        d.ellipse(S(sx - rr, sy - rr, sx + rr, sy + rr), fill=(226, 232, 255, a))
+    # soft pink dawn clouds
+    random.seed(41)
+    for (cx, cy, sc) in ((700, 300, 1.0), (250, 520, 0.8), (860, 640, 0.9), (150, 200, 0.7)):
+        for (dx, dy, rx, ry) in ((0, 0, 130, 30), (-92, 12, 88, 22), (98, 10, 82, 20),
+                                 (18, -22, 74, 26)):
+            d.ellipse(S(cx + dx * sc - rx * sc, cy + dy * sc - ry * sc,
+                        cx + dx * sc + rx * sc, cy + dy * sc + ry * sc),
+                      fill=(255, 214, 198, 120))
     return im.resize((W, H), Image.LANCZOS).convert("RGBA")
 
 
@@ -151,109 +153,92 @@ def bg_fg():
     im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im, "RGBA")
 
-    # two blue hills behind the village
-    d.ellipse(S(-220, HORIZON - 250, 620, HORIZON + 300), fill=HILL1)
-    d.ellipse(S(430, HORIZON - 190, 1340, HORIZON + 300), fill=HILL2)
+    # lilac hills behind the far bank
+    d.ellipse(S(-280, HORIZON - 230, 620, HORIZON + 260), fill=HILL1)
+    d.ellipse(S(430, HORIZON - 180, 1400, HORIZON + 260), fill=HILL2)
 
-    # the ground: a soft gradient from the far grass to the near grass
-    steps = 96
+    # the far bank: a brown strip with a lit top edge
+    d.rectangle(S(0, HORIZON - 24, W, WATER_TOP + 8), fill=BANK)
+    d.rectangle(S(0, HORIZON - 24, W, HORIZON - 6), fill=BANK_HI)
+    d.rectangle(S(0, WATER_TOP - 12, W, WATER_TOP + 8), fill=BANK_D)
+    random.seed(17)
+    for k in range(60):                      # grass tufts on the bank
+        gx = random.randint(0, W)
+        gy = random.randint(HORIZON - 4, WATER_TOP - 12)
+        s = random.uniform(0.6, 1.2)
+        c = BANK_D if k % 3 else BANK_HI
+        for j in (-1, 0, 1):
+            d.line(S(gx + j * 8 * s, gy, gx + j * 12 * s, gy - 30 * s), fill=c,
+                   width=int(6 * SS))
+
+    # the pond — a gradient that mirrors the dawn sky
+    steps = 120
     for k in range(steps):
         q = k / (steps - 1.0)
-        y0 = HORIZON + (H - HORIZON) * k / steps
-        y1 = HORIZON + (H - HORIZON) * (k + 1) / steps + 1
-        c = tuple(int(GRASS_L[i] * (1 - q) + GRASS_D[i] * q) for i in range(3))
+        y0 = WATER_TOP + (H - WATER_TOP) * k / steps
+        y1 = WATER_TOP + (H - WATER_TOP) * (k + 1) / steps + 1
+        if q < 0.45:
+            c = mix(WATER_FAR, WATER_MID, q / 0.45)
+        else:
+            c = mix(WATER_MID, WATER_DEEP, (q - 0.45) / 0.55)
         d.rectangle(S(0, y0, W, y1), fill=c)
-    random.seed(23)
-    for k in range(30):
-        px = random.randint(-60, W + 60)
-        py = random.randint(HORIZON + 30, H + 40)
-        rx = random.uniform(70, 190)
-        ry = rx * random.uniform(0.30, 0.52)
-        q = (py - HORIZON) / float(H - HORIZON)
-        base_c = mix(GRASS_L, GRASS_D, q)
-        d.ellipse(S(px - rx, py - ry, px + rx, py + ry),
-                  fill=mix(base_c, GRASS_L if k % 2 else GRASS_D, 0.17))
 
-    # the moonlit dirt path curving past the well, coming toward the viewer
-    d.polygon([S(120, HORIZON), S(560, HORIZON), S(700, H), S(-40, H)], fill=(48, 58, 92))
-    d.polygon([S(200, HORIZON), S(500, HORIZON), S(540, H), S(60, H)], fill=(60, 72, 110))
-    for (px, py, pr) in [(250, 1300, 12), (430, 1360, 9), (330, 1440, 14), (500, 1520, 11),
-                         (200, 1580, 13), (420, 1700, 12), (260, 1800, 15), (470, 1860, 13)]:
-        d.ellipse(S(px - pr, py - pr * 0.6, px + pr, py + pr * 0.6), fill=(34, 42, 70))
+    # the sun's reflection: broken glints down the pond, wider and fainter with depth
+    gl = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(gl, "RGBA")
+    random.seed(3)
+    for k in range(150):
+        q = k / 149.0
+        yy = WATER_TOP + 10 + q * 740
+        cxx = SUN_X + random.uniform(-30, 30) * (0.6 + q)
+        rx = (26 + 110 * q) * random.uniform(0.65, 1.0)
+        a = int((60 - 34 * q) * random.uniform(0.6, 1.0))
+        gd.rounded_rectangle(S(cxx - rx, yy, cxx + rx, yy + random.uniform(6, 13)),
+                             radius=4, fill=(255, 246, 224, a))
+    im.alpha_composite(gl)
 
-    # grass tufts and stones so the bottom third is never flat
-    random.seed(11)
-    for k in range(74):
-        gx = random.randint(-10, W + 10)
-        gy = random.randint(HORIZON + 6, H - 10)
-        if 520 < gx < 900 and gy > 1200:      # keep the well clear
-            continue
-        s = random.uniform(0.7, 1.5)
-        c = GRASS_D if k % 3 else GRASS_L
-        for j in (-1, 0, 1):
-            d.line(S(gx + j * 9 * s, gy, gx + j * 13 * s, gy - 34 * s), fill=c,
-                   width=int(7 * SS))
-    for k in range(28):
-        px = random.randint(20, W - 20)
-        py = random.randint(HORIZON + 20, H - 30)
-        pr = random.uniform(4, 9)
-        d.ellipse(S(px - pr, py - pr * 0.7, px + pr, py + pr * 0.7), fill=STONE_D)
+    # lily pads
+    for (px, py, pr) in ((150, 1268, 62), (232, 1310, 46), (944, 1300, 56),
+                         (1010, 1352, 44), (92, 1600, 54), (980, 1760, 66),
+                         (120, 1830, 50), (900, 1860, 44)):
+        d.ellipse(S(px - pr, py - pr * 0.42, px + pr, py + pr * 0.42), fill=PAD)
+        d.ellipse(S(px - pr * 0.9, py - pr * 0.38, px + pr * 0.9, py + pr * 0.38),
+                  fill=PAD_L)
+        d.pieslice(S(px - pr, py - pr * 0.42, px + pr, py + pr * 0.42),
+                   300, 350, fill=(0, 0, 0, 0))
 
-    # a low stone wall along the horizon
-    d.rectangle(S(0, HORIZON - 46, W, HORIZON + 6), fill=(40, 48, 78))
-    d.rectangle(S(0, HORIZON - 46, W, HORIZON - 32), fill=(66, 78, 114))
-    for k in range(0, W, 96):
-        d.line(S(k, HORIZON - 44, k, HORIZON + 4), fill=(30, 36, 62), width=int(5 * SS))
+    # two lotus flowers
+    for (lx, ly, ls) in ((150, 1258, 1.0), (944, 1290, 0.86)):
+        for j in range(5):
+            a = math.pi * (0.18 + 0.16 * j)
+            ex = lx + math.cos(a) * 34 * ls
+            ey = ly - math.sin(a) * 40 * ls
+            d.ellipse(S(ex - 20 * ls, ey - 26 * ls, ex + 20 * ls, ey + 22 * ls),
+                      fill=LOTUS)
+        d.ellipse(S(lx - 16 * ls, ly - 30 * ls, lx + 16 * ls, ly - 4 * ls), fill=LOTUS_C)
 
-    # two night trees behind the wall, left and right
-    for (tx, th, tw) in ((96, 300, 118), (986, 250, 96)):
-        d.rectangle(S(tx - 16, HORIZON - th, tx + 16, HORIZON - 30), fill=TREE)
-        for (dx, dy, rr) in [(0, -th - 10, tw), (-tw * 0.75, -th + 30, tw * 0.72),
-                             (tw * 0.72, -th + 26, tw * 0.66), (0, -th - 86, tw * 0.74)]:
-            d.ellipse(S(tx + dx - rr, HORIZON + dy - rr * 0.82,
-                        tx + dx + rr, HORIZON + dy + rr * 0.82), fill=TREE)
-        for (dx, dy, rr) in [(-tw * 0.5, -th - 40, tw * 0.34), (tw * 0.36, -th - 20, tw * 0.3)]:
-            d.ellipse(S(tx + dx - rr, HORIZON + dy - rr * 0.8,
-                        tx + dx + rr, HORIZON + dy + rr * 0.8), fill=TREE_L)
+    # reeds along the far bank
+    random.seed(9)
+    for k in range(46):
+        rx = random.randint(-20, W + 20)
+        rh = random.uniform(70, 190)
+        c = REED if k % 3 else REED_L
+        d.line(S(rx, WATER_TOP + 6, rx + random.uniform(-26, 26), WATER_TOP - rh),
+               fill=c, width=int(8 * SS))
+        if k % 5 == 0:
+            d.ellipse(S(rx - 12, WATER_TOP - rh - 40, rx + 12, WATER_TOP - rh - 6),
+                      fill=REED_L)
 
-    # ---- the stone well ------------------------------------------------
-    def wl(y):        # left edge of the well body at height y
-        return 452 + (y - RIM_CY) * 62.0 / 406.0
-
-    def wr(y):        # right edge
-        return 948 - (y - RIM_CY) * 62.0 / 406.0
-
-    # shadow on the grass
-    d.ellipse(S(400, 1660, 1000, 1780), fill=(12, 18, 36, 120))
-    # the body
-    d.polygon([S(wl(RIM_CY), RIM_CY), S(wr(RIM_CY), RIM_CY),
-               S(wr(1706), 1706), S(wl(1706), 1706)], fill=STONE)
-    # left in shade, right in moonlight
-    d.polygon([S(wl(RIM_CY), RIM_CY), S(wl(RIM_CY) + 120, RIM_CY),
-               S(wl(1706) + 120, 1706), S(wl(1706), 1706)], fill=STONE_D)
-    d.polygon([S(wr(RIM_CY) - 90, RIM_CY), S(wr(RIM_CY), RIM_CY),
-               S(wr(1706), 1706), S(wr(1706) - 90, 1706)], fill=STONE_L)
-    # stone courses
-    for y in range(RIM_CY + 52, 1700, 78):
-        d.line(S(wl(y), y, wr(y), y), fill=STONE_D, width=int(6 * SS))
-    for row, y in enumerate(range(RIM_CY + 52, 1700, 78)):
-        for j, gx in enumerate(range(0, 8)):
-            x = wl(y) + (j + (0.5 if row % 2 else 0.0)) * 62.0
-            if x < wr(y) - 10:
-                d.line(S(x, y, x + 4, y + 78), fill=STONE_D, width=int(5 * SS))
-    # the rim: a stone ring seen from above
-    d.ellipse(S(RIM_CX - RIM_RX, RIM_CY - RIM_RY, RIM_CX + RIM_RX, RIM_CY + RIM_RY), fill=STONE_L)
-    d.ellipse(S(RIM_CX - RIM_RX + 24, RIM_CY - RIM_RY + 18,
-                RIM_CX + RIM_RX - 24, RIM_CY + RIM_RY - 18), fill=STONE)
-    for j in range(16):                     # radial joints on the rim
-        a = j * math.pi / 8.0 + 0.12
-        d.line(S(RIM_CX + math.cos(a) * (RIM_RX - 26), RIM_CY + math.sin(a) * (RIM_RY - 19),
-                 RIM_CX + math.cos(a) * (RIM_RX - 2), RIM_CY + math.sin(a) * (RIM_RY - 2)),
-               fill=STONE_D, width=int(6 * SS))
-    # the dark hole and the water
-    d.ellipse(S(RIM_CX - RIM_RX + 50, RIM_CY - RIM_RY + 24,
-                RIM_CX + RIM_RX - 50, RIM_CY + RIM_RY - 24), fill=(8, 12, 26))
-    d.ellipse(S(WATER_BOX[0], WATER_BOX[1], WATER_BOX[2], WATER_BOX[3]), fill=WATER)
+    # tall foreground reeds in the two bottom corners
+    random.seed(5)
+    for (rx0, side) in ((0, 1), (W, -1)):
+        for k in range(7):
+            rx = rx0 + side * random.uniform(10, 150)
+            rh = random.uniform(260, 470)
+            d.line(S(rx, H + 20, rx + side * random.uniform(10, 70), H - rh),
+                   fill=REED, width=int(11 * SS))
+            d.ellipse(S(rx + side * 30 - 14, H - rh - 46, rx + side * 30 + 14, H - rh - 4),
+                      fill=REED_L)
 
     return im.resize((W, H), Image.LANCZOS).convert("RGBA")
 
@@ -263,10 +248,67 @@ BG_FG = bg_fg()
 
 
 # ----------------------------------------------------------------- sprites
-def _lion_parts(scale, look, mouth, stride, tail):
-    """The lion, side view facing right.  Local box 620 x 480 at scale 1,
-    feet on the bottom edge."""
-    w, h = int(620 * scale), int(480 * scale)
+def _fish_parts(scale, col, col_d, col_l, fin, wag=0.0, mouth=0.0, dead=False):
+    """One fish, side view facing right.  Local box 470 x 270 at scale 1."""
+    w, h = int(FISH_W * scale), int(FISH_H * scale)
+    im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im, "RGBA")
+    k = SS * scale
+
+    def E(box, c, out=None, wd=0):
+        d.ellipse([v * k for v in box], fill=c, outline=out, width=int(wd * k))
+
+    def P(pts, c):
+        d.polygon([(x * k, y * k) for (x, y) in pts], fill=c)
+
+    def K(*v):
+        return tuple(x * k for x in v)
+
+    # ---- tail (swings with wag) ----
+    ty = 140 + 54 * wag
+    P([(160, 92), (16, ty - 106), (68, ty), (16, ty + 106), (160, 188)], fin)
+    P([(152, 114), (44, ty - 62), (88, ty), (44, ty + 62), (152, 166)], col_d)
+
+    # ---- fins ----
+    P([(196, 44), (262, 4 - 12 * wag), (332, 46)], fin)
+    P([(250, 228), (302, 258 + 10 * wag), (340, 226)], fin)
+
+    # ---- body ----
+    E((112, 18, 462, 258), col, out=col_d, wd=4)
+    E((150, 44, 430, 132), col_d)          # back band
+    E((166, 150, 430, 254), col_l)         # belly
+    # ---- gill ----
+    d.arc(K(340, 52, 430, 228), 300, 52, fill=col_d, width=int(6 * k))
+    # ---- eye ----
+    if dead:
+        d.line(K(380, 82, 412, 114), fill=DARK, width=int(8 * k))
+        d.line(K(412, 82, 380, 114), fill=DARK, width=int(8 * k))
+    else:
+        E((378, 80, 414, 116), WHITE)
+        E((390, 92, 408, 110), DARK)
+        E((394, 95, 401, 102), WHITE)
+    # ---- mouth ----
+    if mouth > 0.05:
+        P([(462, 130), (462, 132 + 46 * mouth), (414, 132 + 23 * mouth)], (86, 38, 50))
+    else:
+        d.line(K(462, 148, 436, 152), fill=col_d, width=int(5 * k))
+    return im.resize((w, h), Image.LANCZOS)
+
+
+def draw_fish(img, x, y, pal, scale=FISH_SCALE, wag=0.0, mouth=0.0, dead=False,
+              alpha=1.0, rot=0.0):
+    spr = _fish_parts(scale, *pal, wag=wag, mouth=mouth, dead=dead)
+    if rot:
+        spr = spr.rotate(rot, resample=Image.BICUBIC, expand=True)
+    if alpha < 0.99:
+        spr.putalpha(spr.getchannel("A").point(lambda v: int(v * alpha)))
+    blit(img, spr, x, y)
+    return spr
+
+
+def _fisher_parts(scale, arm=0.0, walk=0.0):
+    """A village fisherman silhouette.  Box 200 x 320, feet on the bottom edge."""
+    w, h = int(200 * scale), int(320 * scale)
     im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     k = SS * scale
@@ -277,185 +319,55 @@ def _lion_parts(scale, look, mouth, stride, tail):
     def P(pts, c):
         d.polygon([(x * k, y * k) for (x, y) in pts], fill=c)
 
-    # ---- tail with its tuft ----
-    for j in range(10):
-        p = j / 9.0
-        tx = 180 - 98 * p + 12 * tail * math.sin(p * 3.0)
-        ty = 306 - 88 * p - 20 * tail * p
-        rr = 24 - 8 * p
-        E((tx - rr, ty - rr, tx + rr, ty + rr), LION if p < 0.82 else MANE_D)
-
-    # ---- back legs ----
-    for (lx, ph) in ((232, 0.0), (282, math.pi)):
-        sw = 14 * math.sin(stride + ph)
-        E((lx - 30 + sw, 348, lx + 30 + sw, 464), LION_D)
-        E((lx - 34 + sw, 436, lx + 40 + sw, 480), LION_D)
-    # ---- front legs ----
-    for (lx, ph) in ((392, math.pi), (444, 0.0)):
-        sw = 14 * math.sin(stride + ph)
-        E((lx - 30 + sw, 346, lx + 30 + sw, 462), LION)
-        E((lx - 34 + sw, 434, lx + 40 + sw, 478), LION_D)
-
-    # ---- body ----
-    E((150, 198, 456, 402), LION)
-    E((206, 300, 452, 404), LION_BELLY)
-    E((190, 208, 366, 268), LION_L)
-
-    # ---- head ----
-    hy = -26 * look
-    hcx, hcy = 452, 158 + hy
-    for j in range(16):
-        a = j * math.pi / 8.0 + 0.20
-        mx = hcx + math.cos(a) * 68
-        my = hcy + math.sin(a) * 68
-        E((mx - 50, my - 50, mx + 50, my + 50), MANE if j % 2 else MANE_L)
-    E((hcx - 58, hcy - 58, hcx + 58, hcy + 58), LION)
-    # ears
-    for ex in (-30, 34):
-        E((hcx + ex - 22, hcy - 100, hcx + ex + 22, hcy - 56), LION)
-        E((hcx + ex - 11, hcy - 90, hcx + ex + 11, hcy - 68), (232, 168, 140))
-    # muzzle
-    E((hcx + 18, hcy + 6, hcx + 118, hcy + 78), LION_BELLY)
-    E((hcx + 92, hcy + 18, hcx + 120, hcy + 46), DARK)          # nose
-    if mouth > 0.02:                                            # open, roaring
-        P([(hcx + 26, hcy + 56), (hcx + 112, hcy + 50),
-           (hcx + 34, hcy + 62 + 56 * mouth)], (150, 44, 56))
-        P([(hcx + 44, hcy + 60), (hcx + 98, hcy + 55),
-           (hcx + 48, hcy + 66 + 26 * mouth)], (206, 92, 96))
-    # eye
-    E((hcx + 36, hcy - 22, hcx + 68, hcy + 8), DARK)
-    E((hcx + 42, hcy - 16, hcx + 54, hcy - 4), WHITE)
-    # a couple of whiskers
-    for (dy0, dy1) in ((38, 26), (46, 50)):
-        d.line(S(hcx + 104, hcy + dy0, hcx + 152, hcy + dy1), fill=LION_D, width=int(4 * SS))
-
+    sw = 9 * walk
+    P([(72 + sw, 206), (100 + sw, 206), (98 + sw, 320), (70 + sw, 320)], FISHER_COL)
+    P([(102 - sw, 206), (130 - sw, 206), (132 - sw, 320), (104 - sw, 320)], FISHER_COL)
+    P([(64, 108), (136, 108), (146, 216), (54, 216)], FISHER_COL)
+    P([(64, 108), (136, 108), (132, 126), (68, 126)], FISHER_L)
+    # the arm — arm=0 hangs down, arm=1 points out to the right
+    ax = 126 + 86 * arm
+    ay = 150 - 44 * arm
+    d.line(S(122, 130, ax, ay), fill=FISHER_COL, width=int(18 * SS))
+    E((ax - 14, ay - 14, ax + 14, ay + 14), FISHER_COL)
+    # head and head-cloth
+    E((70, 34, 130, 100), FISHER_COL)
+    P([(66, 56), (100, 20), (134, 56), (128, 64), (72, 64)], FISHER_L)
     return im.resize((w, h), Image.LANCZOS)
 
 
-def _rabbit_parts(scale, ear=0.0, mouth=0.0):
-    """The little rabbit, side view facing right.  Local box 220 x 210."""
-    w, h = int(220 * scale), int(210 * scale)
-    im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im, "RGBA")
-    k = SS * scale
-
-    def E(box, c):
-        d.ellipse([v * k for v in box], fill=c)
-
-    ex = 12 * ear
-    # ears
-    E((94 - ex, 6, 124 - ex, 96), RABBIT_D)
-    E((120 + ex, 4, 152 + ex, 98), RABBIT_D)
-    E((100 - ex, 14, 118 - ex, 88), RABBIT_L)
-    E((126 + ex, 12, 146 + ex, 90), RABBIT_L)
-    # tail
-    E((30, 132, 80, 182), RABBIT_BELLY)
-    # body
-    E((52, 96, 168, 206), RABBIT)
-    E((70, 152, 162, 206), RABBIT_BELLY)
-    # legs
-    E((58, 176, 116, 210), RABBIT_D)
-    E((120, 176, 178, 210), RABBIT_D)
-    # head
-    E((104, 68, 190, 152), RABBIT)
-    # eye
-    E((150, 100, 172, 122), DARK)
-    E((154, 104, 162, 112), WHITE)
-    # nose
-    E((176, 116, 192, 132), (230, 148, 154))
-    if mouth > 0.02:
-        E((156, 134, 178, 134 + 16 * mouth), (150, 60, 70))
-    return im.resize((w, h), Image.LANCZOS)
+def draw_fisher(img, x, foot, scale=0.84, arm=0.0, walk=0.0, alpha=1.0):
+    spr = _fisher_parts(scale, arm, walk)
+    if alpha < 0.99:
+        spr.putalpha(spr.getchannel("A").point(lambda v: int(v * alpha)))
+    blit(img, spr, x, foot - spr.height / 2)
+    return spr
 
 
-def water_mask():
-    m = Image.new("L", (WATER_W, WATER_H), 0)
-    ImageDraw.Draw(m).ellipse((0, 0, WATER_W - 1, WATER_H - 1), fill=255)
-    return m
+NET_RX, NET_RY = 330, 300
 
 
-WMASK = water_mask()
-
-
-def reflection_layer(alpha):
-    """the lion's face, flipped, as it looks up from the water"""
-    lay = Image.new("RGBA", (WATER_W, WATER_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay, "RGBA")
-    cx, cy = WATER_W // 2, WATER_H // 2
-    # mane
-    d.ellipse((cx - 118, cy - 34, cx + 118, cy + 34), fill=mix(WATER, MANE_L, 0.80))
-    for k in range(12):
-        a = k * math.pi / 6.0
-        bx, by = cx + math.cos(a) * 108, cy + math.sin(a) * 28
-        d.ellipse((bx - 22, by - 16, bx + 22, by + 16), fill=mix(WATER, MANE, 0.80))
-    # face
-    d.ellipse((cx - 66, cy - 24, cx + 66, cy + 24), fill=mix(WATER, LION, 0.78))
-    # muzzle and nose
-    d.ellipse((cx + 6, cy - 14, cx + 84, cy + 18), fill=mix(WATER, LION_BELLY, 0.74))
-    d.ellipse((cx + 54, cy - 6, cx + 76, cy + 8), fill=mix(WATER, DARK, 0.60))
-    # eyes
-    for ex in (-34, 2):
-        d.ellipse((cx + ex - 11, cy - 16, cx + ex + 11, cy + 2), fill=mix(WATER, DARK, 0.62))
-    a = lay.getchannel("A").point(lambda v: int(v * alpha))
-    lay.putalpha(ImageChops.multiply(a, WMASK))
+def net_sprite(alpha=255):
+    """a fishing net: a mesh inside an oval, with a rope rim"""
+    w, h = NET_RX * 2, NET_RY * 2
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    step = 44
+    for i in range(-h, w + h, step):
+        d.line((i, 0, i + h, h), fill=NET_C + (alpha,), width=5)
+        d.line((i, 0, i - h, h), fill=NET_C + (alpha,), width=5)
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, w - 1, h - 1), fill=255)
+    lay.putalpha(ImageChops.multiply(lay.getchannel("A"), m))
+    d2 = ImageDraw.Draw(lay, "RGBA")
+    d2.ellipse((0, 0, w - 1, h - 1), outline=ROPE + (alpha,), width=13)
     return lay
 
 
-# ------------------------------------------------------------------- text
-def hook_layer(lines, size=94):
-    s = base.fit_size(lines, base.DISP, size, 820)
-    return base.layer_from_lines(lines, base.DISP, s, CREAM, stroke=12, stroke_fill=STROKE)
-
-
-def line_layer(lines, size=72):
-    s = base.fit_size(lines, base.TAM_B, size, 800)
-    return base.layer_from_lines(lines, base.TAM_B, s, CREAM, stroke=9, stroke_fill=STROKE)
-
-
-TEXT = {
-    "b1": ["சிங்கத்தை வென்றது", "ஒரு சின்ன முயலா?!"],
-    "b2": ["தினமும் ஒரு விலங்கு", "சிங்கத்துக்கு இரை"],
-    "b3": ["கிணற்றில் இருப்பது", "உன் நிழல்தான்!"],
-    "b4": ["உடல் பலத்தை விட", "அறிவே பலம்!"],
-}
-END_CREAM = (255, 246, 224)
-END_STROKE = (8, 12, 34)
-END_ACCENT = (255, 226, 140)
-
-
-def end_layer(lines, size, fill, path=None):
-    path = path or base.LAT_B
-    s = base.fit_size(lines, path, size, 760)
-    return base.layer_from_lines(lines, path, s, fill, stroke=6, stroke_fill=END_STROKE)
-
-
-E1 = end_layer(["New Shorts daily on YouTube"], 62, END_CREAM)
-E2 = end_layer(["@bossbaby449"], 62, END_ACCENT)
-E3 = end_layer(["Follow on Instagram"], 52, END_CREAM)
-E4 = end_layer(["@bossbaby25567"], 58, END_ACCENT)
-E5 = end_layer(["தினமும் புதிய கதைகள்"], 54, (226, 232, 255), path=base.TAM_B)
-
-L1 = hook_layer(TEXT["b1"], 92)
-L2 = line_layer(TEXT["b2"], 72)
-L3 = line_layer(TEXT["b3"], 72)
-L4 = line_layer(TEXT["b4"], 88)
+NET = net_sprite()
 
 
 # ------------------------------------------------------------ moving bits
-STARS = []
-random.seed(91)
-for _ in range(34):
-    STARS.append((random.randint(20, W - 20), random.randint(30, 1060),
-                  random.choice([3, 4, 5, 6]), random.uniform(0, 6.28)))
-
-CLOUDS = [(70, 330, 1.0), (540, 210, 0.86), (900, 470, 0.92)]
-
-
-def twinkle(img, t):
-    d = ImageDraw.Draw(img, "RGBA")
-    for (sx, sy, rr, ph) in STARS:
-        a = int(110 + 120 * (0.5 + 0.5 * math.sin(t * 2.4 + ph)))
-        d.ellipse((sx - rr, sy - rr, sx + rr, sy + rr), fill=(232, 238, 255, a))
+CLOUDS = [(60, 380, 1.0), (560, 250, 0.86), (900, 500, 0.92)]
 
 
 def draw_clouds(img, t):
@@ -467,95 +379,73 @@ def draw_clouds(img, t):
                                  (18, -22, 70, 24)]:
             d.ellipse((x + dx * sc - rx * sc, y + dy * sc - ry * sc,
                        x + dx * sc + rx * sc, y + dy * sc + ry * sc),
-                      fill=(96, 116, 178, 46))
+                      fill=(255, 226, 214, 70))
     img.alpha_composite(lay)
 
 
-FIREFLIES = [(140, 1620, 0.0), (330, 1500, 1.3), (900, 1600, 2.2), (980, 1420, 3.1),
-             (180, 1380, 4.0), (610, 1780, 5.2), (430, 1820, 0.7), (860, 1840, 2.7)]
-
-
-def fireflies(img, t):
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    for (fx, fy, ph) in FIREFLIES:
-        x = fx + 46 * math.sin(t * 0.9 + ph)
-        y = fy + 30 * math.sin(t * 1.3 + ph * 1.7)
-        a = int(70 + 130 * (0.5 + 0.5 * math.sin(t * 3.0 + ph)))
-        d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=(255, 232, 140, a // 3))
-        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 240, 170, a))
-    img.alpha_composite(lay)
-
-
-def water_shimmer(img, t):
-    """moving moon glints on the water"""
-    lay = Image.new("RGBA", (WATER_W, WATER_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay, "RGBA")
-    for k in range(4):
-        p = (t * 0.55 + k * 0.27) % 1.0
-        x = 40 + p * (WATER_W - 80)
-        y = 26 + k * 10 + 4 * math.sin(t * 2.0 + k)
-        a = int(120 * math.sin(math.pi * p))
-        if a > 0:
-            d.rounded_rectangle((x - 26, y - 3, x + 26, y + 3), radius=3,
-                                fill=MOON_REF + (a,))
-    lay.putalpha(ImageChops.multiply(lay.getchannel("A"), WMASK))
-    img.alpha_composite(lay, (WATER_BOX[0], WATER_BOX[1]))
-
-
-def ripples(img, tl, dur=1.6, strength=1.0):
-    """expanding rings on the well water, starting at tl = 0"""
-    if tl < 0 or tl > dur:
-        return
-    lay = Image.new("RGBA", (WATER_W, WATER_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay, "RGBA")
-    for k in range(3):
-        p = (tl / dur + k * 0.33) % 1.0
-        rx = 26 + p * 150
-        ry = rx * 0.30
-        a = int(190 * (1 - p) * strength)
-        if a > 0:
-            d.ellipse((WATER_W / 2 - rx, WATER_H / 2 - ry,
-                       WATER_W / 2 + rx, WATER_H / 2 + ry),
-                      outline=(210, 226, 255, a), width=4)
-    lay.putalpha(ImageChops.multiply(lay.getchannel("A"), WMASK))
-    img.alpha_composite(lay, (WATER_BOX[0], WATER_BOX[1]))
-
-
-def splash(img, tl):
-    """a crown of water and droplets over the well when the lion goes in"""
-    if tl < 0 or tl > 1.2:
-        return
-    p = tl / 1.2
+def birds(img, t):
     d = ImageDraw.Draw(img, "RGBA")
-    cx, cy = RIM_CX, RIM_CY + 8
-    # a crown of water: spikes rising out of the well
-    a = int(225 * (1 - p * 0.55))
-    if a > 0:
-        d.ellipse((cx - 130, cy - 14, cx + 130, cy + 20), fill=(140, 172, 228, int(a * 0.8)))
-        for k in range(7):
-            t_ = k / 6.0
-            x = cx + (t_ - 0.5) * 244
-            hgt = (56 + 130 * math.sin(math.pi * t_)) * math.sin(math.pi * min(1.0, p * 1.5))
-            wd = 13 + 7 * math.sin(math.pi * t_)
-            if hgt > 6:
-                d.polygon([(x - wd, cy + 8), (x - 4, cy - hgt), (x + 4, cy - hgt),
-                           (x + wd, cy + 8)], fill=(198, 222, 252, a))
-                d.polygon([(x - wd * 0.4, cy + 8), (x - 2, cy - hgt), (x + 2, cy - hgt),
-                           (x + wd * 0.4, cy + 8)], fill=(236, 245, 255, a))
-    # droplets
-    for k in range(11):
-        ang = -math.pi * (0.10 + 0.80 * (k / 10.0))
-        sp = 170 + 60 * ((k * 37) % 5) / 4.0
-        x = cx + math.cos(ang) * sp * p * 1.4
-        y = cy + math.sin(ang) * sp * p * 1.25 + 340 * p * p
-        r = 13 * (1 - p * 0.55)
-        a = int(235 * (1 - p))
-        if a > 0:
-            d.ellipse((x - r, y - r, x + r, y + r), fill=(214, 232, 255, a))
+    for k in range(3):
+        x = (140 + k * 150 + t * 30) % (W + 300) - 150
+        y = 560 + k * 52 + 10 * math.sin(t * 1.4 + k)
+        s = 15 + k * 3
+        d.line((x - s, y, x, y - s * 0.7), fill=(74, 66, 110, 170), width=4)
+        d.line((x, y - s * 0.7, x + s, y), fill=(74, 66, 110, 170), width=4)
 
 
-VEIL = Image.new("RGBA", (W, H), (8, 12, 34, 206))
+def sun_glow(img, t):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay, "RGBA")
+    a = int(26 + 16 * (0.5 + 0.5 * math.sin(t * 1.1)))
+    d.ellipse((SUN_X - SUN_R * 2.2, SUN_Y - SUN_R * 2.2,
+               SUN_X + SUN_R * 2.2, SUN_Y + SUN_R * 2.2), fill=SUN + (a,))
+    img.alpha_composite(lay)
+
+
+def shimmer(img, t):
+    """short light glints drifting across the pond"""
+    d = ImageDraw.Draw(img, "RGBA")
+    for k in range(22):
+        p = (t * 0.16 + k * 0.137) % 1.0
+        y = WATER_TOP + 60 + ((k * 71) % 640)
+        x = (k * 173 + p * 260) % (W + 200) - 100
+        ww = 26 + (k % 5) * 10
+        a = int(90 * math.sin(math.pi * p))
+        if a > 4:
+            d.rounded_rectangle((x - ww, y - 4, x + ww, y + 4), radius=4,
+                                fill=GLINT + (a,))
+
+
+def ripples(img, t):
+    """two slow sets of expanding rings on the pond"""
+    d = ImageDraw.Draw(img, "RGBA")
+    for (cx, cy, per, ph) in ((250, 1500, 3.4, 0.0), (860, 1680, 4.0, 1.6)):
+        p = ((t + ph) % per) / per
+        rx = 30 + p * 190
+        ry = rx * 0.30
+        a = int(150 * (1 - p))
+        if a > 6:
+            d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry),
+                      outline=(255, 242, 224, a), width=5)
+
+
+def bubbles(img, sources, t, live=True):
+    if not live:
+        return
+    d = ImageDraw.Draw(img, "RGBA")
+    for (sx, sy, ph) in sources:
+        for k in range(3):
+            p = (t * 0.62 + ph + k * 0.34) % 1.0
+            x = sx + 20 * math.sin(p * 6.0 + ph)
+            y = sy - p * 150
+            r = 5 + 7 * p
+            a = int(165 * (1 - p))
+            if a > 8:
+                d.ellipse((x - r, y - r, x + r, y + r),
+                          outline=(244, 250, 255, a), width=3)
+
+
+VEIL = Image.new("RGBA", (W, H), (44, 30, 58, 200))
 
 
 def camera(img, t):
@@ -573,103 +463,172 @@ def camera(img, t):
     return img.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.LANCZOS)
 
 
-# ------------------------------------------------------------------ frame
-def draw_lion(img, x, foot, look=0.0, mouth=0.0, stride=0.0, tail=0.0, dy=0.0,
-              scale=LION_SCALE, alpha=1.0):
-    spr = _lion_parts(scale, look, mouth, stride, tail)
-    if alpha < 0.99:
-        spr.putalpha(spr.getchannel("A").point(lambda v: int(v * alpha)))
-    img.alpha_composite(spr, (int(x - spr.width / 2), int(foot - spr.height + dy)))
-    return spr
+# ------------------------------------------------------------------- text
+def hook_layer(lines, size=94):
+    s = base.fit_size(lines, base.DISP, size, 820)
+    return base.layer_from_lines(lines, base.DISP, s, CREAM, stroke=12, stroke_fill=STROKE)
 
 
-def draw_rabbit(img, x, foot, ear=0.0, mouth=0.0, dy=0.0, scale=RABBIT_SCALE):
-    spr = _rabbit_parts(scale, ear, mouth)
-    img.alpha_composite(spr, (int(x - spr.width / 2), int(foot - spr.height + dy)))
-    return spr
+def line_layer(lines, size=72):
+    s = base.fit_size(lines, base.TAM_B, size, 800)
+    return base.layer_from_lines(lines, base.TAM_B, s, CREAM, stroke=9, stroke_fill=STROKE)
+
+
+TEXT = {
+    "b1": ["நாளை மீனவன் வருவான்!", "யார் தப்பிப்பார்?"],
+    "b2": ["நாளை காலை", "வலை வீசுவோம் என்றனர்"],
+    "b3": ["இன்றே போனவன் தப்பினான்", "தயங்கியவன் வலையில் சிக்கினான்"],
+    "b4": ["வருமுன் காப்பதே", "அறிவு!"],
+}
+END_CREAM = (255, 246, 224)
+END_STROKE = (20, 12, 32)
+END_ACCENT = (255, 226, 140)
+
+
+def end_layer(lines, size, fill, path=None):
+    path = path or base.LAT_B
+    s = base.fit_size(lines, path, size, 760)
+    return base.layer_from_lines(lines, path, s, fill, stroke=6, stroke_fill=END_STROKE)
+
+
+E1 = end_layer(["New Shorts daily on YouTube"], 62, END_CREAM)
+E2 = end_layer(["@bossbaby449"], 62, END_ACCENT)
+E3 = end_layer(["Follow on Instagram"], 52, END_CREAM)
+E4 = end_layer(["@bossbaby25567"], 58, END_ACCENT)
+E5 = end_layer(["தினமும் புதிய கதைகள்"], 54, (232, 220, 255), path=base.TAM_B)
+
+L1 = hook_layer(TEXT["b1"], 92)
+L2 = line_layer(TEXT["b2"], 72)
+L3 = line_layer(TEXT["b3"], 70)
+L4 = line_layer(TEXT["b4"], 92)
+
+BUB_A = [(AX + 130, AY - 40, 0.0)]
+BUB_B = [(BX + 130, BY - 40, 1.4)]
+BUB_C = [(CX + 130, CY - 40, 2.6)]
 
 
 def frame(i):
     t = i / FPS
     img = BG_SKY.copy()
-    twinkle(img, t)
     draw_clouds(img, t)
+    birds(img, t)
+    sun_glow(img, t)
     img.alpha_composite(BG_FG)
-    water_shimmer(img, t)
-    fireflies(img, t)
+    shimmer(img, t)
+    ripples(img, t)
 
     if t < BEAT_T[1][0]:                       # ---------- 1 hook
-        draw_lion(img, LION_X, LION_FOOT, look=0.55, mouth=0.75 + 0.25 * math.sin(t * 9.0),
-                  tail=math.sin(t * 2.6))
-        draw_rabbit(img, RABBIT_X, RABBIT_FOOT, ear=math.sin(t * 3.0),
-                    dy=-6 * abs(math.sin(t * 3.4)))
+        p = t / BEAT_T[1][0]
+        for (bx, by, pal, ph) in ((AX, AY, FISH_A, 0.0), (BX, BY, FISH_B, 1.7),
+                                  (CX, CY, FISH_C, 3.1)):
+            x = bx + 96 * p + 16 * math.sin(t * 1.6 + ph)
+            y = by + 12 * math.sin(t * 2.2 + ph)
+            draw_fish(img, x, y, pal, wag=math.sin(t * 7.0 + ph), mouth=0.45)
+            bubbles(img, [(x + 130, y - 40, ph)], t)
         img = camera(img, t)
         base.centered(img, L1, TEXT_AT)        # frame 0 is the thumbnail: no fade
 
     elif t < BEAT_T[2][0]:                     # ---------- 2 setup
         tl = t - BEAT_T[1][0]
-        # the rabbit hops over toward the well
-        hop = 0.0
-        for k in range(3):
-            st = 0.35 + 1.30 * k
-            p = (tl - st) / 0.85
-            if 0 <= p < 1:
-                hop = -70 * math.sin(math.pi * p)
-        q = max(0.0, min(1.0, (tl - 0.2) / 3.6))
-        rx = RABBIT_X + (772 - RABBIT_X) * q
-        draw_rabbit(img, rx, RABBIT_FOOT, ear=0.6 * math.sin(tl * 7.0), dy=hop)
-        draw_lion(img, LION_X, LION_FOOT, look=0.35, mouth=0.30,
-                  tail=math.sin(t * 2.2))
+        q = base.ease_out(min(1.0, tl / 1.3))
+        walk = (1 - q) * math.sin(tl * 13.0)
+        draw_fisher(img, 1200 + (770 - 1200) * q, FISHER_FOOT, scale=0.86,
+                    arm=0.0, walk=walk)
+        draw_fisher(img, 1330 + (910 - 1330) * q, FISHER_FOOT + 10, scale=0.82,
+                    arm=0.9 if tl > 1.6 else 0.0, walk=-walk)
+        # the three fish bob up, listening
+        for (bx, by, pal, ph) in ((AX, AY, FISH_A, 0.0), (BX, BY, FISH_B, 1.7),
+                                  (CX, CY, FISH_C, 3.1)):
+            x = bx + 40 + 14 * math.sin(tl * 1.8 + ph)
+            y = by - 22 * base.ease_out(min(1.0, tl / 1.2)) + 10 * math.sin(tl * 2.4 + ph)
+            draw_fish(img, x, y, pal, wag=0.55 * math.sin(tl * 5.0 + ph), mouth=0.6)
+            bubbles(img, [(x + 130, y - 40, ph)], t)
         img = base.fade_in(camera(img, t), tl)
         base.beat_text(img, L2, TEXT_AT + 10, tl)
 
     elif t < BEAT_T[3][0]:                     # ---------- 3 turn
         tl = t - BEAT_T[2][0]
-        # the lion leans over the rim and sees its own face in the water
-        if tl < 2.75:
-            draw_lion(img, LION_X, LION_FOOT, look=1.0, mouth=0.25,
-                      tail=math.sin(t * 2.0))
-            e = base.ease_out(min(1.0, tl / 0.9))
-            img.alpha_composite(reflection_layer(e), (WATER_BOX[0], WATER_BOX[1]))
-            ripples(img, tl - 0.2, 1.6, 0.8)
-            draw_rabbit(img, 772, RABBIT_FOOT, ear=0.5 * math.sin(tl * 6.0),
-                        mouth=0.5)
-        elif tl < 3.45:                        # he roars and leaps into the well
-            p = (tl - 2.75) / 0.70
-            if p < 0.5:                        # up and over the rim
-                q = p / 0.5
-                draw_lion(img, LION_X + 330 * q, LION_FOOT, look=0.2, mouth=1.0,
-                          dy=-250 * math.sin(math.pi * q * 0.5))
-            else:                              # down the hole he goes
-                q = (p - 0.5) / 0.5
-                draw_lion(img, LION_X + 330 + 100 * q, LION_FOOT, look=0.1, mouth=0.8,
-                          dy=-250 - 60 * q, scale=LION_SCALE * (1.0 - 0.62 * q),
-                          alpha=1.0 - 0.5 * q)
-            draw_rabbit(img, 772, RABBIT_FOOT, ear=0.8)
-        else:                                  # gone — a splash and a quiet well
-            splash(img, tl - 3.45)
-            ripples(img, tl - 3.45, 1.2, 1.0)
-            draw_rabbit(img, 772, RABBIT_FOOT, ear=0.5 * math.sin(tl * 6.0),
-                        mouth=0.4)
+        # the fishermen haul the net in from the bank
+        draw_fisher(img, 770, FISHER_FOOT, scale=0.86, arm=0.55)
+        draw_fisher(img, 910, FISHER_FOOT + 10, scale=0.82, arm=0.75)
+
+        # --- fish A (முன்யோசனை) has already gone: darts off to the left
+        if tl < 1.05:
+            qa = ease_in(tl / 1.05)
+            draw_fish(img, AX - 700 * qa, AY, FISH_A, wag=math.sin(tl * 16.0),
+                      mouth=0.3)
+
+        # --- the net drops in, then lifts away with fish C in it
+        if tl < 0.55:
+            net_y = None
+        elif tl < 1.90:
+            e = base.ease_out((tl - 0.55) / 1.35)
+            net_y = 880 + (1620 - 880) * e
+        elif tl < 3.05:
+            net_y = 1620 + 12 * math.sin(tl * 3.0)
+        else:
+            e = base.ease_out(min(1.0, (tl - 3.05) / 1.4))
+            net_y = 1620 - 300 * e
+
+        # --- fish B (சமயோசிதம்) plays dead, then slips out and darts off
+        if tl < 1.50:
+            b_rot = 0.0
+        elif tl < 2.00:
+            b_rot = 180 * base.ease_out((tl - 1.50) / 0.50)
+        elif tl < 3.05:
+            b_rot = 180.0
+        elif tl < 3.45:
+            b_rot = 180 * (1 - base.ease_out((tl - 3.05) / 0.40))
+        else:
+            b_rot = 0.0
+        b_dead = 1.50 <= tl < 3.05
+        if tl < 3.05:
+            bx_ = BX + 12 * math.sin(tl * 1.4)
+            by_ = BY - 30 * base.ease_out(min(1.0, max(0.0, (tl - 1.5) / 0.6))) \
+                  + 8 * math.sin(tl * 2.0)
+        else:
+            qb = ease_in((tl - 3.05) / 1.25)
+            bx_ = BX - 900 * qb
+            by_ = BY + 20 * qb
+        if tl < 4.30:
+            draw_fish(img, bx_, by_, FISH_B, wag=0.0 if b_dead else math.sin(tl * 12.0),
+                      mouth=0.0 if b_dead else 0.4, dead=b_dead, rot=b_rot)
+            if not b_dead:
+                bubbles(img, [(bx_ + 130, by_ - 40, 1.4)], t)
+
+        # --- fish C (பார்ப்போம்) is caught in the net and wriggles
+        if net_y is not None:
+            cx_ = CX + 26 * math.sin(tl * 2.4)
+            cy_ = CY - max(0.0, 1620 - net_y)        # it rises only with the net
+            draw_fish(img, cx_, cy_, FISH_C, wag=math.sin(tl * 15.0), mouth=0.75)
+            # the net lies over the fish
+            blit(img, NET, 520, net_y)
+
         img = base.fade_in(camera(img, t), tl)
         base.beat_text(img, L3, TEXT_AT + 10, tl)
 
     elif t < BEAT_T[4][0]:                     # ---------- 4 moral
         tl = t - BEAT_T[3][0]
-        # the rabbit hops up onto the rim, happy, under the moon
-        hop = -52 * abs(math.sin(tl * 5.2)) if tl < 1.6 else 0.0
-        draw_rabbit(img, 772, RABBIT_FOOT, ear=0.7 * math.sin(tl * 8.0),
-                    mouth=0.35, dy=hop)
-        ripples(img, (tl % 2.4) + 0.4, 1.6, 0.45)
+        xa = -80 + 460 * base.ease_out(min(1.0, tl / 1.5))
+        xb = -260 + 900 * base.ease_out(min(1.0, max(0.0, tl - 0.25) / 1.6))
+        ya = AY + 14 * math.sin(tl * 2.2)
+        yb = BY + 14 * math.sin(tl * 2.0 + 1.4)
+        draw_fish(img, xa, ya, FISH_A, wag=math.sin(tl * 8.0), mouth=0.4)
+        bubbles(img, [(xa + 130, ya - 40, 0.0)], t)
+        draw_fish(img, xb, yb, FISH_B, wag=math.sin(tl * 8.0 + 1.4), mouth=0.4)
+        bubbles(img, [(xb + 130, yb - 40, 1.4)], t)
         img = base.fade_in(camera(img, t), tl)
         base.beat_text(img, L4, TEXT_AT + 20, tl)
 
     else:                                      # ---------- 5 end card
         tl = t - BEAT_T[4][0]
-        draw_rabbit(img, 772, RABBIT_FOOT, ear=0.4 * math.sin(t * 3.0),
-                    mouth=0.3, dy=-8 * abs(math.sin(tl * 4.0)))
-        img = camera(img, t)
-        img.alpha_composite(VEIL)              # the night scene stays, veiled, behind the card
+        draw_fish(img, 340 + 26 * math.sin(tl * 1.4), AY + 16 * math.sin(tl * 1.8),
+                  FISH_A, wag=0.5 * math.sin(tl * 5.0), mouth=0.3)
+        draw_fish(img, 640 + 26 * math.sin(tl * 1.2 + 1.0),
+                  BY + 16 * math.sin(tl * 1.6 + 1.2), FISH_B,
+                  wag=0.5 * math.sin(tl * 5.0 + 1.0), mouth=0.3)
+        img = base.fade_in(camera(img, t), tl)
+        img.alpha_composite(VEIL)              # the pond stays, veiled, behind the card
         e = base.ease_out(tl / 0.35)
         base.centered(img, E1, 205, dy=int(30 * (1 - e)), alpha=e)
         e2 = base.ease_out((tl - 0.25) / 0.30)
@@ -747,10 +706,10 @@ def encode():
 # together with TEXT above. `python3 render_friend.py voice` synthesises
 # out/f1..f5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "சிங்கத்தை வென்றது ஒரு சின்ன முயலா?",
-    "தினமும் ஒரு விலங்கு சிங்கத்துக்கு இரையாக வேண்டும்.",
-    "கிணற்றுக்குள் இருப்பது உன் நிழல்தான்!",
-    "உடல் பலத்தை விட அறிவே பெரிய பலம்.",
+    "நாளை மீனவன் வருவான்! யார் தப்பிப்பார்?",
+    "மீனவர்கள் நாளை காலை வலை வீசுவோம் என்றார்கள்.",
+    "இன்றே போன மீன் தப்பியது. நடித்ததும் தப்பியது. தயங்கியதோ சிக்கியது.",
+    "வருமுன் காப்பதே அறிவு.",
     "தினமும் கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
 ]
 
