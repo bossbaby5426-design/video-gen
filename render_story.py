@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "night")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "day")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -411,19 +411,21 @@ def draw_clouds(img, t, speed=17):
 
 
 def birds(img, t):
-    """a few small birds crossing the sky in the daylight palettes"""
+    """two small filled birds crossing the sky in the daylight palettes"""
     if CLOUD_COL is None:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    col = shade(GROUND, 0.45)
+    col = shade(GROUND, 0.42)
     for k in range(2):
         x = ((t * (74 + k * 16) + k * 520) % (W + 260)) - 130
-        y = 644 + k * 46 + math.sin(t * 1.7 + k) * 10
-        w = 24 + k * 4
+        y = 664 + k * 46 + math.sin(t * 1.7 + k) * 10
+        w = 26 + k * 4
         flap = math.sin(t * 8.5 + k * 1.7)
-        lift = 13 + 6 * flap
-        d.line((x - w, y - lift, x, y), fill=col + (215,), width=5)
-        d.line((x, y, x + w, y - lift), fill=col + (215,), width=5)
+        lift = 12 + 7 * flap
+        d.polygon([(x - w, y - lift), (x - w * 0.30, y - 4), (x, y + 2), (x - 3, y + 5)],
+                  fill=col + (215,))
+        d.polygon([(x + w, y - lift), (x + w * 0.30, y - 4), (x, y + 2), (x + 3, y + 5)],
+                  fill=col + (215,))
 
 
 def fireflies(img, t, n=16):
@@ -501,452 +503,364 @@ def grass_tuft(d, x, y, s, col):
         d.line(S(x + dx, y, x + dx * 1.5 + dx, y - (26 + dy) * s), fill=col,
                width=int(5 * SS))
 
-# --------------------------------------------- the lighthouse on the night coast
-# Story: "கலங்கரை விளக்கு" - the lighthouse keeper. One night three people came
-# to his door asking for lamp oil - an old man, a traveller, an old woman. He
-# gave from the lighthouse's own oil. The barrel ran dry, the lamp went out and
-# a ship lost its way on the rocks. Moral: never forget your first duty.
+# ------------------------------------ the dry field that waited for the rain
+# Story: "முயற்சி நிற்காத போது வானமே திறக்கும்" - a Tamil village is told the
+# rain will not come for fifty years. The whole village stops working; one
+# farmer keeps ploughing every day. "If I stop now, how will I plough after
+# fifty years?" he asks. In the moral beat the rain bank rolls in, the rain
+# falls, puddles shine and green shoots come up all over the field.
 #
-# Night light: a small moon top-left, a star field, the sea filling the lower
-# half with the moon's path on it, a stone cliff in the lower right with the
-# keeper's hut and the tall banded lighthouse whose two beams sweep the sky.
+# Day light: a hot sun top-left (clear of the caption block), white clouds
+# drifting, two hill lines, a banyan on the left, three huts and a small
+# temple gopuram on the horizon, and a dry cracked field filling the lower
+# third with a farmer, two white bulls and a wooden plough creeping right.
+# Rain beat: a dark cloud bank rolls in, the sky darkens, rain falls, puddles
+# and sprouts appear.
 
-SEA_Y = 1120
-SEA_TOP = (30, 46, 92)
-SEA_BOT = (9, 15, 40)
-MOON_X, MOON_Y, MOON_R = 152, 208, 62
-LAMP_X, LAMP_Y = 902, 766
-CLIFF = [(430, 1920), (470, 1600), (520, 1500), (560, 1470), (760, 1452),
-         (900, 1432), (1080, 1384), (1080, 1920)]
-MOON_GLOW = glow_sprite(300, (206, 216, 255), 2.6)
-CLIFF_FACE = (34, 38, 68)
-CLIFF_LIT = (62, 66, 104)
-CREAM_T = (206, 194, 170)
-MAROON_T = (146, 50, 56)
-HUT_X0, HUT_X1, HUT_BASE = 592, 726, 1466
-DOOR_X = 664
-BARREL_X, BARREL_BASE = 802, 1478
-KEEPER_X, KEEPER_BASE = 748, 1496
-ROCK = (402, 1460)
+FIELD_Y = 1220                      # horizon / the top of the dry field
+SUN_C = (128, 150, 58)              # the hot sun, top-left, above the caption
+TREE_X, TREE_BASE = 178, 1222
+HUTS = [(372, 468, 1222), (498, 586, 1224), (610, 700, 1226)]
+GOP_CX, GOP_BASE, GOP_W, GOP_H = 826, 1226, 88, 178
+TEAM_Y = 1706                       # the ground line the plough team walks on
+TEAM_SPEED = 8.0                    # px per second the team creeps to the right
+VILL = [(806, 1448, 0.92, (86, 122, 172)), (912, 1472, 1.0, (168, 84, 96)),
+        (992, 1430, 0.86, (196, 150, 70))]
 
-# the star field: kept off the caption block (y 270-600) and off the moon
-STARS = [p for p in star_field(19, 84, 1090)
-         if not (p[1] > 262 and p[1] < 610) and
-         (p[0] - MOON_X) ** 2 + (p[1] - MOON_Y) ** 2 > (MOON_R + 26) ** 2]
-
-# ------------------------------------------------------------------ the sea
-RND = random.Random(4417)
-WAVES = [(RND.uniform(0, W), RND.uniform(SEA_Y + 18, H - 40),
-          RND.uniform(26, 92), RND.uniform(0.5, 1.6)) for _ in range(70)]
-MOONPATH = [(RND.uniform(-1, 1), RND.uniform(SEA_Y + 12, 1520),
-             RND.uniform(14, 46), RND.uniform(0, 6.28)) for _ in range(44)]
+RNDF = random.Random(20270101)
+SPROUTS = [(RNDF.randint(30, W - 30), RNDF.randint(FIELD_Y + 44, H - 24),
+            RNDF.uniform(0.72, 1.16)) for _ in range(74)]
+PUDDLES = [(210, 1470, 120, 30), (720, 1540, 150, 34), (330, 1810, 170, 40),
+           (860, 1850, 150, 34), (560, 1330, 96, 22)]
 
 
-def sea_glitter(img, t, k=1.0):
-    """the moon's path and the slow wave strokes on the water"""
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    for i, (x, y, w, sp) in enumerate(WAVES):
-        xx = (x + t * 16 * sp) % (W + 120) - 60
-        a = int(26 + 22 * math.sin(t * 1.3 * sp + i))
-        d.line((xx, y, xx + w, y), fill=(120, 150, 214, max(0, a)), width=3)
-    for i, (u, y, w, ph) in enumerate(MOONPATH):
-        p = (y - SEA_Y) / (1520 - SEA_Y)
-        cx = MOON_X + u * (30 + 190 * p)
-        a = (0.35 + 0.65 * abs(math.sin(t * 1.9 + ph))) * (1 - 0.5 * p) * k
-        ww = w * (0.5 + 0.9 * p)
-        d.line((cx - ww, y, cx + ww, y), fill=(255, 240, 196, int(110 * a)), width=4)
-    img.alpha_composite(lay)
-
-
-# ------------------------------------------------------------- the lighthouse
-def tower_poly(y0, y1):
-    """the tower's half-width at a given height (tapered)"""
-    p = (y1 - 830) / (1420 - 830)
-    return 86 - 24 * p, 56 - 18 * p
-
-
-def lighthouse(d):
-    # plinth
-    d.rounded_rectangle(S(806, 1392, 998, 1440), radius=10 * SS, fill=shade(CLIFF_LIT, 1.25))
-    # the tower: three cream bands and two maroon ones, tapering upward
-    ys = [1420, 1310, 1200, 1090, 980, 870, 830]
-    for i in range(len(ys) - 1):
-        ya, yb = ys[i], ys[i + 1]
-        wb = 86 - (1420 - ya) * 30 / 590.0
-        wt = 86 - (1420 - yb) * 30 / 590.0
-        col = MAROON_T if i % 2 else CREAM_T
-        d.polygon(S(902 - wb, ya, 902 + wb, ya, 902 + wt, yb, 902 - wt, yb), fill=col)
-        # a soft shadow down the left flank so the tower reads round
-        d.polygon(S(902 - wb, ya, 902 - wb * 0.35, ya, 902 - wt * 0.35, yb, 902 - wt, yb),
-                  fill=shade(col, 0.72))
-    # gallery deck
-    d.rectangle(S(828, 812, 976, 836), fill=(74, 68, 74))
-    d.rectangle(S(836, 806, 968, 814), fill=(120, 110, 108))
-    for k in range(9):
-        x = 840 + k * 16
-        d.line(S(x, 786, x, 812), fill=(150, 140, 132), width=int(4 * SS))
-    d.line(S(834, 786, 970, 786), fill=(150, 140, 132), width=int(4 * SS))
-    # lantern room frame (the glass is lit per frame)
-    d.rectangle(S(858, 700, 946, 812), fill=(34, 38, 62))
-    for k in range(4):
-        x = 858 + k * 22
-        d.line(S(x, 700, x, 812), fill=(86, 82, 78), width=int(4 * SS))
-    d.line(S(858, 700, 946, 700), fill=(86, 82, 78), width=int(4 * SS))
-    # roof + finial
-    d.polygon(S(850, 700, 902, 636, 954, 700), fill=(104, 40, 46))
-    d.polygon(S(850, 700, 902, 636, 902, 700), fill=(140, 56, 62))
-    d.ellipse(S(894, 618, 910, 634), fill=(190, 168, 110))
-    d.line(S(902, 606, 902, 624), fill=(170, 160, 150), width=int(4 * SS))
-
-
-def hut(d):
-    # wall
-    d.rectangle(S(HUT_X0, 1300, HUT_X1, HUT_BASE), fill=HUT_WALL)
-    d.rectangle(S(HUT_X0, 1300, HUT_X0 + 14, HUT_BASE), fill=shade(HUT_WALL, 0.72))
-    # roof: thatch
-    d.polygon(S(HUT_X0 - 26, 1306, (HUT_X0 + HUT_X1) // 2, 1208, HUT_X1 + 26, 1306),
-              fill=HUT_ROOF)
-    d.polygon(S(HUT_X0 - 26, 1306, (HUT_X0 + HUT_X1) // 2, 1208,
-                (HUT_X0 + HUT_X1) // 2, 1306), fill=shade(HUT_ROOF, 0.78))
-    d.line(S(HUT_X0 - 26, 1306, HUT_X1 + 26, 1306), fill=shade(HUT_ROOF, 0.62),
-           width=int(7 * SS))
-    # door (lit)
-    d.rounded_rectangle(S(DOOR_X - 34, 1356, DOOR_X + 34, HUT_BASE), radius=16 * SS,
-                        fill=DOOR_LIT)
-    d.rectangle(S(DOOR_X - 34, 1356, DOOR_X - 26, HUT_BASE), fill=shade(DOOR_LIT, 0.80))
-    # window
-    d.rounded_rectangle(S(HUT_X0 + 18, 1330, HUT_X0 + 74, 1384), radius=8 * SS,
-                        fill=WIN_LIT)
-    d.line(S(HUT_X0 + 46, 1330, HUT_X0 + 46, 1384), fill=shade(WIN_LIT, 0.6), width=int(5 * SS))
-    d.line(S(HUT_X0 + 18, 1357, HUT_X0 + 74, 1357), fill=shade(WIN_LIT, 0.6), width=int(5 * SS))
-
-
-def cliff_top_y(x):
-    """the cliff's top edge: 1470 at x 560, rising to 1384 at x 1080"""
-    if x <= 760:
-        return 1470 - (x - 560) * 18 / 200.0
-    if x <= 900:
-        return 1452 - (x - 760) * 20 / 140.0
-    return 1432 - (x - 900) * 48 / 180.0
-
-
-def cliff(d):
-    d.polygon(S(*[c for p in CLIFF for c in p]), fill=CLIFF_FACE)
-    # the lit top lip
-    top = CLIFF[3:7]
-    d.polygon(S(*[c for p in top for c in p]) + S(1080, 1410, 760, 1476, 560, 1492),
-              fill=CLIFF_LIT)
-    # a few rock facets on the face - brighter on the moonlit side
-    rnd = random.Random(31)
-    for k in range(8):
-        x = 470 + k * 74 + rnd.randint(-20, 20)
-        y = 1530 + rnd.randint(0, 300)
-        w = 70 + rnd.randint(0, 40)
-        h = 90 + rnd.randint(0, 70)
-        d.polygon(S(x, y, x + w, y + 26, x + w * 0.62, y + h, x + 10, y + h * 0.8),
-                  fill=shade(CLIFF_FACE, 1.16))
-        d.polygon(S(x, y, x + w, y + 26, x + w * 0.55, y + 34, x + 12, y + 16),
-                  fill=shade(CLIFF_FACE, 1.30))
-    # grass along the lip so the top edge is not a clean cut
+def dry_field(d):
+    """the dry soil: a warm band from the horizon down, furrows, cracks, pebbles"""
+    for y in range(FIELD_Y, H):
+        p = (y - FIELD_Y) / (H - FIELD_Y)
+        c = tuple(min(255, int(GROUND[i] * (0.90 + 0.12 * p) + GROUND_EDGE[i] * (0.18 * (1 - p))))
+                  for i in range(3))
+        d.rectangle((0, y * SS, W * SS, (y + 1) * SS + 1), fill=c)
+    # a pale haze band under the horizon so the field does not start with a hard cut
     for k in range(22):
-        x = 566 + k * 23
-        grass_tuft(d, x, cliff_top_y(x) + 4, 0.55 + (k % 3) * 0.10, shade(CLIFF_LIT, 0.80))
-    # a few pebbles
-    for k in range(9):
-        x = 590 + k * 53
-        y = cliff_top_y(x) + 16 + (k % 3) * 9
-        d.ellipse(S(x - 9, y - 5, x + 9, y + 5), fill=shade(CLIFF_LIT, 0.66))
+        a = int(70 * (1 - k / 22))
+        d.rectangle((0, (FIELD_Y - 10 + k) * SS, W * SS, (FIELD_Y - 9 + k) * SS),
+                    fill=(238, 228, 198, a))
+    rnd = random.Random(77)
+    # furrows: long shallow lines running across the field
+    for k in range(13):
+        y = FIELD_Y + 34 + k * 52 + rnd.randint(-8, 8)
+        x0 = rnd.randint(-40, 110)
+        x1 = W - rnd.randint(-20, 150)
+        d.line(S(x0, y, x1, y + rnd.randint(-8, 8)), fill=shade(GROUND, 0.82), width=int(6 * SS))
+    # cracks
+    for k in range(64):
+        x = rnd.randint(10, W - 10)
+        y = rnd.randint(FIELD_Y + 40, H - 30)
+        ln = rnd.randint(26, 96)
+        ang = rnd.uniform(-0.5, 0.5) + (math.pi if rnd.random() < 0.5 else 0)
+        pts = [(x, y)]
+        for j in range(3):
+            x += math.cos(ang) * ln / 3 + rnd.uniform(-8, 8)
+            y += math.sin(ang) * ln / 3 + rnd.uniform(-6, 6)
+            pts.append((x, y))
+        d.line(S(*[c for p in pts for c in p]), fill=shade(GROUND, 0.68), width=int(4 * SS))
+    # pebbles
+    for k in range(46):
+        x = rnd.randint(16, W - 16)
+        y = rnd.randint(FIELD_Y + 50, H - 20)
+        r = rnd.randint(4, 9)
+        d.ellipse(S(x - r, y - r * 0.6, x + r, y + r * 0.6), fill=shade(GROUND_EDGE, 0.82))
+    # a few dry tufts on the far edge
+    for k in range(14):
+        grass_tuft(d, 60 + k * 72, FIELD_Y + 26, 0.42, shade(GROUND, 0.70))
 
 
-def rocks(d):
-    x, y = ROCK
-    d.polygon(S(x - 62, y + 46, x - 30, y - 22, x + 6, y - 6, x + 34, y + 10, x + 62, y + 46),
-              fill=(40, 46, 76))
-    d.polygon(S(x - 30, y - 22, x + 6, y - 6, x - 4, y + 30, x - 40, y + 24),
-              fill=(66, 74, 108))
+def tree(d):
+    cx, base = TREE_X, TREE_BASE
+    trunk = shade(HUT_WALL, 0.74)
+    d.polygon(S(cx - 32, base, cx - 18, base - 150, cx + 18, base - 150, cx + 32, base), fill=trunk)
+    for k in range(5):
+        x = cx - 100 + k * 50
+        d.line(S(x, base - 150, x + (k - 2) * 4, base - 44), fill=shade(trunk, 0.86), width=int(4 * SS))
+    for dx, dy, rr in ((-92, -150, 96), (0, -206, 110), (96, -158, 92),
+                       (-42, -258, 80), (56, -266, 76)):
+        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr), fill=HILL2)
+    for dx, dy, rr in ((-70, -194, 74), (20, -236, 78), (86, -188, 62)):
+        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr),
+                  fill=shade(HILL2, 1.20))
 
 
-def light_bg():
+def hut(d, x0, x1, base, h=112):
+    d.rectangle(S(x0, base - h, x1, base), fill=HUT_WALL)
+    d.rectangle(S(x0, base - h, x0 + 10, base), fill=shade(HUT_WALL, 0.74))
+    mid = (x0 + x1) // 2
+    d.polygon(S(x0 - 16, base - h + 4, mid, base - h - 54, x1 + 16, base - h + 4), fill=HUT_ROOF)
+    d.polygon(S(x0 - 16, base - h + 4, mid, base - h - 54, mid, base - h + 4),
+              fill=shade(HUT_ROOF, 0.80))
+    d.line(S(x0 - 16, base - h + 4, x1 + 16, base - h + 4), fill=shade(HUT_ROOF, 0.62),
+           width=int(5 * SS))
+    d.rounded_rectangle(S(mid - 14, base - 46, mid + 14, base), radius=8 * SS, fill=HUT_DOOR)
+    d.rounded_rectangle(S(x0 + 12, base - h + 26, x0 + 44, base - h + 58), radius=5 * SS,
+                        fill=WIN_DARK)
+
+
+def gopuram(d, cx, base, w, h):
+    steps = 4
+    for k in range(steps):
+        ww = w * (1 - k * 0.19)
+        y0 = base - h * (k + 1) / steps
+        y1 = base - h * k / steps
+        d.rectangle(S(cx - ww / 2, y0, cx + ww / 2, y1), fill=GOP_BAND if k % 2 else GOP_DARK)
+        d.rectangle(S(cx - ww / 2, y0, cx - ww / 2 + 8, y1), fill=shade(GOP_DARK, 0.82))
+    d.polygon(S(cx - w * 0.16, base - h, cx, base - h - 30, cx + w * 0.16, base - h), fill=GOP_DARK)
+    d.line(S(cx, base - h - 30, cx, base - h - 54), fill=GOLD, width=int(5 * SS))
+    d.ellipse(S(cx - 9, base - h - 68, cx + 9, base - h - 50), fill=GOLD_L)
+
+
+def day_bg():
     im, d = new_art()
-    celestial(d, MOON_X, MOON_Y, MOON_R)
-    # a far dark headland on the left horizon
-    d.polygon(S(0, SEA_Y, 0, 1046, 96, 1012, 214, 1044, 330, 1076, 400, SEA_Y),
-              fill=shade(HILL2, 0.72))
-    # sea
-    for y in range(SEA_Y, H):
-        p = (y - SEA_Y) / (H - SEA_Y)
-        col = tuple(int(SEA_TOP[i] * (1 - p) ** 1.25 + SEA_BOT[i] * (1 - (1 - p) ** 1.25))
-                    for i in range(3))
-        d.rectangle((0, y * SS, W * SS, (y + 1) * SS + 1), fill=col)
-    d.rectangle((0, SEA_Y * SS, W * SS, (SEA_Y + 5) * SS), fill=(58, 78, 128))
-    rocks(d)
-    cliff(d)
-    hut(d)
-    lighthouse(d)
+    celestial(d, *SUN_C)
+    clouds(d, 44, seed=5, n=4)
+    # two far hill lines
+    d.polygon(S(0, FIELD_Y, 0, 1132, 120, 1092, 300, 1138, 470, 1108, 640, 1152,
+                800, 1112, 980, 1148, 1080, 1120, 1080, FIELD_Y), fill=HILL1)
+    d.polygon(S(0, FIELD_Y, 0, 1182, 160, 1150, 340, 1188, 520, 1160, 720, 1196,
+                900, 1166, 1080, 1194, 1080, FIELD_Y), fill=HILL2)
+    tree(d)
+    for (x0, x1, b) in HUTS:
+        hut(d, x0, x1, b)
+    gopuram(d, GOP_CX, GOP_BASE, GOP_W, GOP_H)
+    dry_field(d)
     return done(im)
 
 
-# ------------------------------------------------------------ per-frame pieces
-BEAM_L = 980
-BEAM_CV = 2000          # the square canvas the beam is rotated on
-BEAM_SPRITE = None
+# ------------------------------------------------------------ the plough team
+def Q(*v):
+    """1x coordinates for the per-frame layers (the static art is 2x, these are not)"""
+    return tuple(int(round(x)) for x in v)
+
+def bull(lay, cx, base, s, t, ph):
+    d = ImageDraw.Draw(lay, "RGBA")
+    hide = (242, 238, 228)
+    hide_d = shade(hide, 0.84)
+    for dx, f in ((-64, 0.0), (-40, math.pi), (42, math.pi * 0.5), (66, math.pi * 1.5)):
+        sw = math.sin(t * 4.4 + ph + f) * 16 * s
+        d.line(Q(cx + dx * s + sw, base - 78 * s, cx + dx * s + sw * 0.4, base),
+               fill=hide_d, width=int(15 * s * SS))
+        d.ellipse(Q(cx + dx * s + sw * 0.4 - 10 * s, base - 7 * s,
+                    cx + dx * s + sw * 0.4 + 12 * s, base + 6 * s), fill=shade(hide, 0.60))
+    d.rounded_rectangle(Q(cx - 88 * s, base - 150 * s, cx + 66 * s, base - 52 * s),
+                        radius=30 * SS, fill=hide)
+    d.ellipse(Q(cx + 2 * s, base - 180 * s, cx + 64 * s, base - 112 * s), fill=hide)
+    d.rounded_rectangle(Q(cx - 88 * s, base - 110 * s, cx + 66 * s, base - 52 * s),
+                        radius=26 * SS, fill=hide_d)
+    d.line(Q(cx - 88 * s, base - 122 * s, cx - 110 * s, base - 62 * s), fill=hide_d,
+           width=int(8 * s * SS))
+    d.ellipse(Q(cx - 120 * s, base - 54 * s, cx - 100 * s, base - 30 * s), fill=hide_d)
+    d.ellipse(Q(cx + 60 * s, base - 160 * s, cx + 122 * s, base - 100 * s), fill=hide)
+    d.polygon(Q(cx + 112 * s, base - 140 * s, cx + 140 * s, base - 122 * s,
+                cx + 110 * s, base - 112 * s), fill=hide_d)
+    d.line(Q(cx + 76 * s, base - 156 * s, cx + 64 * s, base - 178 * s),
+           fill=(210, 196, 158), width=int(7 * s))
+    d.line(Q(cx + 98 * s, base - 158 * s, cx + 112 * s, base - 174 * s),
+           fill=(210, 196, 158), width=int(7 * s))
+    d.ellipse(Q(cx + 68 * s, base - 142 * s, cx + 82 * s, base - 126 * s), fill=hide_d)
+    d.ellipse(Q(cx + 92 * s, base - 142 * s, cx + 104 * s, base - 130 * s), fill=INK)
 
 
-def make_beam_sprite():
-    L, half = BEAM_L, 0.085
-    hb = int(2 * L * math.tan(half)) + 40
-    yy, xx = np.mgrid[0:hb, 0:L].astype(np.float32)
-    dx = xx
-    dy = yy - hb / 2
-    r = np.sqrt(dx * dx + dy * dy)
-    ang = np.abs(np.arctan2(dy, dx))
-    a = np.clip(1 - ang / half, 0, 1) ** 1.7 * np.clip(1 - r / L, 0, 1) ** 1.4
-    arr = np.zeros((hb, L, 4), np.uint8)
-    arr[..., 0], arr[..., 1], arr[..., 2] = 255, 230, 158
-    arr[..., 3] = (a * 255).astype(np.uint8)
-    return Image.fromarray(arr, "RGBA")
+def plough(lay, cx, base, s, t):
+    d = ImageDraw.Draw(lay, "RGBA")
+    wood = (122, 84, 46)
+    # the yoke beam resting across the two bulls' necks
+    d.line(Q(cx + 14, base - 96 * s, cx + 232, base - 148), fill=wood, width=int(13 * s))
+    # the body post from the beam down into the soil
+    d.line(Q(cx + 14, base - 100 * s, cx + 2, base + 6), fill=shade(wood, 1.10),
+           width=int(13 * s))
+    # the share turning the soil
+    d.polygon(Q(cx - 34, base + 4, cx + 20, base + 18, cx + 10, base + 40, cx - 44, base + 26),
+              fill=shade(wood, 0.70))
+    # the handle the farmer holds
+    d.line(Q(cx + 2, base - 40 * s, cx - 30, base - 132 * s), fill=shade(wood, 1.18),
+           width=int(11 * s))
+    d.ellipse(Q(cx - 44, base - 12, cx + 4, base + 26), fill=shade(GROUND, 0.74))
 
 
-def beam(img, t, k):
-    """two opposite beams from the lantern, slowly sweeping; k = lamp strength"""
-    global BEAM_SPRITE
-    if k <= 0.03:
-        return
-    if BEAM_SPRITE is None:
-        BEAM_SPRITE = make_beam_sprite()
-    cv = Image.new("RGBA", (BEAM_CV, BEAM_CV), (0, 0, 0, 0))
-    cv.alpha_composite(BEAM_SPRITE, (BEAM_CV // 2, BEAM_CV // 2 - BEAM_SPRITE.height // 2))
-    for off in (0.0, 180.0):
-        ang = 16.0 + t * 52.0 + off          # degrees, clockwise on screen
-        rot = cv.rotate(-ang, resample=Image.BILINEAR, center=(BEAM_CV // 2, BEAM_CV // 2))
-        if k < 0.99:
-            rot.putalpha(rot.getchannel("A").point(lambda v: int(v * k)))
-        img.alpha_composite(rot, (int(LAMP_X - BEAM_CV // 2), int(LAMP_Y - BEAM_CV // 2)))
-
-
-def lantern(img, t, k):
-    """the glass, the glow and the lit room"""
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    if k > 0.05:
-        c = tuple(int(40 + (255 - 40) * k) for _ in range(3))
-        d.rectangle((862, 704, 942, 808), fill=(int(70 + 185 * k), int(76 + 150 * k),
-                                                int(96 + 60 * k), 255))
-        d.rectangle((880, 716, 924, 800), fill=(255, int(214 + 20 * k), int(120 + 60 * k), 255))
+def person(lay, cx, base, s=1.0, shirt=(196, 122, 62), dhoti=(240, 232, 208),
+           arm="fold", t=0.0, ph=0.0, walk=0.0, turban=True):
+    d = ImageDraw.Draw(lay, "RGBA")
+    sw = math.sin(t * 4.2 + ph) * 10 * s * walk
+    d.ellipse(Q(cx - 26 * s + sw, base - 10 * s, cx - 2 * s + sw, base + 6 * s), fill=SKIN)
+    d.ellipse(Q(cx + 2 * s - sw, base - 10 * s, cx + 26 * s - sw, base + 6 * s), fill=SKIN)
+    d.polygon(Q(cx - 30 * s, base - 8 * s, cx + 30 * s, base - 8 * s,
+                cx + 24 * s, base - 96 * s, cx - 24 * s, base - 96 * s), fill=dhoti)
+    d.line(Q(cx, base - 88 * s, cx + 4 * s, base - 14 * s), fill=shade(dhoti, 0.86),
+           width=int(4 * s * SS))
+    d.rounded_rectangle(Q(cx - 25 * s, base - 172 * s, cx + 25 * s, base - 92 * s),
+                        radius=int(14 * s * SS), fill=shirt)
+    sh_y = base - 158 * s
+    if arm == "plough":
+        d.line(Q(cx - 20 * s, sh_y, cx - 34 * s, base - 126 * s), fill=shirt,
+               width=int(15 * s * SS))
+        d.line(Q(cx + 18 * s, sh_y, cx - 26 * s, base - 132 * s), fill=shade(shirt, 0.88),
+               width=int(14 * s * SS))
+        d.ellipse(Q(cx - 42 * s, base - 138 * s, cx - 24 * s, base - 120 * s), fill=SKIN)
+    elif arm == "up":
+        d.line(Q(cx - 20 * s, sh_y, cx - 34 * s, base - 208 * s), fill=shirt,
+               width=int(15 * s * SS))
+        d.line(Q(cx + 20 * s, sh_y, cx + 34 * s, base - 208 * s), fill=shirt,
+               width=int(15 * s * SS))
+        d.ellipse(Q(cx - 44 * s, base - 224 * s, cx - 22 * s, base - 200 * s), fill=SKIN)
+        d.ellipse(Q(cx + 22 * s, base - 224 * s, cx + 44 * s, base - 200 * s), fill=SKIN)
     else:
-        d.rectangle((862, 704, 942, 808), fill=(30, 36, 62, 255))
-    for kk in range(4):
-        x = 858 + kk * 22
-        d.line((x, 700, x, 812), fill=(30, 34, 54, 255), width=5)
-    img.alpha_composite(lay)
-    if k > 0.05:
-        add_glow(img, GLOW_S, LAMP_X, LAMP_Y, 0.42 * k * (0.92 + 0.08 * math.sin(t * 3.1)))
-        add_glow(img, GLOW_L, LAMP_X, LAMP_Y, 0.20 * k)
-        # the flame itself
-        flame(img, LAMP_X, 796, 20, 40, t, seed=1.3, strength=0.6 * k)
+        d.line(Q(cx - 22 * s, sh_y, cx + 20 * s, base - 136 * s), fill=shade(shirt, 0.86),
+               width=int(12 * s * SS))
+        d.line(Q(cx + 22 * s, sh_y, cx - 20 * s, base - 136 * s), fill=shade(shirt, 0.86),
+               width=int(12 * s * SS))
+    d.rectangle(Q(cx - 8 * s, base - 186 * s, cx + 8 * s, base - 168 * s), fill=shade(SKIN, 0.88))
+    d.ellipse(Q(cx - 22 * s, base - 226 * s, cx + 22 * s, base - 180 * s), fill=SKIN)
+    d.pieslice(Q(cx - 23 * s, base - 230 * s, cx + 23 * s, base - 184 * s), 180, 360, fill=HAIR)
+    if turban:
+        d.rounded_rectangle(Q(cx - 25 * s, base - 238 * s, cx + 25 * s, base - 214 * s),
+                            radius=int(12 * s * SS), fill=(246, 240, 220))
+        d.line(Q(cx - 24 * s, base - 223 * s, cx + 24 * s, base - 223 * s),
+               fill=(208, 192, 158), width=int(3 * s * SS))
+    d.ellipse(Q(cx - 11 * s, base - 206 * s, cx - 4 * s, base - 199 * s), fill=INK)
+    d.ellipse(Q(cx + 4 * s, base - 206 * s, cx + 11 * s, base - 199 * s), fill=INK)
+    d.line(Q(cx - 10 * s, base - 192 * s, cx + 10 * s, base - 192 * s), fill=(60, 44, 40),
+           width=int(5 * s * SS))
 
 
-def door_light(img, t):
-    """the warm spill from the hut door on the ground"""
+def team(img, t):
+    """the farmer, the plough and the two white bulls, creeping slowly right"""
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    d.polygon([(DOOR_X - 34, HUT_BASE), (DOOR_X + 34, HUT_BASE),
-               (DOOR_X + 96, HUT_BASE + 62), (DOOR_X - 96, HUT_BASE + 62)],
-              fill=(255, 198, 110, 30))
+    xoff = t * TEAM_SPEED
+    base = TEAM_Y
+    # the furrow the share has just turned
+    d = ImageDraw.Draw(lay, "RGBA")
+    d.line(Q(30, base + 16, 400 + xoff, base + 16), fill=shade(GROUND, 0.60),
+           width=int(16 * SS))
+    bull(lay, 428 + xoff, base, 0.88, t, 0.9)
+    bull(lay, 700 + xoff, base, 1.0, t, 0.0)
+    plough(lay, 396 + xoff, base, 1.0, t)
+    person(lay, 296 + xoff, base, 1.0, shirt=(196, 122, 62), arm="plough", t=t, walk=1.0)
+    # dust puffs behind the share
+    for k in range(4):
+        p = ((t * 0.55) + k / 4.0) % 1.0
+        x = 380 + xoff - p * 96
+        y = base - 8 - p * 30
+        r = 8 + p * 22
+        a = int(92 * (1 - p))
+        if a > 0:
+            d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=(214, 190, 150, a))
     img.alpha_composite(lay)
-    add_glow(img, GLOW_S, DOOR_X, HUT_BASE - 40, 0.16 + 0.03 * math.sin(t * 2.3))
 
 
-def ship_pos(t):
-    """the little ship on the sea: it drifts off its course in beat 3"""
-    if t < BEAT_T[2][0]:                     # beats 1-2: sailing on, steady
-        p = t / BEAT_T[2][0]
-        return 232 + 84 * p, 1296 + 18 * p, 0.0
-    if t < BEAT_T[3][0]:                     # beat 3: it loses its way
-        p = (t - BEAT_T[2][0]) / (BEAT_T[3][0] - BEAT_T[2][0])
-        return 316 + 52 * p, 1314 + 96 * p, -16.0 * max(0.0, p - 0.45) / 0.55
-    return 368, 1410, -16.0
+def villagers(img, t):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for k, (x, base, s, shirt) in enumerate(VILL):
+        bob = math.sin(t * 1.4 + k * 1.3) * 1.5
+        person(lay, x, base + bob, s, shirt=shirt, dhoti=(238, 230, 206),
+               arm="fold", t=t, ph=k, turban=(k != 1))
+    img.alpha_composite(lay)
 
 
-def draw_ship(img, t):
-    x, y, tilt = ship_pos(t)
-    s = 1.0 + 0.55 * (y - 1300) / 100.0
-    w, h = 104 * s, 26 * s
-    lay = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    cx, cy = 120, 170
-    d.polygon([(cx - w / 2, cy), (cx + w / 2, cy), (cx + w * 0.36, cy + h),
-               (cx - w * 0.36, cy + h)], fill=(22, 26, 48))
-    d.line((cx, cy, cx, cy - 78 * s), fill=(30, 34, 58), width=int(5 * s))
-    d.polygon([(cx + 4, cy - 78 * s), (cx + 4, cy - 12 * s), (cx + 54 * s, cy - 12 * s)],
-              fill=(52, 58, 92))
-    d.polygon([(cx - 4, cy - 64 * s), (cx - 4, cy - 14 * s), (cx - 40 * s, cy - 14 * s)],
-              fill=(40, 46, 78))
-    d.ellipse((cx - 6, cy - 90 * s, cx + 6, cy - 78 * s), fill=(255, 220, 140))
-    if tilt:
-        lay = lay.rotate(tilt, resample=Image.BILINEAR, center=(cx, cy))
-    img.alpha_composite(lay, (int(x - cx), int(y - cy)))
-
-
-def splash(img, t):
-    """the spray thrown up when the ship strikes the rocks (end of beat 3)"""
-    t0 = BEAT_T[2][0] + 4.05
-    if t < t0:
+def storm(img, t, k):
+    """the dark rain bank that rolls in from the right"""
+    if k <= 0.01:
         return
-    p = min(1.0, (t - t0) / 1.25)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    x, y = 398, 1452
-    # a foam ring spreading on the water
-    rx = 24 + 88 * p
-    d.ellipse((x - rx, y - rx * 0.30, x + rx, y + rx * 0.30),
-              outline=(206, 224, 255, int(140 * (1 - p))), width=5)
-    # droplets thrown up and falling back
-    rnd = random.Random(77)
-    for k in range(22):
-        ang = -2.55 + rnd.random() * 1.70
-        sp = 84 + rnd.random() * 150
-        dx = math.cos(ang) * sp * p
-        dy = math.sin(ang) * sp * p + 230 * p * p
-        r = 3.0 + rnd.random() * 5.0 * (1 - 0.6 * p)
-        a = int(235 * (1 - p) ** 0.7)
-        if a > 8:
-            d.ellipse((x + dx - r, y + dy - r, x + dx + r, y + dy + r),
-                      fill=(232, 242, 255, a))
-    # a low white foam wedge at the hull
-    if p < 0.72:
-        w = 18 + 62 * p
-        d.polygon([(x - w, y - 6), (x, y - 30 - 14 * (1 - p)), (x + w, y - 6), (x, y + 8)],
-                  fill=(228, 240, 255, int(205 * (1 - p / 0.72))))
+    d = ImageDraw.Draw(lay, "RGBA")
+    for i in range(15):
+        cx = 40 + i * 74 + math.sin(t * 0.4 + i) * 10
+        cy = 618 + 26 * math.sin(i * 1.7)
+        r = 88 + (i % 3) * 26
+        d.ellipse((cx - r, cy - r * 0.70, cx + r, cy + r * 0.70),
+                  fill=(62, 70, 92, int(200 * k)))
+    for i in range(11):
+        cx = 70 + i * 96
+        cy = 700 + 16 * math.sin(i * 2.1)
+        r = 90
+        d.ellipse((cx - r, cy - r * 0.56, cx + r, cy + r * 0.56),
+                  fill=(48, 54, 76, int(175 * k)))
     img.alpha_composite(lay)
 
 
-def lamp_k(t):
-    """how strongly the lighthouse burns at time t"""
-    if t < BEAT_T[2][0]:
-        return 1.0
-    if t < BEAT_T[3][0]:                     # beat 3: the oil runs out
-        p = (t - BEAT_T[2][0]) / 2.5
-        return max(0.0, 1.0 - p) ** 1.6
-    if t < BEAT_T[4][0]:                     # beat 4: the keeper lights it again
-        p = (t - BEAT_T[3][0]) / 0.9
-        return min(1.0, max(0.0, p)) ** 0.7
-    return 1.0
+def sky_veil(img, k):
+    """the sky dims under the rain bank - only below the caption block"""
+    if k <= 0.01:
+        return
+    lay = Image.new("RGBA", (W, HORIZON), (44, 56, 82, int(58 * k)))
+    img.alpha_composite(lay, (0, 0))
 
 
-def oil_level(t):
-    """the barrel's oil level, 1.0 -> 0.0 across beats 2 and 3"""
-    a = BEAT_T[1][0] + 0.5
-    b = BEAT_T[2][0] + 1.6
-    if t <= a:
-        return 0.92
-    if t >= b:
-        return 0.03
-    return 0.92 - 0.89 * (t - a) / (b - a)
-
-
-def barrel(img, t):
-    x, base = BARREL_X, BARREL_BASE
-    w, h = 40, 58
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((x - w, base - h, x + w, base), radius=10, fill=(74, 52, 34))
-    d.rounded_rectangle((x - w + 5, base - h + 6, x + w - 5, base - 5), radius=8,
-                        fill=(40, 30, 22))
-    lv = oil_level(t)
-    if lv > 0.02:
-        top = base - 8 - (h - 16) * lv
-        d.rounded_rectangle((x - w + 8, top, x + w - 8, base - 6), radius=6,
-                            fill=(196, 150, 52))
-        d.rounded_rectangle((x - w + 12, top + 3, x + w - 16, top + 12), radius=4,
-                            fill=(240, 206, 110))
-    d.line((x - w, base - h + 12, x + w, base - h + 12), fill=(110, 84, 54), width=5)
-    img.alpha_composite(lay)
-
-
-def person(lay, x, base, s=1.0, coat=(46, 58, 96), lower=(198, 186, 162),
-           skin=(190, 124, 82), hair=(24, 18, 22), cap=None, stick=False,
-           bundle=False, hunch=0.0, arm_up=0.0):
-    d = ImageDraw.Draw(lay)
-    h = 150.0 * s
-    hw = h * 0.17
-    by = base - hunch * h * 0.06
-    # lower garment
-    d.rounded_rectangle((x - hw * 1.05, by - h * 0.34, x + hw * 1.05, by),
-                        radius=int(h * 0.10), fill=lower)
-    # torso
-    d.rounded_rectangle((x - hw, by - h * 0.74, x + hw, by - h * 0.30),
-                        radius=int(h * 0.12), fill=coat)
-    # arms
-    d.rounded_rectangle((x - hw * 1.34, by - h * 0.72, x - hw * 0.86, by - h * 0.36),
-                        radius=int(h * 0.06), fill=shade(coat, 0.86))
-    d.rounded_rectangle((x + hw * 0.86, by - h * 0.72 - arm_up * h * 0.2,
-                         x + hw * 1.34, by - h * 0.36 - arm_up * h * 0.2),
-                        radius=int(h * 0.06), fill=shade(coat, 0.86))
-    # head
-    r = h * 0.135
-    hy = by - h * 0.80 - r * 0.7
-    d.ellipse((x - r, hy - r, x + r, hy + r), fill=skin)
-    if cap:
-        d.rounded_rectangle((x - r * 1.12, hy - r * 1.24, x + r * 1.12, hy - r * 0.42),
-                            radius=int(r * 0.5), fill=cap)
-        d.rectangle((x - r * 1.34, hy - r * 0.58, x + r * 1.34, hy - r * 0.30), fill=cap)
-    else:
-        d.pieslice((x - r * 1.04, hy - r * 1.20, x + r * 1.04, hy + r * 0.72),
-                   180, 360, fill=hair)
-    if stick:
-        d.line((x + hw * 1.3, by - h * 0.60, x + hw * 1.7, by), fill=(96, 68, 42), width=6)
-    if bundle:
-        d.ellipse((x - r * 1.5, hy - r * 2.7, x + r * 1.5, hy - r * 1.1), fill=(150, 116, 60))
-    return lay
-
-
-def people(img, t):
-    """the keeper, and the three who come to his door in beat 2"""
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    # the keeper: cap, dark coat; in beat 4 he lifts his arm to the lamp
-    up = 0.0
-    if BEAT_T[3][0] <= t < BEAT_T[4][0]:
-        up = 0.5 + 0.5 * math.sin((t - BEAT_T[3][0]) * 6.0)
-    person(lay, KEEPER_X, KEEPER_BASE, s=1.0, coat=(38, 52, 92), lower=(190, 178, 156),
-           cap=(58, 74, 120), arm_up=up)
-    # the three visitors fade in one after another during beat 2
-    t2 = BEAT_T[1][0]
-    visitors = [(592, 1506, 1.02, (104, 70, 46), (206, 198, 176), True, False, 0.75),   # old man
-                (524, 1498, 0.96, (72, 96, 84), (60, 62, 84), False, True, 0.0),          # traveller
-                (452, 1488, 0.92, (140, 62, 66), (212, 196, 164), False, False, 0.6)]     # old woman
-    for i, (x, base, s, coat, low, stick, bundle, hunch) in enumerate(visitors):
-        a = max(0.0, min(1.0, (t - (t2 + 0.35 + i * 0.95)) / 0.45))
-        if a <= 0.0:
-            continue
-        sl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        person(sl, x, base, s=s, coat=coat, lower=low, stick=stick, bundle=bundle,
-               hunch=hunch)
-        if a < 0.99:
-            sl.putalpha(sl.getchannel("A").point(lambda v: int(v * a)))
-        lay.alpha_composite(sl)
-    img.alpha_composite(lay)
-
-
-def night_flies(img, t, n=7):
-    """a few slow sparks over the cliff grass, low in the frame only"""
+def rain(img, t, k):
+    if k <= 0.01:
+        return
     d = ImageDraw.Draw(img, "RGBA")
-    for k in range(n):
-        x = 520 + (k * 97) % 520 + math.sin(t * 0.7 + k * 1.9) * 26
-        y = 1520 + (k * 53) % 300 + math.sin(t * 1.1 + k * 2.3) * 16
-        a = 50 + 80 * (0.5 + 0.5 * math.sin(t * 2.4 + k * 1.7))
-        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 240, 170, int(a * 0.25)))
-        d.ellipse((x - 2.5, y - 2.5, x + 2.5, y + 2.5), fill=(255, 248, 200, int(a)))
+    n = int(170 * k)
+    for i in range(n):
+        x = (i * 137.5 + t * (90 + (i % 3) * 26)) % (W + 80) - 40
+        y = 560 + (i * 233.0 + t * (900 + (i % 5) * 120)) % 1340
+        ln = 46 + (i % 4) * 16
+        d.line((x, y, x - 12, y + ln), fill=(206, 228, 246, int(120 * k)), width=4)
+
+
+def puddles(img, t, k):
+    if k <= 0.01:
+        return
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay, "RGBA")
+    for i, (cx, cy, rx, ry) in enumerate(PUDDLES):
+        g = min(1.0, max(0.0, k * 1.3 - i * 0.06))
+        if g <= 0.02:
+            continue
+        d.ellipse((cx - rx * g, cy - ry * g, cx + rx * g, cy + ry * g),
+                  fill=(126, 168, 200, int(150 * g)))
+        d.ellipse((cx - rx * 0.7 * g, cy - ry * 0.55 * g, cx + rx * 0.5 * g, cy + ry * 0.2 * g),
+                  fill=(168, 204, 228, int(120 * g)))
+        rr = ((t * 0.9 + i * 0.37) % 1.0)
+        d.ellipse((cx - rx * g * rr, cy - ry * g * rr * 0.4,
+                   cx + rx * g * rr, cy + ry * g * rr * 0.4),
+                  outline=(224, 240, 252, int(120 * (1 - rr) * g)), width=3)
+    img.alpha_composite(lay)
+
+
+def sprouts(img, t, k):
+    if k <= 0.01:
+        return
+    d = ImageDraw.Draw(img, "RGBA")
+    for i, (x, y, s) in enumerate(SPROUTS):
+        g = min(1.0, max(0.0, k * 1.5 - (i % 7) * 0.05))
+        if g <= 0.02:
+            continue
+        h = 44 * s * g
+        sway = math.sin(t * 2.0 + i * 0.9) * 5 * s * g
+        d.line((x, y, x + sway, y - h), fill=(72, 150, 74), width=int(5 * s))
+        d.ellipse((x + sway - 15 * s * g, y - h - 16 * s * g, x + sway, y - h + 6 * s * g),
+                  fill=(100, 180, 90))
+        d.ellipse((x + sway, y - h - 16 * s * g, x + sway + 15 * s * g, y - h + 6 * s * g),
+                  fill=(78, 160, 80))
+
+
+def storm_k(t):
+    if t < BEAT_T[2][0]:
+        return 0.0
+    if t < BEAT_T[3][0]:
+        return 0.55 * min(1.0, (t - BEAT_T[2][0]) / 2.6)
+    return 0.55 + 0.45 * min(1.0, (t - BEAT_T[3][0]) / 1.3)
+
+
+def rain_k(t):
+    return min(1.0, max(0.0, (t - BEAT_T[3][0]) / 1.1))
 
 
 def dusk_flies(img, t, n=0):
-    """(kept for the shared ambient() helper - the night scene uses night_flies)"""
-    night_flies(img, t)
+    """(kept for the shared ambient() helper - this is a day scene)"""
+    return
 
 
 def sky_birds(img, t, n=0):
-    """no birds in this night sky"""
     return
 
 def hook_layer(lines, size=96):
@@ -982,10 +896,10 @@ def ease_out(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["கலங்கரை விளக்கு", "அணைந்த அந்த இரவு!"],
-    "b2": ["எண்ணெய் கேட்டு", "மூன்று பேர் வந்தாங்க"],
-    "b3": ["எண்ணெய் தீர்ந்து", "விளக்கு அணைந்தது"],
-    "b4": ["முதன்மைக் கடமையை", "மறக்கக் கூடாது!"],
+    "b1": ["ஐம்பது வருஷம்", "மழை பெய்யாது!"],
+    "b2": ["ஊரே வேலையை", "நிறுத்தியது"],
+    "b3": ["நிறுத்தினா, நாளை", "எப்படி உழுவேன்?"],
+    "b4": ["முயற்சி நிற்காத போது", "வானமே திறக்கும்"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
@@ -1026,7 +940,7 @@ VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
 
 
 def build_bgs():
-    BG["wide"] = light_bg()
+    BG["wide"] = day_bg()
 
 # ------------------------------------------------------- the paper finish
 # A fine paper tooth + a soft vignette over the finished frame (own numpy code,
@@ -1061,34 +975,32 @@ def paper_finish(img):
 def frame(i):
     t = i / FPS
     img = BG["wide"].copy()
-    stars(img, t, STARS)
-    add_glow(img, MOON_GLOW, MOON_X, MOON_Y, 0.30 + 0.04 * math.sin(t * 0.9))
-    sea_glitter(img, t, 1.0)
-    k = lamp_k(t)
-    beam(img, t, k)
-    lantern(img, t, k)
-    door_light(img, t)
-    barrel(img, t)
-    draw_ship(img, t)
-    splash(img, t)
-    people(img, t)
-    night_flies(img, t)
+    draw_clouds(img, t)
+    birds(img, t)
+    storm(img, t, storm_k(t))
+    sky_veil(img, rain_k(t))
+    puddles(img, t, rain_k(t))
+    sprouts(img, t, rain_k(t))
+    villagers(img, t)
+    team(img, t)
+    ambient(img, t)
+    rain(img, t, rain_k(t))
 
-    if t < BEAT_T[1][0]:                     # 1 hook - the lamp is burning, no fade
+    if t < BEAT_T[1][0]:                     # 1 hook - the dry field, no fade
         img = camera(boil(img, i), t)
         centered(img, L["hook"], TEXT_AT)
 
-    elif t < BEAT_T[2][0]:                   # 2 setup - three people ask for lamp oil
+    elif t < BEAT_T[2][0]:                   # 2 setup - the village stops, he ploughs on
         tl = t - BEAT_T[1][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[3][0]:                   # 3 turn - the barrel is dry, the lamp dies
+    elif t < BEAT_T[3][0]:                   # 3 turn - his answer, the rain bank gathers
         tl = t - BEAT_T[2][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[4][0]:                   # 4 moral - he lights it again
+    elif t < BEAT_T[4][0]:                   # 4 moral - the sky opens, rain and sprouts
         tl = t - BEAT_T[3][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 30, tl)
@@ -1249,12 +1161,13 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "கலங்கரை விளக்கு அணைந்த அந்த இரவு!",
-    "மூன்று பேர் வந்து எண்ணெய் கேட்டாங்க. காப்பாளன் எல்லாம் கொடுத்தான்.",
-    "எண்ணெய் தீர்ந்து விளக்கு அணைந்தது. கப்பல் வழி தவறியது.",
-    "முதன்மைக் கடமையை மறக்கக் கூடாது.",
+    "ஐம்பது வருஷம் மழை பெய்யாது என்றார்கள்!",
+    "ஊரே வேலையை நிறுத்தியது. ஒரே ஒருவன் மட்டும் தினமும் வந்து உழுதான்.",
+    "நிறுத்தினா, ஐம்பது வருஷம் கழித்து எப்படி உழுவேன்? என்றான் அவன்.",
+    "முயற்சி நிற்காத போது, வானமே திறக்கும்.",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
+VO_SPEED = [1.0, 1.0, 1.0, 1.0, 1.0]
 
 
 def voice():
@@ -1266,7 +1179,7 @@ def voice():
     OUT.mkdir(parents=True, exist_ok=True)
     durs = {}
     for k, txt in enumerate(VO, 1):
-        wav = tts.synthesize(txt, voice="male", speed=1.0)
+        wav = tts.synthesize(txt, voice="male", speed=VO_SPEED[k - 1])
         tts.save_wav(wav, str(OUT / f"b{k}.wav"))
         durs[f"b{k}"] = round(len(wav) / tts.sample_rate, 3)
         print("b%d %.2f s  %s" % (k, durs[f"b{k}"], txt[:40]), flush=True)
