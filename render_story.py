@@ -655,27 +655,30 @@ def bull(lay, cx, base, s, t, ph):
     d.ellipse(Q(cx + 2 * s, base - 180 * s, cx + 64 * s, base - 112 * s), fill=hide)
     d.rounded_rectangle(Q(cx - 88 * s, base - 110 * s, cx + 66 * s, base - 52 * s),
                         radius=26 * SS, fill=hide_d)
-    d.line(Q(cx - 88 * s, base - 122 * s, cx - 110 * s, base - 62 * s), fill=hide_d,
+    d.line(Q(cx - 88 * s, base - 122 * s, cx - 108 * s, base - 76 * s), fill=hide_d,
            width=int(8 * s * SS))
-    d.ellipse(Q(cx - 120 * s, base - 54 * s, cx - 100 * s, base - 30 * s), fill=hide_d)
-    d.ellipse(Q(cx + 60 * s, base - 160 * s, cx + 122 * s, base - 100 * s), fill=hide)
-    d.polygon(Q(cx + 112 * s, base - 140 * s, cx + 140 * s, base - 122 * s,
-                cx + 110 * s, base - 112 * s), fill=hide_d)
-    d.line(Q(cx + 76 * s, base - 156 * s, cx + 64 * s, base - 178 * s),
-           fill=(210, 196, 158), width=int(7 * s))
-    d.line(Q(cx + 98 * s, base - 158 * s, cx + 112 * s, base - 174 * s),
-           fill=(210, 196, 158), width=int(7 * s))
-    d.ellipse(Q(cx + 68 * s, base - 142 * s, cx + 82 * s, base - 126 * s), fill=hide_d)
-    d.ellipse(Q(cx + 92 * s, base - 142 * s, cx + 104 * s, base - 130 * s), fill=INK)
+    d.ellipse(Q(cx - 116 * s, base - 84 * s, cx - 98 * s, base - 62 * s), fill=hide_d)
+    # neck wedge + head, set lower than the hump so the yoke rests on the hump
+    d.polygon(Q(cx + 44 * s, base - 150 * s, cx + 92 * s, base - 146 * s,
+                cx + 86 * s, base - 96 * s, cx + 44 * s, base - 88 * s), fill=hide)
+    d.ellipse(Q(cx + 62 * s, base - 146 * s, cx + 124 * s, base - 90 * s), fill=hide)
+    d.polygon(Q(cx + 112 * s, base - 124 * s, cx + 142 * s, base - 108 * s,
+                cx + 110 * s, base - 98 * s), fill=hide_d)
+    d.line(Q(cx + 76 * s, base - 142 * s, cx + 62 * s, base - 168 * s),
+           fill=(226, 212, 172), width=int(9 * s))
+    d.line(Q(cx + 98 * s, base - 144 * s, cx + 114 * s, base - 164 * s),
+           fill=(226, 212, 172), width=int(9 * s))
+    d.ellipse(Q(cx + 68 * s, base - 132 * s, cx + 84 * s, base - 114 * s), fill=hide_d)
+    d.ellipse(Q(cx + 92 * s, base - 128 * s, cx + 104 * s, base - 116 * s), fill=INK)
 
 
 def plough(lay, cx, base, s, t):
     d = ImageDraw.Draw(lay, "RGBA")
     wood = (122, 84, 46)
     # the yoke beam resting across the two bulls' necks
-    d.line(Q(cx + 14, base - 96 * s, cx + 232, base - 148), fill=wood, width=int(13 * s))
+    d.line(Q(cx + 10, base - 148, cx + 330, base - 158), fill=wood, width=int(13 * s))
     # the body post from the beam down into the soil
-    d.line(Q(cx + 14, base - 100 * s, cx + 2, base + 6), fill=shade(wood, 1.10),
+    d.line(Q(cx + 14, base - 148, cx + 2, base + 6), fill=shade(wood, 1.10),
            width=int(13 * s))
     # the share turning the soil
     d.polygon(Q(cx - 34, base + 4, cx + 20, base + 18, cx + 10, base + 40, cx - 44, base + 26),
@@ -719,7 +722,7 @@ def person(lay, cx, base, s=1.0, shirt=(196, 122, 62), dhoti=(240, 232, 208),
                width=int(12 * s * SS))
     d.rectangle(Q(cx - 8 * s, base - 186 * s, cx + 8 * s, base - 168 * s), fill=shade(SKIN, 0.88))
     d.ellipse(Q(cx - 22 * s, base - 226 * s, cx + 22 * s, base - 180 * s), fill=SKIN)
-    d.pieslice(Q(cx - 23 * s, base - 230 * s, cx + 23 * s, base - 184 * s), 180, 360, fill=HAIR)
+    d.pieslice(Q(cx - 23 * s, base - 234 * s, cx + 23 * s, base - 196 * s), 180, 360, fill=HAIR)
     if turban:
         d.rounded_rectangle(Q(cx - 25 * s, base - 238 * s, cx + 25 * s, base - 214 * s),
                             radius=int(12 * s * SS), fill=(246, 240, 220))
@@ -738,9 +741,11 @@ def team(img, t):
     base = TEAM_Y
     # the furrow the share has just turned
     d = ImageDraw.Draw(lay, "RGBA")
-    d.line(Q(30, base + 16, 400 + xoff, base + 16), fill=shade(GROUND, 0.60),
-           width=int(16 * SS))
-    bull(lay, 428 + xoff, base, 0.88, t, 0.9)
+    fx = 400 + xoff
+    for dy, wd, kk in ((0, 20, 0.72), (7, 13, 0.82), (-8, 12, 0.86)):
+        d.line(Q(0, base + 16 + dy, fx, base + 16 + dy), fill=shade(GROUND, kk), width=wd)
+    d.ellipse(Q(fx - 24, base + 2, fx + 28, base + 34), fill=shade(GROUND, 0.66))
+    bull(lay, 424 + xoff, base, 1.0, t, 0.9)
     bull(lay, 700 + xoff, base, 1.0, t, 0.0)
     plough(lay, 396 + xoff, base, 1.0, t)
     person(lay, 296 + xoff, base, 1.0, shirt=(196, 122, 62), arm="plough", t=t, walk=1.0)
@@ -777,6 +782,12 @@ def storm(img, t, k):
         r = 88 + (i % 3) * 26
         d.ellipse((cx - r, cy - r * 0.70, cx + r, cy + r * 0.70),
                   fill=(62, 70, 92, int(200 * k)))
+    for i in range(13):
+        cx = 30 + i * 82 + math.sin(t * 0.5 + i * 1.1) * 8
+        cy = 586 + 18 * math.sin(i * 1.3)
+        r = 62 + (i % 3) * 16
+        d.ellipse((cx - r, cy - r * 0.62, cx + r, cy + r * 0.62),
+                  fill=(104, 114, 140, int(120 * k)))
     for i in range(11):
         cx = 70 + i * 96
         cy = 700 + 16 * math.sin(i * 2.1)
@@ -790,7 +801,7 @@ def sky_veil(img, k):
     """the sky dims under the rain bank - only below the caption block"""
     if k <= 0.01:
         return
-    lay = Image.new("RGBA", (W, HORIZON), (44, 56, 82, int(58 * k)))
+    lay = Image.new("RGBA", (W, HORIZON), (44, 56, 82, int(82 * k)))
     img.alpha_composite(lay, (0, 0))
 
 
