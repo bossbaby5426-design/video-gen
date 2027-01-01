@@ -24,6 +24,12 @@
    "id": "friends_bear",
    "title": "ஆபத்தில் கைவிடும் நண்பன் நண்பன் இல்லை",
    "subject": "two friends and a bear in a forest clearing"
+  },
+  {
+   "date": "2027-01-01",
+   "id": "golden_goose",
+   "title": "பொறுமை இல்லாத பேராசை நஷ்டம் தான்",
+   "subject": "a farmer, his wife, a golden goose and its golden eggs in a village courtyard"
   }
  ],
  "stories": [
@@ -662,6 +668,112 @@
     {
      "kind": "thud",
      "t": 1.22
+    }
+   ]
+  },
+  {
+   "id": "golden_goose",
+   "set": "coop",
+   "title": "பொறுமை இல்லாத பேராசை நஷ்டம் தான்",
+   "subject": "a poor farmer Sundaram, his wife Kaveri, a golden goose, a straw nest and golden eggs in a village courtyard",
+   "moral": "பொறுமை இல்லாத பேராசை நஷ்டம் தான்.",
+   "cast": [
+    {
+     "id": "sundaram",
+     "name": "சுந்தரம்",
+     "role": "the farmer who lifts the golden egg out of the nest every morning",
+     "look": "short grey hair, grey moustache, blue shirt, cream veshti, bare arms",
+     "voice": "male",
+     "speed": 0.94
+    },
+    {
+     "id": "kaveri",
+     "name": "காவேரி",
+     "role": "his wife, whose greed wants all the gold at once",
+     "look": "maroon sari with a green border, green blouse, black hair in a bun with white jasmine",
+     "voice": "female",
+     "speed": 1.06
+    },
+    {
+     "id": "ponvathu",
+     "name": "பொன்வாத்து",
+     "role": "the golden goose who lays one golden egg every morning and flies away when chased",
+     "look": "plump white goose, gold wing and gold tail, long neck, orange beak, orange legs, small gold crest",
+     "voice": "male",
+     "speed": 1.15
+    }
+   ],
+   "beats": [
+    {
+     "screen": [
+      "தினமும் ஒரு",
+      "தங்க முட்டை!"
+     ],
+     "vo": "நம்ம பொன்வாத்து தினமும் ஒரு தங்க முட்டை போடுது! பாருங்க!",
+     "speaker": "sundaram"
+    },
+    {
+     "screen": [
+      "வாத்து தினமும்",
+      "ஒரு தங்க முட்டை போடும்"
+     ],
+     "vo": "இந்த வாத்து தினமும் ஒரு தங்க முட்டை போடுது. அதுவே நமக்கு நிறைய தங்கம்!",
+     "speaker": "sundaram"
+    },
+    {
+     "screen": [
+      "உள்ளே எத்தனை",
+      "தங்கம் இருக்கும்?"
+     ],
+     "vo": "வாத்து உள்ளே எத்தனை தங்கம் இருக்கும்? ஒரே நாள்ல எல்லாத்தையும் எடுத்துடலாம்!",
+     "speaker": "kaveri"
+    },
+    {
+     "screen": [
+      "வாத்தை துரத்தினோம்",
+      "பறந்து போச்சு!"
+     ],
+     "vo": "விடுங்க! விடுங்க! என்னை ஏன் துரத்துறீங்க? நான் பறந்து போறேன்!",
+     "speaker": "ponvathu"
+    },
+    {
+     "screen": [
+      "முட்டையும் போச்சு",
+      "வாத்தும் போச்சு!"
+     ],
+     "vo": "அட! வாத்து பறந்து போச்சு! இனி தினமும் தங்க முட்டை இல்லை!",
+     "speaker": "kaveri"
+    },
+    {
+     "screen": [],
+     "vo": "பொறுமை இல்லாத பேராசை நஷ்டம் தான். சப்ஸ்கிரைப் பண்ணுங்க!",
+     "speaker": "sundaram"
+    }
+   ],
+   "sfx": [
+    {
+     "kind": "bell",
+     "t": 1.05
+    },
+    {
+     "kind": "thud",
+     "t": 2.5
+    },
+    {
+     "kind": "rustle",
+     "t": 18.7
+    },
+    {
+     "kind": "squeak",
+     "t": 22.75
+    },
+    {
+     "kind": "thud",
+     "t": 26.8
+    },
+    {
+     "kind": "bell",
+     "t": 30.9
     }
    ]
   }
