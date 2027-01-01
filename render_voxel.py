@@ -1548,7 +1548,7 @@ _G = {}
 
 def _init_worker(story, scale, outdir):
     _G["set"] = story.get("set", "well")
-    if _G["set"] in ("garden", "river", "forest", "kitchen", "pond"):
+    if _G["set"] in ("garden", "river", "forest", "kitchen", "pond", "coop"):
         _G["mod"] = __import__("set_" + _G["set"])
         _G["sc"] = None
         _G["parts"] = None
@@ -1632,7 +1632,7 @@ def main():
     if args.stills:
         os.makedirs("out/stills", exist_ok=True)
         gset = None
-        if story.get("set", "well") in ("garden", "river", "forest", "kitchen", "pond"):
+        if story.get("set", "well") in ("garden", "river", "forest", "kitchen", "pond", "coop"):
             gset = __import__("set_" + story.get("set", "well"))
         for ts in args.stills.split(","):
             t_new = float(ts)
