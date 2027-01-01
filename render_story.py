@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "day")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "dawn")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -503,376 +503,455 @@ def grass_tuft(d, x, y, s, col):
         d.line(S(x + dx, y, x + dx * 1.5 + dx, y - (26 + dy) * s), fill=col,
                width=int(5 * SS))
 
-# ------------------------------------ the dry field that waited for the rain
-# Story: "முயற்சி நிற்காத போது வானமே திறக்கும்" - a Tamil village is told the
-# rain will not come for fifty years. The whole village stops working; one
-# farmer keeps ploughing every day. "If I stop now, how will I plough after
-# fifty years?" he asks. In the moral beat the rain bank rolls in, the rain
-# falls, puddles shine and green shoots come up all over the field.
+# --------------------------------------- the dawn courtyard of Karaikkal
+# Story: "உள்ளத்தில் அன்பு இருந்தால், இறைவன் கை கொடுப்பான்" - Karaikkal
+# Ammaiyar. Two mangoes in the house; she gave one to a hungry Shiva
+# devotee; her husband asked for the other; she prayed, and Shiva put a
+# fresh mango in her hand. DAWN light: the sun rises low on the LEFT, a
+# mango tree on the RIGHT, a pillared house with a lit lamp on the left.
 #
-# Day light: a hot sun top-left (clear of the caption block), white clouds
-# drifting, two hill lines, a banyan on the left, three huts and a small
-# temple gopuram on the horizon, and a dry cracked field filling the lower
-# third with a farmer, two white bulls and a wooden plough creeping right.
-# Rain beat: a dark cloud bank rolls in, the sky darkens, rain falls, puddles
-# and sprouts appear.
+# Light: a screen-space crepuscular-ray fan from the sun (the radial-blur
+# light-scattering idea, GPU Gems 3 ch.13 - re-written small in numpy
+# here, no code copied from any repository) plus a soft divine shaft
+# that comes down onto her palm in the turn beat.
 
-FIELD_Y = 1220                      # horizon / the top of the dry field
-SUN_C = (128, 150, 58)              # the hot sun, top-left, above the caption
-TREE_X, TREE_BASE = 178, 1222
-HUTS = [(372, 468, 1222), (498, 586, 1224), (610, 700, 1226)]
-GOP_CX, GOP_BASE, GOP_W, GOP_H = 826, 1226, 88, 178
-TEAM_Y = 1706                       # the ground line the plough team walks on
-TEAM_SPEED = 8.0                    # px per second the team creeps to the right
-VILL = [(806, 1448, 0.92, (86, 122, 172)), (912, 1472, 1.0, (168, 84, 96)),
-        (992, 1430, 0.86, (196, 150, 70))]
+SUN_C = (250, 872, 100)             # the low dawn sun, LEFT of centre
+HORIZON_Y = 1220
+HOUSE_X0, HOUSE_X1, HOUSE_BASE = 40, 440, 1234
+TREE_X, TREE_BASE = 884, 1244
+LEAF, LEAF_L, LEAF_D = (64, 118, 70), (96, 154, 86), (44, 86, 56)
 
-RNDF = random.Random(20270101)
-SPROUTS = [(RNDF.randint(30, W - 30), RNDF.randint(FIELD_Y + 44, H - 24),
-            RNDF.uniform(0.72, 1.16)) for _ in range(74)]
-PUDDLES = [(210, 1470, 120, 30), (720, 1540, 150, 34), (330, 1810, 170, 40),
-           (860, 1850, 150, 34), (560, 1330, 96, 22)]
+RNDD = random.Random(20270101)
+PEBBLES = [(RNDD.randint(16, W - 16), RNDD.randint(HORIZON_Y + 46, H - 20),
+            RNDD.randint(4, 9)) for _ in range(44)]
+TUFTS = [(58 + k * 76, HORIZON_Y + 28 + (k % 3) * 30, 0.38 + (k % 3) * 0.07)
+         for k in range(14)]
 
 
-def dry_field(d):
-    """the dry soil: a warm band from the horizon down, furrows, cracks, pebbles"""
-    for y in range(FIELD_Y, H):
-        p = (y - FIELD_Y) / (H - FIELD_Y)
-        c = tuple(min(255, int(GROUND[i] * (0.90 + 0.12 * p) + GROUND_EDGE[i] * (0.18 * (1 - p))))
-                  for i in range(3))
+def courtyard(d):
+    """the swept-earth courtyard: a warm band from the horizon down, a
+    pale path to the door, furrows, pebbles, tufts and a kolam."""
+    for y in range(HORIZON_Y, H):
+        p = (y - HORIZON_Y) / (H - HORIZON_Y)
+        c = tuple(min(255, int(GROUND[i] * (0.90 + 0.16 * p)
+                               + GROUND_EDGE[i] * (0.20 * (1 - p)))) for i in range(3))
         d.rectangle((0, y * SS, W * SS, (y + 1) * SS + 1), fill=c)
-    # a pale haze band under the horizon so the field does not start with a hard cut
-    for k in range(22):
-        a = int(70 * (1 - k / 22))
-        d.rectangle((0, (FIELD_Y - 10 + k) * SS, W * SS, (FIELD_Y - 9 + k) * SS),
-                    fill=(238, 228, 198, a))
-    rnd = random.Random(77)
-    # furrows: long shallow lines running across the field
-    for k in range(13):
-        y = FIELD_Y + 34 + k * 52 + rnd.randint(-8, 8)
-        x0 = rnd.randint(-40, 110)
-        x1 = W - rnd.randint(-20, 150)
-        d.line(S(x0, y, x1, y + rnd.randint(-8, 8)), fill=shade(GROUND, 0.82), width=int(6 * SS))
-    # cracks
-    for k in range(64):
-        x = rnd.randint(10, W - 10)
-        y = rnd.randint(FIELD_Y + 40, H - 30)
-        ln = rnd.randint(26, 96)
-        ang = rnd.uniform(-0.5, 0.5) + (math.pi if rnd.random() < 0.5 else 0)
-        pts = [(x, y)]
+    for k in range(20):
+        a = int(70 * (1 - k / 20))
+        d.rectangle((0, (HORIZON_Y - 8 + k) * SS, W * SS, (HORIZON_Y - 7 + k) * SS),
+                    fill=(255, 228, 190, a))
+    rnd = random.Random(53)
+    # the swept path from the door down into the courtyard
+    d.polygon(S(200, HORIZON_Y + 6, 300, HORIZON_Y + 6, 640, H, 240, H),
+              fill=shade(GROUND_EDGE, 0.96))
+    for k in range(9):
+        y = HORIZON_Y + 46 + k * 74
+        d.line(S(90, y, 990, y + rnd.randint(-7, 7)), fill=shade(GROUND, 0.86),
+               width=int(4 * SS))
+    for (x, y, r) in PEBBLES:
+        d.ellipse(S(x - r, y - r * 0.6, x + r, y + r * 0.6),
+                  fill=shade(GROUND_EDGE, 0.84))
+    for (x, y, s) in TUFTS:
+        grass_tuft(d, x, y, s, shade(GROUND, 0.72))
+    kolam(d)
+
+
+def kolam(d):
+    """a small white pulli kolam in the foreground"""
+    cx, cy = 736, 1806
+    col = (250, 246, 234)
+    for i in range(4):
+        for j in range(4):
+            x, y = cx - 48 + i * 32, cy - 40 + j * 26
+            d.ellipse(S(x - 4, y - 4, x + 4, y + 4), fill=col)
+    for i in range(3):
         for j in range(3):
-            x += math.cos(ang) * ln / 3 + rnd.uniform(-8, 8)
-            y += math.sin(ang) * ln / 3 + rnd.uniform(-6, 6)
-            pts.append((x, y))
-        d.line(S(*[c for p in pts for c in p]), fill=shade(GROUND, 0.68), width=int(4 * SS))
-    # pebbles
-    for k in range(46):
-        x = rnd.randint(16, W - 16)
-        y = rnd.randint(FIELD_Y + 50, H - 20)
-        r = rnd.randint(4, 9)
-        d.ellipse(S(x - r, y - r * 0.6, x + r, y + r * 0.6), fill=shade(GROUND_EDGE, 0.82))
-    # a few dry tufts on the far edge
-    for k in range(14):
-        grass_tuft(d, 60 + k * 72, FIELD_Y + 26, 0.42, shade(GROUND, 0.70))
+            x, y = cx - 32 + i * 32, cy - 27 + j * 26
+            d.arc(S(x - 17, y - 15, x + 17, y + 15), 0, 360, fill=col,
+                  width=int(4 * SS))
+    d.rectangle(S(cx - 72, cy - 62, cx + 72, cy + 60), outline=col, width=int(3 * SS))
 
 
-def tree(d):
-    cx, base = TREE_X, TREE_BASE
-    trunk = shade(HUT_WALL, 0.74)
-    d.polygon(S(cx - 32, base, cx - 18, base - 150, cx + 18, base - 150, cx + 32, base), fill=trunk)
-    for k in range(5):
-        x = cx - 100 + k * 50
-        d.line(S(x, base - 150, x + (k - 2) * 4, base - 44), fill=shade(trunk, 0.86), width=int(4 * SS))
-    for dx, dy, rr in ((-92, -150, 96), (0, -206, 110), (96, -158, 92),
-                       (-42, -258, 80), (56, -266, 76)):
-        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr), fill=HILL2)
-    for dx, dy, rr in ((-70, -194, 74), (20, -236, 78), (86, -188, 62)):
-        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr),
-                  fill=shade(HILL2, 1.20))
-
-
-def hut(d, x0, x1, base, h=112):
-    d.rectangle(S(x0, base - h, x1, base), fill=HUT_WALL)
-    d.rectangle(S(x0, base - h, x0 + 10, base), fill=shade(HUT_WALL, 0.74))
+def house(d):
+    """the pillared village house with a lit doorway and window"""
+    x0, x1, base = HOUSE_X0, HOUSE_X1, HOUSE_BASE
+    top = base - 214
     mid = (x0 + x1) // 2
-    d.polygon(S(x0 - 16, base - h + 4, mid, base - h - 54, x1 + 16, base - h + 4), fill=HUT_ROOF)
-    d.polygon(S(x0 - 16, base - h + 4, mid, base - h - 54, mid, base - h + 4),
-              fill=shade(HUT_ROOF, 0.80))
-    d.line(S(x0 - 16, base - h + 4, x1 + 16, base - h + 4), fill=shade(HUT_ROOF, 0.62),
-           width=int(5 * SS))
-    d.rounded_rectangle(S(mid - 14, base - 46, mid + 14, base), radius=8 * SS, fill=HUT_DOOR)
-    d.rounded_rectangle(S(x0 + 12, base - h + 26, x0 + 44, base - h + 58), radius=5 * SS,
-                        fill=WIN_DARK)
+    d.polygon(S(x0 - 28, top + 14, mid, top - 96, x1 + 28, top + 14), fill=TERRA)
+    d.polygon(S(x0 - 28, top + 14, mid, top - 96, mid, top + 14), fill=shade(TERRA, 0.82))
+    for k in range(4):
+        yy = top + 6 - k * 22
+        fr = max(0.0, (yy - (top - 96)) / 110.0)      # 0 at the ridge, 1 at the eaves
+        half = 6 + fr * ((x1 - x0) / 2 + 22)
+        d.line(S(mid - half, yy, mid + half, yy), fill=shade(TERRA, 0.70),
+               width=int(4 * SS))
+    d.rectangle(S(x0, top + 14, x1, base), fill=HOUSE)
+    d.rectangle(S(x0, top + 14, x1, top + 32), fill=shade(HOUSE, 0.82))
+    d.rectangle(S(x0, base - 18, x1, base), fill=shade(HOUSE, 0.78))
+    for px in (x0 + 12, x1 - 44):
+        d.rectangle(S(px, top + 16, px + 30, base), fill=PILLAR)
+        d.rectangle(S(px, top + 16, px + 9, base), fill=shade(PILLAR, 0.86))
+    d.rounded_rectangle(S(mid - 48, base - 160, mid + 48, base), radius=14 * SS,
+                        fill=DOOR_LIT)
+    d.rounded_rectangle(S(mid - 48, base - 160, mid + 48, base), radius=14 * SS,
+                        outline=shade(DOOR_LIT, 0.66), width=int(5 * SS))
+    d.line(S(mid, base - 158, mid, base), fill=shade(DOOR_LIT, 0.78),
+           width=int(4 * SS))
+    d.rectangle(S(x1 - 128, top + 62, x1 - 62, top + 130), fill=WIN_LIT)
+    d.rectangle(S(x1 - 128, top + 62, x1 - 62, top + 130),
+                outline=shade(WIN_LIT, 0.70), width=int(4 * SS))
+    d.line(S(x1 - 95, top + 62, x1 - 95, top + 130), fill=shade(WIN_LIT, 0.70),
+           width=int(4 * SS))
+    d.rectangle(S(mid - 70, base - 14, mid + 70, base + 14), fill=PLATFORM)
+    # the clay lamp on the step (the flame is drawn per frame)
+    d.ellipse(S(mid + 96, base - 12, mid + 132, base + 6), fill=(150, 96, 66))
 
 
-def gopuram(d, cx, base, w, h):
-    steps = 4
-    for k in range(steps):
-        ww = w * (1 - k * 0.19)
-        y0 = base - h * (k + 1) / steps
-        y1 = base - h * k / steps
-        d.rectangle(S(cx - ww / 2, y0, cx + ww / 2, y1), fill=GOP_BAND if k % 2 else GOP_DARK)
-        d.rectangle(S(cx - ww / 2, y0, cx - ww / 2 + 8, y1), fill=shade(GOP_DARK, 0.82))
-    d.polygon(S(cx - w * 0.16, base - h, cx, base - h - 30, cx + w * 0.16, base - h), fill=GOP_DARK)
-    d.line(S(cx, base - h - 30, cx, base - h - 54), fill=GOLD, width=int(5 * SS))
-    d.ellipse(S(cx - 9, base - h - 68, cx + 9, base - h - 50), fill=GOLD_L)
+def mango_tree(d):
+    """the mango tree on the right: a wide two-tone crown, six hanging mangoes"""
+    cx, base = TREE_X, TREE_BASE
+    trunk = shade(HUT_WALL, 0.78)
+    d.polygon(S(cx - 36, base, cx - 22, base - 212, cx + 22, base - 212, cx + 36, base),
+              fill=trunk)
+    for k in range(4):
+        x = cx - 18 + k * 12
+        d.line(S(x, base - 14, x + (k - 1) * 9, base - 204), fill=shade(trunk, 0.86),
+               width=int(3 * SS))
+    d.line(S(cx - 6, base - 196, cx - 98, base - 292), fill=trunk, width=int(14 * SS))
+    d.line(S(cx + 8, base - 200, cx + 106, base - 296), fill=trunk, width=int(14 * SS))
+    for dx, dy, rr in ((-110, -302, 104), (0, -356, 120), (110, -308, 100),
+                       (-54, -402, 88), (64, -408, 84), (0, -300, 96)):
+        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr), fill=LEAF)
+    for dx, dy, rr in ((-70, -352, 76), (30, -392, 80), (96, -332, 62), (-6, -302, 70)):
+        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr), fill=LEAF_L)
+    for dx, dy, rr in ((-42, -272, 54), (72, -278, 48)):
+        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr), fill=LEAF_D)
+    for (mx, my, mr) in ((-84, -238, 22), (-10, -260, 24), (66, -230, 21),
+                         (118, -272, 20), (-52, -198, 19), (30, -188, 18)):
+        d.ellipse(S(cx + mx - mr, base + my - mr * 1.18, cx + mx + mr,
+                    base + my + mr * 1.18), fill=GOLD)
+        d.ellipse(S(cx + mx - mr * 0.5, base + my - mr * 0.9, cx + mx + mr * 0.2,
+                    base + my - mr * 0.1), fill=GOLD_L)
+        d.line(S(cx + mx, base + my - mr * 1.2, cx + mx + 4, base + my - mr * 1.7),
+               fill=LEAF_D, width=int(4 * SS))
 
 
-def day_bg():
+def dawn_bg():
     im, d = new_art()
     celestial(d, *SUN_C)
-    clouds(d, 44, seed=5, n=4)
-    # two far hill lines
-    d.polygon(S(0, FIELD_Y, 0, 1132, 120, 1092, 300, 1138, 470, 1108, 640, 1152,
-                800, 1112, 980, 1148, 1080, 1120, 1080, FIELD_Y), fill=HILL1)
-    d.polygon(S(0, FIELD_Y, 0, 1182, 160, 1150, 340, 1188, 520, 1160, 720, 1196,
-                900, 1166, 1080, 1194, 1080, FIELD_Y), fill=HILL2)
-    tree(d)
-    for (x0, x1, b) in HUTS:
-        hut(d, x0, x1, b)
-    gopuram(d, GOP_CX, GOP_BASE, GOP_W, GOP_H)
-    dry_field(d)
+    clouds(d, 44, seed=9, n=4)
+    d.polygon(S(0, HORIZON_Y, 0, 1128, 130, 1090, 320, 1140, 500, 1104, 660, 1150,
+                820, 1110, 980, 1146, 1080, 1122, 1080, HORIZON_Y), fill=HILL1)
+    d.polygon(S(0, HORIZON_Y, 0, 1180, 170, 1146, 360, 1186, 540, 1158, 730, 1194,
+                900, 1164, 1080, 1192, 1080, HORIZON_Y), fill=HILL2)
+    house(d)
+    mango_tree(d)
+    courtyard(d)
     return done(im)
 
 
-# ------------------------------------------------------------ the plough team
+# ----------------------------------------------------- screen-space rays
+_RAYS = {}
+
+
+def build_rays():
+    h, w = H // 4, W // 4
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xx = xx * 4.0 + 2.0
+    yy = yy * 4.0 + 2.0
+    dx = xx - SUN_C[0]
+    dy = yy - SUN_C[1]
+    dist = np.hypot(dx, dy)
+    _RAYS["ang"] = np.arctan2(dy, dx).astype(np.float32)
+    _RAYS["fall"] = (np.exp(-dist / (0.46 * H)) * np.clip(dist / 80.0, 0.0, 1.0)).astype(np.float32)
+
+
+def sun_rays(img, t, k=1.0):
+    """a slow fan of dawn rays leaving the sun, fading with distance"""
+    if k <= 0.01:
+        return img
+    if not _RAYS:
+        build_rays()
+    ang = _RAYS["ang"]
+    fan = (0.55 * (0.5 + 0.5 * np.cos(5.0 * ang + t * 0.22))
+           + 0.30 * (0.5 + 0.5 * np.cos(9.0 * ang - t * 0.31 + 1.1))
+           + 0.15 * (0.5 + 0.5 * np.cos(14.0 * ang + t * 0.44 + 2.2)))
+    beam = np.clip(fan, 0.0, 1.0) ** 2.6
+    a = beam * _RAYS["fall"] * (0.62 * k)
+    small = Image.fromarray((np.clip(a, 0.0, 1.0) * 255).astype(np.uint8))
+    al = np.asarray(small.resize((W, H), Image.BILINEAR), np.float32) / 255.0
+    arr = np.asarray(img.convert("RGB"), np.float32)
+    arr = arr + al[..., None] * np.array([255.0, 226.0, 176.0], np.float32)
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+
+
+def shaft(img, t, k, cx=430, top_w=180, bot_w=64, y_bot=1430):
+    """a soft shaft of light coming down onto her palm (drawn at 1/4 res
+    and upscaled, so its edges are soft)"""
+    if k <= 0.01:
+        return
+    sw, sh = W // 4, H // 4
+    lay = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    x0, x1 = cx / 4.0, cx / 4.0
+    d.polygon([(x0 - top_w / 4, 0), (x0 + top_w / 4, 0),
+               (x1 + bot_w / 4, y_bot / 4), (x1 - bot_w / 4, y_bot / 4)],
+              fill=(255, 238, 178, int(64 * k)))
+    d.polygon([(x0 - top_w / 9, 0), (x0 + top_w / 9, 0),
+               (x1 + bot_w / 9, y_bot / 4), (x1 - bot_w / 9, y_bot / 4)],
+              fill=(255, 248, 208, int(70 * k)))
+    img.alpha_composite(lay.resize((W, H), Image.BILINEAR))
+
+
+# ---------------------------------------------------------- the people
+WCX, WBASE, WS = 430, 1706, 1.50     # Karaikkal Ammaiyar
+DCX, DBASE, DS = 812, 1716, 1.50     # the hungry Shiva devotee
+HCX, HBASE, HS = 152, 1712, 1.42     # her husband, the merchant
+
+SARI, SARI_D, BORDER, BLOUSE = (178, 46, 54), (126, 28, 40), (244, 190, 66), (44, 108, 92)
+DHOTI_S, DHOTI_SD = (226, 132, 46), (186, 100, 34)
+VESHTI, ANGAV, ANGAV_D = (244, 238, 218), (150, 44, 56), (232, 178, 68)
+ASH = (242, 238, 224)
+
+
 def Q(*v):
     """1x coordinates for the per-frame layers (the static art is 2x, these are not)"""
     return tuple(int(round(x)) for x in v)
 
-def bull(lay, cx, base, s, t, ph):
+
+def w_hand(arm):
+    return {"hold": (50, -208), "give": (58, -162), "fold": (2, -142),
+            "down": (28, -116)}[arm]
+
+
+def d_hand(arm):
+    return {"belly": (0, -126), "take": (-56, -158), "eat": (-4, -194),
+            "bless": (0, -240), "fold": (0, -142)}[arm]
+
+
+def h_hand(arm):
+    return {"ask": (56, -150), "fold": (0, -140)}[arm]
+
+
+def _arm(d, cx, base, s, side, hx, hy, col, wd=13, ex=None, ey=None):
+    """a sleeve from the shoulder through an elbow to the hand point
+    (offsets in s units). The elbow defaults to the midpoint pushed out."""
+    sx, sy = cx + side * 18 * s, base - 164 * s
+    px, py = cx + hx * s, base + hy * s
+    if ex is None:
+        ex = (18 + hx) / 2 + side * 16
+    if ey is None:
+        ey = (-164 + hy) / 2
+    mx, my = cx + ex * s, base + ey * s
+    d.line(Q(sx, sy, mx, my), fill=col, width=int(wd * s))
+    d.line(Q(mx, my, px, py), fill=col, width=int(wd * s))
+    d.ellipse(Q(mx - 7 * s, my - 7 * s, mx + 7 * s, my + 7 * s), fill=col)
+    d.ellipse(Q(px - 11 * s, py - 11 * s, px + 11 * s, py + 11 * s), fill=SKIN)
+
+
+def woman(lay, cx, base, s=1.5, t=0.0, arm="hold"):
     d = ImageDraw.Draw(lay, "RGBA")
-    hide = (242, 238, 228)
-    hide_d = shade(hide, 0.84)
-    for dx, f in ((-64, 0.0), (-40, math.pi), (42, math.pi * 0.5), (66, math.pi * 1.5)):
-        sw = math.sin(t * 4.4 + ph + f) * 16 * s
-        d.line(Q(cx + dx * s + sw, base - 78 * s, cx + dx * s + sw * 0.4, base),
-               fill=hide_d, width=int(15 * s * SS))
-        d.ellipse(Q(cx + dx * s + sw * 0.4 - 10 * s, base - 7 * s,
-                    cx + dx * s + sw * 0.4 + 12 * s, base + 6 * s), fill=shade(hide, 0.60))
-    d.rounded_rectangle(Q(cx - 88 * s, base - 150 * s, cx + 66 * s, base - 52 * s),
-                        radius=30 * SS, fill=hide)
-    d.ellipse(Q(cx + 2 * s, base - 180 * s, cx + 64 * s, base - 112 * s), fill=hide)
-    d.rounded_rectangle(Q(cx - 88 * s, base - 110 * s, cx + 66 * s, base - 52 * s),
-                        radius=26 * SS, fill=hide_d)
-    d.line(Q(cx - 88 * s, base - 122 * s, cx - 108 * s, base - 76 * s), fill=hide_d,
-           width=int(8 * s * SS))
-    d.ellipse(Q(cx - 116 * s, base - 84 * s, cx - 98 * s, base - 62 * s), fill=hide_d)
-    # neck wedge + head, set lower than the hump so the yoke rests on the hump
-    d.polygon(Q(cx + 44 * s, base - 150 * s, cx + 92 * s, base - 146 * s,
-                cx + 86 * s, base - 96 * s, cx + 44 * s, base - 88 * s), fill=hide)
-    d.ellipse(Q(cx + 62 * s, base - 146 * s, cx + 124 * s, base - 90 * s), fill=hide)
-    d.polygon(Q(cx + 112 * s, base - 124 * s, cx + 142 * s, base - 108 * s,
-                cx + 110 * s, base - 98 * s), fill=hide_d)
-    d.line(Q(cx + 76 * s, base - 142 * s, cx + 62 * s, base - 168 * s),
-           fill=(226, 212, 172), width=int(9 * s))
-    d.line(Q(cx + 98 * s, base - 144 * s, cx + 114 * s, base - 164 * s),
-           fill=(226, 212, 172), width=int(9 * s))
-    d.ellipse(Q(cx + 68 * s, base - 132 * s, cx + 84 * s, base - 114 * s), fill=hide_d)
-    d.ellipse(Q(cx + 92 * s, base - 128 * s, cx + 104 * s, base - 116 * s), fill=INK)
-
-
-def plough(lay, cx, base, s, t):
-    d = ImageDraw.Draw(lay, "RGBA")
-    wood = (122, 84, 46)
-    # the yoke beam resting across the two bulls' necks
-    d.line(Q(cx + 10, base - 148, cx + 330, base - 158), fill=wood, width=int(13 * s))
-    # the body post from the beam down into the soil
-    d.line(Q(cx + 14, base - 148, cx + 2, base + 6), fill=shade(wood, 1.10),
-           width=int(13 * s))
-    # the share turning the soil
-    d.polygon(Q(cx - 34, base + 4, cx + 20, base + 18, cx + 10, base + 40, cx - 44, base + 26),
-              fill=shade(wood, 0.70))
-    # the handle the farmer holds
-    d.line(Q(cx + 2, base - 40 * s, cx - 30, base - 132 * s), fill=shade(wood, 1.18),
-           width=int(11 * s))
-    d.ellipse(Q(cx - 44, base - 12, cx + 4, base + 26), fill=shade(GROUND, 0.74))
-
-
-def person(lay, cx, base, s=1.0, shirt=(196, 122, 62), dhoti=(240, 232, 208),
-           arm="fold", t=0.0, ph=0.0, walk=0.0, turban=True):
-    d = ImageDraw.Draw(lay, "RGBA")
-    sw = math.sin(t * 4.2 + ph) * 10 * s * walk
-    d.ellipse(Q(cx - 26 * s + sw, base - 10 * s, cx - 2 * s + sw, base + 6 * s), fill=SKIN)
-    d.ellipse(Q(cx + 2 * s - sw, base - 10 * s, cx + 26 * s - sw, base + 6 * s), fill=SKIN)
-    d.polygon(Q(cx - 30 * s, base - 8 * s, cx + 30 * s, base - 8 * s,
-                cx + 24 * s, base - 96 * s, cx - 24 * s, base - 96 * s), fill=dhoti)
-    d.line(Q(cx, base - 88 * s, cx + 4 * s, base - 14 * s), fill=shade(dhoti, 0.86),
-           width=int(4 * s * SS))
-    d.rounded_rectangle(Q(cx - 25 * s, base - 172 * s, cx + 25 * s, base - 92 * s),
-                        radius=int(14 * s * SS), fill=shirt)
-    sh_y = base - 158 * s
-    if arm == "plough":
-        d.line(Q(cx - 20 * s, sh_y, cx - 34 * s, base - 126 * s), fill=shirt,
-               width=int(15 * s * SS))
-        d.line(Q(cx + 18 * s, sh_y, cx - 26 * s, base - 132 * s), fill=shade(shirt, 0.88),
-               width=int(14 * s * SS))
-        d.ellipse(Q(cx - 42 * s, base - 138 * s, cx - 24 * s, base - 120 * s), fill=SKIN)
-    elif arm == "up":
-        d.line(Q(cx - 20 * s, sh_y, cx - 34 * s, base - 208 * s), fill=shirt,
-               width=int(15 * s * SS))
-        d.line(Q(cx + 20 * s, sh_y, cx + 34 * s, base - 208 * s), fill=shirt,
-               width=int(15 * s * SS))
-        d.ellipse(Q(cx - 44 * s, base - 224 * s, cx - 22 * s, base - 200 * s), fill=SKIN)
-        d.ellipse(Q(cx + 22 * s, base - 224 * s, cx + 44 * s, base - 200 * s), fill=SKIN)
-    else:
-        d.line(Q(cx - 22 * s, sh_y, cx + 20 * s, base - 136 * s), fill=shade(shirt, 0.86),
-               width=int(12 * s * SS))
-        d.line(Q(cx + 22 * s, sh_y, cx - 20 * s, base - 136 * s), fill=shade(shirt, 0.86),
-               width=int(12 * s * SS))
-    d.rectangle(Q(cx - 8 * s, base - 186 * s, cx + 8 * s, base - 168 * s), fill=shade(SKIN, 0.88))
-    d.ellipse(Q(cx - 22 * s, base - 226 * s, cx + 22 * s, base - 180 * s), fill=SKIN)
-    d.pieslice(Q(cx - 23 * s, base - 234 * s, cx + 23 * s, base - 196 * s), 180, 360, fill=HAIR)
-    if turban:
-        d.rounded_rectangle(Q(cx - 25 * s, base - 238 * s, cx + 25 * s, base - 214 * s),
-                            radius=int(12 * s * SS), fill=(246, 240, 220))
-        d.line(Q(cx - 24 * s, base - 223 * s, cx + 24 * s, base - 223 * s),
-               fill=(208, 192, 158), width=int(3 * s * SS))
-    d.ellipse(Q(cx - 11 * s, base - 206 * s, cx - 4 * s, base - 199 * s), fill=INK)
-    d.ellipse(Q(cx + 4 * s, base - 206 * s, cx + 11 * s, base - 199 * s), fill=INK)
-    d.line(Q(cx - 10 * s, base - 192 * s, cx + 10 * s, base - 192 * s), fill=(60, 44, 40),
-           width=int(5 * s * SS))
-
-
-def team(img, t):
-    """the farmer, the plough and the two white bulls, creeping slowly right"""
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    xoff = t * TEAM_SPEED
-    base = TEAM_Y
-    # the furrow the share has just turned
-    d = ImageDraw.Draw(lay, "RGBA")
-    fx = 400 + xoff
-    for dy, wd, kk in ((0, 20, 0.72), (7, 13, 0.82), (-8, 12, 0.86)):
-        d.line(Q(0, base + 16 + dy, fx, base + 16 + dy), fill=shade(GROUND, kk), width=wd)
-    d.ellipse(Q(fx - 24, base + 2, fx + 28, base + 34), fill=shade(GROUND, 0.66))
-    bull(lay, 424 + xoff, base, 1.0, t, 0.9)
-    bull(lay, 700 + xoff, base, 1.0, t, 0.0)
-    plough(lay, 396 + xoff, base, 1.0, t)
-    person(lay, 296 + xoff, base, 1.0, shirt=(196, 122, 62), arm="plough", t=t, walk=1.0)
-    # dust puffs behind the share
+    d.ellipse(Q(cx - 26 * s, base - 10 * s, cx - 2 * s, base + 6 * s), fill=SKIN)
+    d.ellipse(Q(cx + 2 * s, base - 10 * s, cx + 26 * s, base + 6 * s), fill=SKIN)
+    d.polygon(Q(cx - 34 * s, base - 2 * s, cx + 34 * s, base - 2 * s,
+                cx + 26 * s, base - 96 * s, cx - 26 * s, base - 96 * s), fill=SARI)
+    d.polygon(Q(cx - 34 * s, base - 2 * s, cx + 34 * s, base - 2 * s,
+                cx + 31 * s, base - 24 * s, cx - 31 * s, base - 24 * s), fill=BORDER)
+    for k in range(3):
+        d.line(Q(cx - 16 * s + k * 12 * s, base - 92 * s,
+                 cx - 20 * s + k * 14 * s, base - 12 * s), fill=SARI_D, width=int(3 * s))
+    d.rounded_rectangle(Q(cx - 25 * s, base - 176 * s, cx + 25 * s, base - 92 * s),
+                        radius=int(13 * s), fill=BLOUSE)
+    d.polygon(Q(cx - 26 * s, base - 172 * s, cx - 2 * s, base - 178 * s,
+                cx + 30 * s, base - 120 * s, cx + 30 * s, base - 94 * s,
+                cx + 2 * s, base - 98 * s, cx - 26 * s, base - 142 * s), fill=SARI)
+    d.line(Q(cx - 24 * s, base - 170 * s, cx + 29 * s, base - 98 * s), fill=BORDER,
+           width=int(4 * s))
+    d.rectangle(Q(cx - 8 * s, base - 190 * s, cx + 8 * s, base - 170 * s),
+                fill=shade(SKIN, 0.90))
+    d.ellipse(Q(cx - 22 * s, base - 232 * s, cx + 22 * s, base - 184 * s), fill=SKIN)
+    d.pieslice(Q(cx - 24 * s, base - 240 * s, cx + 24 * s, base - 200 * s), 180, 360,
+               fill=HAIR)
+    d.ellipse(Q(cx - 36 * s, base - 226 * s, cx - 12 * s, base - 202 * s), fill=HAIR)
     for k in range(4):
-        p = ((t * 0.55) + k / 4.0) % 1.0
-        x = 380 + xoff - p * 96
-        y = base - 8 - p * 30
-        r = 8 + p * 22
-        a = int(92 * (1 - p))
-        if a > 0:
-            d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=(214, 190, 150, a))
-    img.alpha_composite(lay)
+        d.ellipse(Q(cx - 34 * s + k * 6 * s, base - 230 * s + (k % 2) * 4 * s,
+                    cx - 27 * s + k * 6 * s, base - 222 * s + (k % 2) * 4 * s),
+                  fill=(250, 246, 232))
+    d.ellipse(Q(cx - 11 * s, base - 214 * s, cx - 3 * s, base - 206 * s), fill=INK)
+    d.ellipse(Q(cx + 5 * s, base - 214 * s, cx + 13 * s, base - 206 * s), fill=INK)
+    d.ellipse(Q(cx - 2 * s, base - 206 * s, cx + 4 * s, base - 200 * s), fill=(200, 40, 44))
+    d.arc(Q(cx - 9 * s, base - 202 * s, cx + 11 * s, base - 190 * s), 20, 160,
+          fill=(120, 60, 50), width=int(3 * s))
+    if arm == "hold":
+        _arm(d, cx, base, s, +1, *w_hand("hold"), shade(BLOUSE, 0.94), 13, 44, -186)
+        _arm(d, cx, base, s, -1, -36, -114, shade(BLOUSE, 0.86), 12, -38, -146)
+    elif arm == "give":
+        _arm(d, cx, base, s, +1, *w_hand("give"), shade(BLOUSE, 0.94), 13, 44, -160)
+        _arm(d, cx, base, s, -1, -36, -114, shade(BLOUSE, 0.86), 12, -38, -146)
+    elif arm == "fold":
+        _arm(d, cx, base, s, +1, 4, -142, shade(BLOUSE, 0.90), 12, 34, -144)
+        _arm(d, cx, base, s, -1, -4, -142, shade(BLOUSE, 0.86), 12, -34, -144)
+    else:
+        _arm(d, cx, base, s, +1, 36, -114, shade(BLOUSE, 0.90), 12, 38, -146)
+        _arm(d, cx, base, s, -1, -36, -114, shade(BLOUSE, 0.86), 12, -38, -146)
 
 
-def villagers(img, t):
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for k, (x, base, s, shirt) in enumerate(VILL):
-        bob = math.sin(t * 1.4 + k * 1.3) * 1.5
-        person(lay, x, base + bob, s, shirt=shirt, dhoti=(238, 230, 206),
-               arm="fold", t=t, ph=k, turban=(k != 1))
-    img.alpha_composite(lay)
+def devotee(lay, cx, base, s=1.5, t=0.0, arm="belly", chew=0.0):
+    d = ImageDraw.Draw(lay, "RGBA")
+    d.ellipse(Q(cx - 24 * s, base - 10 * s, cx, base + 6 * s), fill=SKIN)
+    d.ellipse(Q(cx + 2 * s, base - 10 * s, cx + 26 * s, base + 6 * s), fill=SKIN)
+    d.polygon(Q(cx - 30 * s, base - 4 * s, cx + 30 * s, base - 4 * s,
+                cx + 24 * s, base - 96 * s, cx - 24 * s, base - 96 * s), fill=DHOTI_S)
+    for k in range(2):
+        d.line(Q(cx - 12 * s + k * 14 * s, base - 90 * s,
+                 cx - 16 * s + k * 16 * s, base - 14 * s), fill=DHOTI_SD,
+               width=int(3 * s))
+    d.rounded_rectangle(Q(cx - 25 * s, base - 174 * s, cx + 25 * s, base - 92 * s),
+                        radius=int(14 * s), fill=SKIN)
+    for k in range(3):
+        d.line(Q(cx - 18 * s, base - (160 - k * 16) * s, cx + 18 * s,
+                 base - (154 - k * 16) * s), fill=ASH, width=int(5 * s))
+    for k in range(5):
+        d.ellipse(Q(cx - 12 * s + k * 6 * s, base - 176 * s + abs(k - 2) * 3 * s,
+                    cx - 5 * s + k * 6 * s, base - 169 * s + abs(k - 2) * 3 * s),
+                  fill=(122, 74, 40))
+    d.rectangle(Q(cx - 8 * s, base - 190 * s, cx + 8 * s, base - 168 * s),
+                fill=shade(SKIN, 0.90))
+    d.ellipse(Q(cx - 22 * s, base - 230 * s, cx + 22 * s, base - 182 * s), fill=SKIN)
+    d.pieslice(Q(cx - 24 * s, base - 238 * s, cx + 24 * s, base - 198 * s), 180, 360,
+               fill=HAIR)
+    d.ellipse(Q(cx - 14 * s, base - 264 * s, cx + 14 * s, base - 232 * s), fill=HAIR)
+    d.line(Q(cx, base - 264 * s, cx, base - 278 * s), fill=HAIR, width=int(5 * s))
+    d.line(Q(cx - 8 * s, base - 216 * s, cx + 8 * s, base - 216 * s), fill=ASH,
+           width=int(5 * s))
+    d.ellipse(Q(cx - 11 * s, base - 212 * s, cx - 3 * s, base - 204 * s), fill=INK)
+    d.ellipse(Q(cx + 5 * s, base - 212 * s, cx + 13 * s, base - 204 * s), fill=INK)
+    mo = 5 * s + 9 * s * chew
+    d.ellipse(Q(cx - 8 * s, base - 200 * s, cx + 8 * s, base - 200 * s + mo),
+              fill=(96, 44, 40))
+    d.line(Q(cx - 46 * s, base - 252 * s, cx - 38 * s, base + 2 * s),
+           fill=(128, 86, 46), width=int(9 * s))
+    if arm == "belly":
+        _arm(d, cx, base, s, -1, -12, -120, SKIN, 12, -36, -136)
+        _arm(d, cx, base, s, +1, 12, -120, SKIN, 12, 36, -136)
+    elif arm == "take":
+        _arm(d, cx, base, s, -1, *d_hand("take"), SKIN, 12, -38, -150)
+        _arm(d, cx, base, s, +1, 30, -118, SKIN, 12, 38, -138)
+    elif arm == "eat":
+        _arm(d, cx, base, s, -1, *d_hand("eat"), SKIN, 12, -32, -168)
+        _arm(d, cx, base, s, +1, 30, -118, SKIN, 12, 38, -138)
+    elif arm == "bless":
+        _arm(d, cx, base, s, -1, -34, -240, SKIN, 12, -44, -204)
+        _arm(d, cx, base, s, +1, 34, -240, SKIN, 12, 44, -204)
+    else:
+        _arm(d, cx, base, s, -1, -4, -142, SKIN, 12, -34, -140)
+        _arm(d, cx, base, s, +1, 4, -142, SKIN, 12, 34, -140)
 
 
-def storm(img, t, k):
-    """the dark rain bank that rolls in from the right"""
-    if k <= 0.01:
+def husband(lay, cx, base, s=1.42, t=0.0, arm="ask"):
+    d = ImageDraw.Draw(lay, "RGBA")
+    d.ellipse(Q(cx - 24 * s, base - 10 * s, cx, base + 6 * s), fill=SKIN)
+    d.ellipse(Q(cx + 2 * s, base - 10 * s, cx + 26 * s, base + 6 * s), fill=SKIN)
+    d.polygon(Q(cx - 30 * s, base - 2 * s, cx + 30 * s, base - 2 * s,
+                cx + 24 * s, base - 100 * s, cx - 24 * s, base - 100 * s), fill=VESHTI)
+    d.polygon(Q(cx - 30 * s, base - 2 * s, cx + 30 * s, base - 2 * s,
+                cx + 28 * s, base - 18 * s, cx - 28 * s, base - 18 * s), fill=ANGAV_D)
+    for k in range(2):
+        d.line(Q(cx - 12 * s + k * 14 * s, base - 94 * s,
+                 cx - 16 * s + k * 16 * s, base - 16 * s), fill=shade(VESHTI, 0.88),
+               width=int(3 * s))
+    d.rounded_rectangle(Q(cx - 25 * s, base - 176 * s, cx + 25 * s, base - 96 * s),
+                        radius=int(13 * s), fill=ANGAV)
+    d.line(Q(cx - 25 * s, base - 128 * s, cx + 25 * s, base - 128 * s),
+           fill=ANGAV_D, width=int(6 * s))
+    d.line(Q(cx - 25 * s, base - 152 * s, cx + 25 * s, base - 152 * s),
+           fill=ANGAV_D, width=int(4 * s))
+    d.rectangle(Q(cx - 8 * s, base - 190 * s, cx + 8 * s, base - 172 * s),
+                fill=shade(SKIN, 0.90))
+    d.ellipse(Q(cx - 22 * s, base - 232 * s, cx + 22 * s, base - 184 * s), fill=SKIN)
+    d.pieslice(Q(cx - 24 * s, base - 240 * s, cx + 24 * s, base - 200 * s), 180, 360,
+               fill=HAIR)
+    d.ellipse(Q(cx - 12 * s, base - 250 * s, cx + 12 * s, base - 228 * s), fill=HAIR)
+    d.ellipse(Q(cx - 11 * s, base - 214 * s, cx - 3 * s, base - 206 * s), fill=INK)
+    d.ellipse(Q(cx + 5 * s, base - 214 * s, cx + 13 * s, base - 206 * s), fill=INK)
+    d.line(Q(cx - 10 * s, base - 196 * s, cx + 10 * s, base - 196 * s),
+           fill=(60, 44, 40), width=int(5 * s))
+    for k in range(3):
+        d.ellipse(Q(cx - 4 * s + k * 5 * s, base - 178 * s, cx + k * 5 * s,
+                    base - 168 * s), fill=(232, 190, 80))
+    if arm == "ask":
+        _arm(d, cx, base, s, +1, *h_hand("ask"), shade(ANGAV, 0.92), 13, 42, -148)
+        _arm(d, cx, base, s, -1, -32, -118, shade(ANGAV, 0.86), 12, -36, -146)
+    else:
+        _arm(d, cx, base, s, +1, 4, -140, shade(ANGAV, 0.92), 12, 32, -142)
+        _arm(d, cx, base, s, -1, -4, -140, shade(ANGAV, 0.86), 12, -32, -142)
+
+
+def mango(lay, cx, cy, r, k=1.0):
+    """a ripe mango: gold body, a light shoulder, a leaf"""
+    if k <= 0.02:
         return
+    d = ImageDraw.Draw(lay, "RGBA")
+    rr = r * k
+    d.ellipse(Q(cx - rr, cy - rr * 1.15, cx + rr, cy + rr * 1.15), fill=(238, 158, 40))
+    d.ellipse(Q(cx - rr * 0.62, cy - rr * 0.86, cx + rr * 0.28, cy - rr * 0.02),
+              fill=(255, 208, 96))
+    d.ellipse(Q(cx - rr * 0.5, cy - rr * 0.7, cx - rr * 0.1, cy - rr * 0.3),
+              fill=(255, 240, 186))
+    d.line(Q(cx + rr * 0.1, cy - rr * 1.1, cx + rr * 0.42, cy - rr * 1.5),
+           fill=LEAF_D, width=int(max(3, r * 0.12)))
+    d.polygon(Q(cx + rr * 0.42, cy - rr * 1.5, cx + rr * 0.95, cy - rr * 1.62,
+                cx + rr * 0.7, cy - rr * 1.22), fill=LEAF)
+
+
+def plate(img, t, n=2):
+    """the brass plate of mangoes on the courtyard floor (2 -> 1)"""
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay, "RGBA")
-    for i in range(15):
-        cx = 40 + i * 74 + math.sin(t * 0.4 + i) * 10
-        cy = 618 + 26 * math.sin(i * 1.7)
-        r = 88 + (i % 3) * 26
-        d.ellipse((cx - r, cy - r * 0.70, cx + r, cy + r * 0.70),
-                  fill=(62, 70, 92, int(200 * k)))
-    for i in range(13):
-        cx = 30 + i * 82 + math.sin(t * 0.5 + i * 1.1) * 8
-        cy = 586 + 18 * math.sin(i * 1.3)
-        r = 62 + (i % 3) * 16
-        d.ellipse((cx - r, cy - r * 0.62, cx + r, cy + r * 0.62),
-                  fill=(104, 114, 140, int(120 * k)))
-    for i in range(11):
-        cx = 70 + i * 96
-        cy = 700 + 16 * math.sin(i * 2.1)
-        r = 90
-        d.ellipse((cx - r, cy - r * 0.56, cx + r, cy + r * 0.56),
-                  fill=(48, 54, 76, int(175 * k)))
+    px, py = 560, 1836
+    d.ellipse(Q(px - 96, py - 22, px + 96, py + 26), fill=(196, 150, 66))
+    d.ellipse(Q(px - 80, py - 16, px + 80, py + 16), fill=(226, 184, 96))
+    d.ellipse(Q(px - 62, py - 12, px + 62, py + 8), fill=(178, 132, 58))
+    if n >= 1:
+        mango(lay, px - 34, py - 14, 30)
+    if n >= 2:
+        mango(lay, px + 26, py - 10, 28)
     img.alpha_composite(lay)
 
 
-def sky_veil(img, k):
-    """the sky dims under the rain bank - only below the caption block"""
-    if k <= 0.01:
-        return
-    lay = Image.new("RGBA", (W, HORIZON), (44, 56, 82, int(82 * k)))
-    img.alpha_composite(lay, (0, 0))
-
-
-def rain(img, t, k):
-    if k <= 0.01:
+def sparkles(img, cx, cy, t, k, n=10, rad=150):
+    if k <= 0.02:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    n = int(170 * k)
     for i in range(n):
-        x = (i * 137.5 + t * (90 + (i % 3) * 26)) % (W + 80) - 40
-        y = 560 + (i * 233.0 + t * (900 + (i % 5) * 120)) % 1340
-        ln = 46 + (i % 4) * 16
-        d.line((x, y, x - 12, y + ln), fill=(206, 228, 246, int(120 * k)), width=4)
-
-
-def puddles(img, t, k):
-    if k <= 0.01:
-        return
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay, "RGBA")
-    for i, (cx, cy, rx, ry) in enumerate(PUDDLES):
-        g = min(1.0, max(0.0, k * 1.3 - i * 0.06))
-        if g <= 0.02:
+        p = (t * 0.55 + i / n) % 1.0
+        ang = i * 2.399 + t * 0.45
+        rr = rad * (0.30 + 0.70 * p)
+        x = cx + math.cos(ang) * rr
+        y = cy + math.sin(ang) * rr * 0.9 - p * 60
+        a = int(230 * k * (1 - p) * (0.55 + 0.45 * math.sin(t * 9.0 + i * 2.1)))
+        if a <= 0:
             continue
-        d.ellipse((cx - rx * g, cy - ry * g, cx + rx * g, cy + ry * g),
-                  fill=(126, 168, 200, int(150 * g)))
-        d.ellipse((cx - rx * 0.7 * g, cy - ry * 0.55 * g, cx + rx * 0.5 * g, cy + ry * 0.2 * g),
-                  fill=(168, 204, 228, int(120 * g)))
-        rr = ((t * 0.9 + i * 0.37) % 1.0)
-        d.ellipse((cx - rx * g * rr, cy - ry * g * rr * 0.4,
-                   cx + rx * g * rr, cy + ry * g * rr * 0.4),
-                  outline=(224, 240, 252, int(120 * (1 - rr) * g)), width=3)
-    img.alpha_composite(lay)
+        s = 5 + 5 * (1 - p)
+        d.line((x - s, y, x + s, y), fill=(255, 242, 194, a), width=3)
+        d.line((x, y - s, x, y + s), fill=(255, 242, 194, a), width=3)
 
 
-def sprouts(img, t, k):
-    if k <= 0.01:
-        return
-    d = ImageDraw.Draw(img, "RGBA")
-    for i, (x, y, s) in enumerate(SPROUTS):
-        g = min(1.0, max(0.0, k * 1.5 - (i % 7) * 0.05))
-        if g <= 0.02:
-            continue
-        h = 44 * s * g
-        sway = math.sin(t * 2.0 + i * 0.9) * 5 * s * g
-        d.line((x, y, x + sway, y - h), fill=(72, 150, 74), width=int(5 * s))
-        d.ellipse((x + sway - 15 * s * g, y - h - 16 * s * g, x + sway, y - h + 6 * s * g),
-                  fill=(100, 180, 90))
-        d.ellipse((x + sway, y - h - 16 * s * g, x + sway + 15 * s * g, y - h + 6 * s * g),
-                  fill=(78, 160, 80))
-
-
-def storm_k(t):
-    if t < BEAT_T[2][0]:
-        return 0.0
-    if t < BEAT_T[3][0]:
-        return 0.55 * min(1.0, (t - BEAT_T[2][0]) / 2.6)
-    return 0.55 + 0.45 * min(1.0, (t - BEAT_T[3][0]) / 1.3)
-
-
-def rain_k(t):
-    return min(1.0, max(0.0, (t - BEAT_T[3][0]) / 1.1))
+def lamp_flame(img, t):
+    """the little clay lamp on the doorstep, flickering"""
+    flame(img, HOUSE_X0 + (HOUSE_X1 - HOUSE_X0) // 2 + 114, HOUSE_BASE - 10, 22, 34, t, 1.7)
+    add_glow(img, GLOW_S, HOUSE_X0 + (HOUSE_X1 - HOUSE_X0) // 2 + 114,
+             HOUSE_BASE - 26, 0.16 + 0.03 * math.sin(t * 7.0))
 
 
 def dusk_flies(img, t, n=0):
-    """(kept for the shared ambient() helper - this is a day scene)"""
+    """(kept for the shared ambient() helper - this is a dawn scene)"""
     return
 
 
 def sky_birds(img, t, n=0):
     return
+
 
 def hook_layer(lines, size=96):
     s = fit_size(lines, DISP, size, 800)
@@ -904,21 +983,25 @@ def ease_out(x):
     return 1 - (1 - x) ** 3
 
 
+def ease_io(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["ஐம்பது வருஷம்", "மழை பெய்யாது!"],
-    "b2": ["ஊரே வேலையை", "நிறுத்தியது"],
-    "b3": ["நிறுத்தினா, நாளை", "எப்படி உழுவேன்?"],
-    "b4": ["முயற்சி நிற்காத போது", "வானமே திறக்கும்"],
+    "b1": ["பசியோடு வந்தவருக்கு", "மாங்காய் கொடுத்தாள்!"],
+    "b2": ["இரண்டு மாங்காயில் ஒன்றை", "அவருக்கே கொடுத்தாள்"],
+    "b3": ["கணவன் மற்றொன்றை கேட்டான்", "இறைவன் மாங்காய் தந்தான்"],
+    "b4": ["உள்ளத்தில் அன்பு இருந்தால்", "இறைவன் கை கொடுப்பான்"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
 L = {
-    "hook": hook_layer(TEXT["b1"], 82),
-    "b2": line_layer(TEXT["b2"], 70),
-    "b3": line_layer(TEXT["b3"], 70),
-    "b4": line_layer(TEXT["b4"], 86, fill=ACCENT),
+    "hook": hook_layer(TEXT["b1"], 80),
+    "b2": line_layer(TEXT["b2"], 68),
+    "b3": line_layer(TEXT["b3"], 68),
+    "b4": line_layer(TEXT["b4"], 82, fill=ACCENT),
     "end1": latin_layer(["New Shorts daily on YouTube"], 62),
     "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
     "end3": latin_layer(["Follow on Instagram"], 52),
@@ -951,19 +1034,17 @@ VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
 
 
 def build_bgs():
-    BG["wide"] = day_bg()
+    BG["wide"] = dawn_bg()
 
 # ------------------------------------------------------- the paper finish
-# A fine paper tooth + a soft vignette over the finished frame (own numpy code,
-# the grainy picture-book idea - cloveric/claude-drawing-skill, MIT). It takes
-# the digital smoothness off the flat fills so the picture reads like a print.
+# A fine paper tooth + a soft vignette over the finished frame (own numpy code).
 _GRAIN = None
 _VIG = None
 
 
 def build_look():
     global _GRAIN, _VIG
-    rnd = np.random.default_rng(20261231)
+    rnd = np.random.default_rng(20270101)
     n1 = rnd.normal(0, 1.0, (H, W)).astype(np.float32)
     small = rnd.normal(0, 1.0, (H // 3, W // 3)).astype(np.float32)
     n2 = np.asarray(Image.fromarray(small).resize((W, H), Image.BILINEAR), np.float32)
@@ -988,30 +1069,117 @@ def frame(i):
     img = BG["wide"].copy()
     draw_clouds(img, t)
     birds(img, t)
-    storm(img, t, storm_k(t))
-    sky_veil(img, rain_k(t))
-    puddles(img, t, rain_k(t))
-    sprouts(img, t, rain_k(t))
-    villagers(img, t)
-    team(img, t)
-    ambient(img, t)
-    rain(img, t, rain_k(t))
+    img = sun_rays(img, t, 1.0)
+    lamp_flame(img, t)
 
-    if t < BEAT_T[1][0]:                     # 1 hook - the dry field, no fade
+    b2t, b3t, b4t, b5t = BEAT_T[1][0], BEAT_T[2][0], BEAT_T[3][0], BEAT_T[4][0]
+    T_GIVE0 = b2t + 0.45          # her arm swings out to give
+    T_FLY0 = b2t + 0.62           # the mango leaves her hand
+    T_FLY1 = b2t + 1.60           # and lands in his
+    T_EAT1 = b2t + 3.15           # he has eaten it
+    T_HIN0 = b3t + 0.05           # her husband walks in from the left
+    T_HIN1 = b3t + 0.62
+    T_ASK1 = b3t + 1.95           # he has asked; the sky opens
+    T_MANGO = b3t + 2.55          # the new mango is in her palm
+
+    w_sway = math.sin(t * 1.5) * 2.0
+    d_sway = math.sin(t * 1.3 + 0.7) * 1.6
+    h_sway = math.sin(t * 1.4 + 1.4) * 1.6
+
+    # ---- who is doing what
+    if t < T_GIVE0:
+        w_arm = "hold"
+    elif t < T_FLY1:
+        w_arm = "give"
+    elif t < T_MANGO:
+        w_arm = "down"
+    else:
+        w_arm = "hold"
+
+    if t < T_FLY0:
+        d_arm, chew = "belly", 0.0
+    elif t < T_FLY1:
+        d_arm, chew = "take", 0.0
+    elif t < T_EAT1:
+        d_arm, chew = "eat", 0.5 + 0.5 * math.sin((t - T_FLY1) * 9.0)
+    elif t < T_MANGO:
+        d_arm, chew = "bless", 0.0
+    else:
+        d_arm, chew = "fold", 0.0
+
+    h_arm = "ask" if t < T_ASK1 else "fold"
+    h_on = t >= T_HIN0
+    h_x = HCX
+    if h_on:
+        h_x = -100 + (HCX + 100) * ease_out((t - T_HIN0) / (T_HIN1 - T_HIN0))
+
+    # ---- the mango in the air / in a hand
+    w_hx, w_hy = w_hand(w_arm)
+    w_px = WCX + w_sway + w_hx * WS
+    w_py = WBASE + w_hy * WS
+    d_hx, d_hy = d_hand(d_arm)
+    d_px = DCX + d_sway + d_hx * DS
+    d_py = DBASE + d_hy * DS
+
+    mx, my, mk = None, None, 0.0
+    if t < T_FLY0:
+        mx, my, mk = w_px, w_py, 1.0
+    elif t < T_FLY1:
+        p = (t - T_FLY0) / (T_FLY1 - T_FLY0)
+        e = ease_io(p)
+        mx = w_px + (d_px - w_px) * e
+        my = w_py + (d_py - w_py) * e - math.sin(e * math.pi) * 96
+        mk = 1.0
+    elif t < T_EAT1:
+        p = (t - T_FLY1) / (T_EAT1 - T_FLY1)
+        mx, my, mk = d_px, d_py, max(0.15, 1.0 - 0.85 * p)
+    elif t >= T_MANGO:
+        p = min(1.0, (t - T_MANGO) / 0.34)
+        pop = 1.0 + 0.28 * math.sin(p * math.pi) if p < 1.0 else 1.0
+        mx, my, mk = w_px, w_py, min(1.0, p * 1.6) * pop
+
+    shaft_k = 0.0 if t < T_ASK1 else min(1.0, (t - T_ASK1) / 0.9)
+    glow_k = 0.0 if t < T_MANGO else min(1.0, (t - T_MANGO) / 0.5)
+    spark_k = glow_k
+
+    # ---- the light of the turn: the shaft comes down to her palm
+    if shaft_k > 0.01:
+        shaft(img, t, shaft_k, cx=WCX + w_sway)
+        add_glow(img, GLOW_L, WCX + w_sway, WBASE - 200, 0.30 * glow_k)
+
+    plate(img, t, 2 if t < T_FLY1 else 1)
+
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if h_on:
+        husband(lay, h_x + h_sway, HBASE, HS, t, h_arm)
+    devotee(lay, DCX + d_sway, DBASE, DS, t, d_arm, chew)
+    woman(lay, WCX + w_sway, WBASE, WS, t, w_arm)
+    img.alpha_composite(lay)
+
+    if mx is not None:
+        lay2 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        mango(lay2, mx, my, 34, mk)
+        img.alpha_composite(lay2)
+        if glow_k > 0.01:
+            add_glow(img, GLOW_S, mx, my, 0.55 * glow_k)
+            sparkles(img, mx, my, t, spark_k)
+    ambient(img, t)
+
+    if t < BEAT_T[1][0]:                     # 1 hook - the dawn courtyard, no fade
         img = camera(boil(img, i), t)
         centered(img, L["hook"], TEXT_AT)
 
-    elif t < BEAT_T[2][0]:                   # 2 setup - the village stops, he ploughs on
+    elif t < BEAT_T[2][0]:                   # 2 setup - the mango passes to the devotee
         tl = t - BEAT_T[1][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[3][0]:                   # 3 turn - his answer, the rain bank gathers
+    elif t < BEAT_T[3][0]:                   # 3 turn - the husband asks, the mango comes
         tl = t - BEAT_T[2][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 10, tl)
 
-    elif t < BEAT_T[4][0]:                   # 4 moral - the sky opens, rain and sprouts
+    elif t < BEAT_T[4][0]:                   # 4 moral - the light blooms on her palm
         tl = t - BEAT_T[3][0]
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 30, tl)
@@ -1172,13 +1340,13 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "ஐம்பது வருஷம் மழை பெய்யாது என்றார்கள்!",
-    "ஊரே வேலையை நிறுத்தியது. ஒரே ஒருவன் மட்டும் தினமும் வந்து உழுதான்.",
-    "நிறுத்தினா, ஐம்பது வருஷம் கழித்து எப்படி உழுவேன்? என்றான் அவன்.",
-    "முயற்சி நிற்காத போது, வானமே திறக்கும்.",
+    "பசியோடு வந்தவருக்கு மாங்காய் கொடுத்தாள்!",
+    "இரண்டு மாங்காயில் ஒன்றை, சிவனடியாருக்கு கொடுத்தாள்.",
+    "கணவன் மற்றொன்றை கேட்டான். இறைவன் மாங்காய் தந்தான்.",
+    "உள்ளத்தில் அன்பு இருந்தால், இறைவன் கை கொடுப்பான்.",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
-VO_SPEED = [1.0, 1.0, 1.0, 1.0, 1.0]
+VO_SPEED = [1.05, 1.05, 1.05, 1.08, 1.05]
 
 
 def voice():
