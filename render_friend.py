@@ -6,11 +6,11 @@ Same code-drawn flat-vector look as the channel's story_scene.py (PIL shapes
 only, Tamil type over the picture, one local indic-tiny-tts clip per beat),
 but this one is never published on @bossbaby449 — it is mailed to the friend.
 
-Story today (2026-12-31): மூன்று மீன்கள் (the three fish — Panchatantra).
-A DAWN palette: a village pond at sunrise.  Three fish — முன்யோசனை,
-சமயோசிதம், பார்ப்போம் — hear two fishermen say they will cast a net at
-dawn.  One leaves tonight, one plays dead in the net, one waits and is
-caught.  Moral: வருமுன் காப்பதே அறிவு.
+Story today (2027-01-01): ஆப்பு பிடுங்கிய குரங்கு (the monkey and the wedge —
+Panchatantra).  A warm late-morning carpenter's yard: a big log split half
+way with a wedge holding it open, the carpenter goes off to eat, a monkey
+sits on the log and pulls the wedge out, the split snaps shut on its tail.
+Moral: தேவையில்லாத வேலையில் தலை வைக்காதே.
 
     python3 render_friend.py still 0.0 4.5 10.0 14.5
     python3 render_friend.py frames
@@ -31,62 +31,62 @@ NF = base.NF
 OUT = Path("out")
 SS = 2
 
-# the end card is base.frame()'s, and base's end card starts at 17.00 s — so
-# beat 4 ends there too (no stray frame of the channel story's own line).
 BEAT_T = [(0.0, 3.20), (3.20, 8.10), (8.10, 12.90), (12.90, 17.00), (17.00, 20.00)]
 VO_AT = [0.00, 3.20, 8.10, 12.90, 17.00]
 
 # ----------------------------------------------------------------- palette
-# DAWN — a violet-blue sky warming to peach at the horizon, a low sun on the
-# left, lilac hills, a brown bank, and a pond that mirrors the sky (peach at
-# the far edge, blue-violet in the near water).  Every colour comes from here.
-SKY_TOP = (74, 100, 164)
-SKY_BOT = (255, 192, 140)
-SUN = (255, 240, 196)
-SUN_D = (255, 214, 150)
-SUN_X, SUN_Y, SUN_R = 268, 872, 100
-HILL1 = (128, 104, 146)
-HILL2 = (106, 88, 128)
-BANK = (118, 92, 76)
-BANK_HI = (168, 130, 102)
-BANK_D = (92, 70, 60)
-WATER_FAR = (242, 178, 146)
-WATER_MID = (150, 152, 182)
-WATER_DEEP = (70, 100, 148)
-GLINT = (255, 236, 206)
-REED = (96, 78, 60)
-REED_L = (132, 110, 78)
-PAD = (86, 140, 110)
-PAD_L = (124, 178, 130)
-LOTUS = (255, 196, 214)
-LOTUS_C = (255, 226, 120)
-ROPE = (232, 214, 184)
-NET_C = (52, 40, 58)
-FISHER_COL = (58, 42, 60)
-FISHER_L = (92, 68, 86)
-DARK = (18, 16, 28)
+# WARM LATE MORNING in a carpenter's yard — teal-blue sky warming to cream,
+# a high sun on the right, sunlit packed earth, brown bark, grey-green trees.
+# (yesterday's friend Short was a violet dawn pond — this one is a bright yard)
+SKY_TOP = (52, 112, 148)
+SKY_BOT = (252, 226, 176)
+SUN = (255, 248, 214)
+SUN_D = (255, 226, 158)
+SUN_X, SUN_Y, SUN_R = 812, 352, 92
+HILL1 = (126, 152, 134)
+HILL2 = (98, 126, 112)
+GROUND = (208, 170, 112)
+GROUND_HI = (236, 204, 150)
+GROUND_D = (176, 138, 88)
+BARK = (172, 122, 70)
+BARK_D = (128, 86, 50)
+BARK_L = (212, 166, 104)
+CUT = (240, 212, 158)
+CUT_D = (206, 172, 118)
+WEDGE = (232, 196, 132)
+WEDGE_D = (176, 132, 78)
+LEAF = (74, 128, 84)
+LEAF_D = (52, 100, 68)
+TRUNK = (104, 76, 52)
+MONKEY = (152, 102, 62)
+MONKEY_D = (110, 72, 44)
+MONKEY_L = (232, 198, 158)
+SHIRT = (86, 118, 168)
+SHIRT_D = (62, 88, 132)
+DHOTI = (250, 244, 228)
+TURBAN = (232, 148, 66)
+SKIN = (176, 122, 84)
+SAW = (198, 204, 212)
+SAW_D = (140, 148, 158)
+POT = (186, 106, 74)
+POT_D = (146, 78, 56)
+DARK = (32, 24, 18)
 WHITE = (255, 255, 255)
-CREAM = (255, 246, 224)
-STROKE = (22, 16, 40)
+CREAM = (255, 248, 226)
+STROKE = (38, 26, 20)
+GLINT = (255, 246, 214)
 
-# the three fish — gold, teal, rose: (body, back, belly, fin)
-FISH_A = ((255, 176, 76), (214, 118, 40), (255, 222, 150), (255, 128, 72))   # முன்யோசனை
-FISH_B = ((92, 194, 214), (40, 126, 156), (170, 234, 240), (64, 150, 196))   # சமயோசிதம்
-FISH_C = ((246, 138, 168), (188, 84, 120), (255, 194, 212), (214, 100, 150))  # பார்ப்போம்
+HORIZON = 1120
+TEXT_AT = 190
 
-HORIZON = 1080
-WATER_TOP = 1150
-TEXT_AT = 196
-
-FISH_W, FISH_H = 470, 270
-FISH_SCALE = 0.86
-
-# where the three fish sit in the pond
-AX, AY = 330, 1280
-BX, BY = 600, 1510
-CX, CY = 400, 1740
-
-FISHER_FOOT = 1160
+# the log
+LOG_X0, LOG_X1 = 128, 952
+CY = 1330            # the split line
+HALF = 98            # height of each half
+GAP_OPEN = 52
+WEDGE_X = 700
+TAIL_X = 556
+GROUND_Y = 1562      # where the trestle legs stand
 
 
 def S(*v):
@@ -119,6 +119,18 @@ def blit(img, spr, cx, cy):
     img.alpha_composite(spr.crop((x0, y0, x1, y1)), (max(0, x), max(0, y)))
 
 
+def blit_tl(img, spr, x, y):
+    """alpha-composite a sprite with its top-left corner at (x, y)"""
+    x, y = int(x), int(y)
+    x0 = max(0, -x)
+    y0 = max(0, -y)
+    x1 = min(spr.width, W - x)
+    y1 = min(spr.height, H - y)
+    if x1 <= x0 or y1 <= y0:
+        return
+    img.alpha_composite(spr.crop((x0, y0, x1, y1)), (max(0, x), max(0, y)))
+
+
 # --------------------------------------------------------------- static art
 def bg_sky():
     h, w = H * SS, W * SS
@@ -130,22 +142,22 @@ def bg_sky():
     im = Image.fromarray(arr, "RGB")
     d = ImageDraw.Draw(im, "RGBA")
 
-    # the low sun and its halo
-    for k, a in ((4.2, 14), (3.0, 24), (2.1, 38), (1.45, 56)):
+    # the high sun, top right, with a soft halo
+    for k, a in ((4.0, 16), (2.9, 26), (2.0, 40), (1.4, 58)):
         d.ellipse(S(SUN_X - SUN_R * k, SUN_Y - SUN_R * k,
                     SUN_X + SUN_R * k, SUN_Y + SUN_R * k), fill=SUN + (a,))
     d.ellipse(S(SUN_X - SUN_R, SUN_Y - SUN_R, SUN_X + SUN_R, SUN_Y + SUN_R), fill=SUN)
-    d.ellipse(S(SUN_X - SUN_R * 0.62, SUN_Y - SUN_R * 0.62,
-                SUN_X + SUN_R * 0.62, SUN_Y + SUN_R * 0.62), fill=SUN_D)
+    d.ellipse(S(SUN_X - SUN_R * 0.6, SUN_Y - SUN_R * 0.6,
+                SUN_X + SUN_R * 0.6, SUN_Y + SUN_R * 0.6), fill=SUN_D)
 
-    # soft pink dawn clouds
+    # warm cream clouds
     random.seed(41)
-    for (cx, cy, sc) in ((700, 300, 1.0), (250, 520, 0.8), (860, 640, 0.9), (150, 200, 0.7)):
+    for (cx, cy, sc) in ((560, 300, 1.0), (200, 560, 0.82), (900, 640, 0.9), (300, 200, 0.66)):
         for (dx, dy, rx, ry) in ((0, 0, 130, 30), (-92, 12, 88, 22), (98, 10, 82, 20),
                                  (18, -22, 74, 26)):
             d.ellipse(S(cx + dx * sc - rx * sc, cy + dy * sc - ry * sc,
                         cx + dx * sc + rx * sc, cy + dy * sc + ry * sc),
-                      fill=(255, 214, 198, 120))
+                      fill=(255, 240, 214, 130))
     return im.resize((W, H), Image.LANCZOS).convert("RGBA")
 
 
@@ -153,93 +165,80 @@ def bg_fg():
     im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im, "RGBA")
 
-    # lilac hills behind the far bank
-    d.ellipse(S(-280, HORIZON - 230, 620, HORIZON + 260), fill=HILL1)
-    d.ellipse(S(430, HORIZON - 180, 1400, HORIZON + 260), fill=HILL2)
+    # far tree line
+    d.ellipse(S(-320, HORIZON - 250, 520, HORIZON + 240), fill=HILL1)
+    d.ellipse(S(380, HORIZON - 210, 1420, HORIZON + 240), fill=HILL2)
+    d.ellipse(S(700, HORIZON - 150, 1160, HORIZON + 200), fill=HILL1)
 
-    # the far bank: a brown strip with a lit top edge
-    d.rectangle(S(0, HORIZON - 24, W, WATER_TOP + 8), fill=BANK)
-    d.rectangle(S(0, HORIZON - 24, W, HORIZON - 6), fill=BANK_HI)
-    d.rectangle(S(0, WATER_TOP - 12, W, WATER_TOP + 8), fill=BANK_D)
-    random.seed(17)
-    for k in range(60):                      # grass tufts on the bank
-        gx = random.randint(0, W)
-        gy = random.randint(HORIZON - 4, WATER_TOP - 12)
-        s = random.uniform(0.6, 1.2)
-        c = BANK_D if k % 3 else BANK_HI
-        for j in (-1, 0, 1):
-            d.line(S(gx + j * 8 * s, gy, gx + j * 12 * s, gy - 30 * s), fill=c,
-                   width=int(6 * SS))
-
-    # the pond — a gradient that mirrors the dawn sky
-    steps = 120
+    # the yard floor: a lit band at the horizon darkening toward the viewer
+    steps = 90
     for k in range(steps):
         q = k / (steps - 1.0)
-        y0 = WATER_TOP + (H - WATER_TOP) * k / steps
-        y1 = WATER_TOP + (H - WATER_TOP) * (k + 1) / steps + 1
-        if q < 0.45:
-            c = mix(WATER_FAR, WATER_MID, q / 0.45)
+        y0 = HORIZON + (H - HORIZON) * k / steps
+        y1 = HORIZON + (H - HORIZON) * (k + 1) / steps + 1
+        if q < 0.42:
+            c = mix(GROUND_HI, GROUND, q / 0.42)
         else:
-            c = mix(WATER_MID, WATER_DEEP, (q - 0.45) / 0.55)
+            c = mix(GROUND, GROUND_D, (q - 0.42) / 0.58)
         d.rectangle(S(0, y0, W, y1), fill=c)
+    d.rectangle(S(0, HORIZON - 10, W, HORIZON + 6), fill=(244, 218, 168))
 
-    # the sun's reflection: broken glints down the pond, wider and fainter with depth
-    gl = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(gl, "RGBA")
-    random.seed(3)
+    # the big tamarind tree on the left
+    d.polygon(S(74, HORIZON + 20, 150, HORIZON + 20, 132, 620, 100, 620), fill=TRUNK)
+    d.polygon(S(74, HORIZON + 20, 104, HORIZON + 20, 112, 640, 100, 640), fill=dk(TRUNK, 0.78))
+    random.seed(7)
+    for (cx, cy, rx, ry) in ((150, 560, 250, 150), (30, 640, 190, 120), (300, 640, 170, 110),
+                             (110, 470, 200, 120), (240, 500, 150, 96)):
+        d.ellipse(S(cx - rx, cy - ry, cx + rx, cy + ry), fill=LEAF_D)
+    for (cx, cy, rx, ry) in ((140, 520, 210, 120), (30, 600, 160, 100), (280, 600, 150, 92),
+                             (100, 440, 170, 100)):
+        d.ellipse(S(cx - rx, cy - ry, cx + rx, cy + ry), fill=LEAF)
+
+    # the thatched work shed on the right, behind the yard line
+    d.polygon(S(742, HORIZON + 6, 760, 880, 1080, 840, 1080, HORIZON + 6), fill=(214, 178, 126))
+    d.polygon(S(722, 890, 1080, 846, 1080, 772, 780, 812), fill=(196, 158, 104))
+    d.polygon(S(722, 890, 1080, 846, 1080, 826, 726, 872), fill=(166, 132, 86))
+    for x in (790, 930, 1050):
+        d.rectangle(S(x, 880, x + 16, HORIZON + 8), fill=(150, 110, 70))
+    d.rectangle(S(860, 960, 1000, HORIZON + 6), fill=(122, 88, 56))   # the dark doorway
+
+    # a clay water pot by the shed
+    d.ellipse(S(672, HORIZON - 66, 792, HORIZON + 62), fill=POT)
+    d.ellipse(S(690, HORIZON - 66, 774, HORIZON - 12), fill=POT_D)
+    d.ellipse(S(700, HORIZON - 78, 764, HORIZON - 44), fill=(150, 84, 60))
+
+    # stacked planks on the right of the yard
+    for k in range(4):
+        y = 1060 + k * 30
+        d.rounded_rectangle(S(820, y, 1046, y + 24), radius=6, fill=mix(BARK, BARK_L, 0.3 + 0.15 * k))
+        d.rectangle(S(820, y + 18, 1046, y + 24), fill=BARK_D)
+
+    # sawdust, wood chips, pebbles and grass on the yard floor
+    random.seed(19)
     for k in range(150):
-        q = k / 149.0
-        yy = WATER_TOP + 10 + q * 740
-        cxx = SUN_X + random.uniform(-30, 30) * (0.6 + q)
-        rx = (26 + 110 * q) * random.uniform(0.65, 1.0)
-        a = int((60 - 34 * q) * random.uniform(0.6, 1.0))
-        gd.rounded_rectangle(S(cxx - rx, yy, cxx + rx, yy + random.uniform(6, 13)),
-                             radius=4, fill=(255, 246, 224, a))
-    im.alpha_composite(gl)
-
-    # lily pads
-    for (px, py, pr) in ((150, 1268, 62), (232, 1310, 46), (944, 1300, 56),
-                         (1010, 1352, 44), (92, 1600, 54), (980, 1760, 66),
-                         (120, 1830, 50), (900, 1860, 44)):
-        d.ellipse(S(px - pr, py - pr * 0.42, px + pr, py + pr * 0.42), fill=PAD)
-        d.ellipse(S(px - pr * 0.9, py - pr * 0.38, px + pr * 0.9, py + pr * 0.38),
-                  fill=PAD_L)
-        d.pieslice(S(px - pr, py - pr * 0.42, px + pr, py + pr * 0.42),
-                   300, 350, fill=(0, 0, 0, 0))
-
-    # two lotus flowers
-    for (lx, ly, ls) in ((150, 1258, 1.0), (944, 1290, 0.86)):
-        for j in range(5):
-            a = math.pi * (0.18 + 0.16 * j)
-            ex = lx + math.cos(a) * 34 * ls
-            ey = ly - math.sin(a) * 40 * ls
-            d.ellipse(S(ex - 20 * ls, ey - 26 * ls, ex + 20 * ls, ey + 22 * ls),
-                      fill=LOTUS)
-        d.ellipse(S(lx - 16 * ls, ly - 30 * ls, lx + 16 * ls, ly - 4 * ls), fill=LOTUS_C)
-
-    # reeds along the far bank
-    random.seed(9)
-    for k in range(46):
-        rx = random.randint(-20, W + 20)
-        rh = random.uniform(70, 190)
-        c = REED if k % 3 else REED_L
-        d.line(S(rx, WATER_TOP + 6, rx + random.uniform(-26, 26), WATER_TOP - rh),
-               fill=c, width=int(8 * SS))
-        if k % 5 == 0:
-            d.ellipse(S(rx - 12, WATER_TOP - rh - 40, rx + 12, WATER_TOP - rh - 6),
-                      fill=REED_L)
-
-    # tall foreground reeds in the two bottom corners
-    random.seed(5)
-    for (rx0, side) in ((0, 1), (W, -1)):
-        for k in range(7):
-            rx = rx0 + side * random.uniform(10, 150)
-            rh = random.uniform(260, 470)
-            d.line(S(rx, H + 20, rx + side * random.uniform(10, 70), H - rh),
-                   fill=REED, width=int(11 * SS))
-            d.ellipse(S(rx + side * 30 - 14, H - rh - 46, rx + side * 30 + 14, H - rh - 4),
-                      fill=REED_L)
-
+        x = random.randint(0, W)
+        y = random.randint(HORIZON + 20, H)
+        if y < HORIZON + 120:
+            continue
+        r = random.uniform(2, 7)
+        d.ellipse(S(x - r, y - r * 0.6, x + r, y + r * 0.6),
+                  fill=(250, 236, 196) if k % 3 else (162, 126, 80))
+    random.seed(23)
+    for k in range(46):                       # wood chips
+        x = random.randint(60, W - 60)
+        y = random.randint(1180, H - 60)
+        a = random.uniform(-0.7, 0.7)
+        L = random.uniform(16, 40)
+        d.line(S(x, y, x + math.cos(a) * L, y + math.sin(a) * L * 0.5),
+               fill=(236, 200, 140) if k % 2 else (188, 146, 92), width=int(7 * SS))
+    for k in range(60):                       # grass tufts along the very bottom and the sides
+        gx = random.choice([random.randint(0, 120), random.randint(W - 130, W),
+                            random.randint(0, W)])
+        gy = random.randint(H - 90, H)
+        s = random.uniform(0.6, 1.2)
+        for j in (-1, 0, 1):
+            d.line(S(gx + j * 8 * s, gy, gx + j * 13 * s, gy - 34 * s),
+                   fill=(126, 156, 92) if k % 3 else (98, 128, 74), width=int(6 * SS))
     return im.resize((W, H), Image.LANCZOS).convert("RGBA")
 
 
@@ -248,9 +247,59 @@ BG_FG = bg_fg()
 
 
 # ----------------------------------------------------------------- sprites
-def _fish_parts(scale, col, col_d, col_l, fin, wag=0.0, mouth=0.0, dead=False):
-    """One fish, side view facing right.  Local box 470 x 270 at scale 1."""
-    w, h = int(FISH_W * scale), int(FISH_H * scale)
+_HALF_CACHE = {}
+
+
+def half_sprite(w, h, top=True):
+    """one half of the split log; the inner edge is fresh pale cut wood"""
+    key = (w, h, top)
+    if key in _HALF_CACHE:
+        return _HALF_CACHE[key]
+    im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im, "RGBA")
+    d.rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), radius=26 * SS, fill=BARK)
+    if top:
+        d.rounded_rectangle((16 * SS, 8 * SS, w * SS - 16 * SS, 34 * SS), radius=14 * SS, fill=BARK_L)
+        d.rectangle((0, h * SS - 20 * SS, w * SS, h * SS), fill=CUT)        # the cut face
+        d.rectangle((0, h * SS - 20 * SS, w * SS, h * SS - 14 * SS), fill=CUT_D)
+    else:
+        d.rounded_rectangle((16 * SS, h * SS - 34 * SS, w * SS - 16 * SS, h * SS - 8 * SS),
+                            radius=14 * SS, fill=BARK_D)
+        d.rectangle((0, 0, w * SS, 20 * SS), fill=CUT)
+        d.rectangle((0, 14 * SS, w * SS, 20 * SS), fill=CUT_D)
+    random.seed(11 if top else 29)
+    for k in range(30):                        # bark strokes
+        x = random.randint(0, w - 90)
+        y = random.randint(26, h - 30)
+        d.line(S(x, y, x + random.randint(30, 90), y + random.randint(-5, 5)),
+               fill=BARK_D, width=int(5 * SS))
+    spr = im.resize((w, h), Image.LANCZOS)
+    _HALF_CACHE[key] = spr
+    return spr
+
+
+_WEDGE = None
+
+
+def wedge_sprite():
+    """a wooden wedge, 74 x 130 at scale 1"""
+    global _WEDGE
+    if _WEDGE is None:
+        w, h = 74, 130
+        im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im, "RGBA")
+        d.polygon(S(0, 0, 74, 0, 56, 130, 20, 130), fill=WEDGE)
+        d.polygon(S(0, 0, 20, 0, 30, 130, 20, 130), fill=WEDGE_D)
+        d.polygon(S(26, 8, 68, 8, 54, 124, 32, 124), fill=mix(WEDGE, (255, 240, 200), 0.5))
+        d.line(S(28, 34, 62, 34), fill=WEDGE_D, width=int(4 * SS))
+        d.line(S(0, 2, 74, 2), fill=WEDGE_D, width=int(6 * SS))
+        _WEDGE = im.resize((w, h), Image.LANCZOS)
+    return _WEDGE
+
+
+def _monkey_parts(scale, arm=0.0, arm2=None, mouth=0.0, happy=False):
+    """A sitting monkey, three-quarter view, facing right.  Box 300 x 360."""
+    w, h = int(300 * scale), int(360 * scale)
     im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     k = SS * scale
@@ -261,54 +310,65 @@ def _fish_parts(scale, col, col_d, col_l, fin, wag=0.0, mouth=0.0, dead=False):
     def P(pts, c):
         d.polygon([(x * k, y * k) for (x, y) in pts], fill=c)
 
-    def K(*v):
-        return tuple(x * k for x in v)
-
-    # ---- tail (swings with wag) ----
-    ty = 140 + 54 * wag
-    P([(160, 92), (16, ty - 106), (68, ty), (16, ty + 106), (160, 188)], fin)
-    P([(152, 114), (44, ty - 62), (88, ty), (44, ty + 62), (152, 166)], col_d)
-
-    # ---- fins ----
-    P([(196, 44), (262, 4 - 12 * wag), (332, 46)], fin)
-    P([(250, 228), (302, 258 + 10 * wag), (340, 226)], fin)
-
-    # ---- body ----
-    E((112, 18, 462, 258), col, out=col_d, wd=4)
-    E((150, 44, 430, 132), col_d)          # back band
-    E((166, 150, 430, 254), col_l)         # belly
-    # ---- gill ----
-    d.arc(K(340, 52, 430, 228), 300, 52, fill=col_d, width=int(6 * k))
-    # ---- eye ----
-    if dead:
-        d.line(K(380, 82, 412, 114), fill=DARK, width=int(8 * k))
-        d.line(K(412, 82, 380, 114), fill=DARK, width=int(8 * k))
+    # feet
+    E((84, 300, 168, 358), MONKEY_D)
+    E((166, 300, 250, 358), MONKEY_D)
+    # body + belly
+    E((78, 138, 240, 314), MONKEY)
+    E((116, 186, 210, 300), MONKEY_L)
+    # ears, head, face
+    E((58, 76, 112, 132), MONKEY)
+    E((208, 76, 262, 132), MONKEY)
+    E((98, 38, 224, 164), MONKEY)
+    E((130, 74, 200, 150), MONKEY_L)
+    P([(146, 30), (160, 2), (176, 32)], MONKEY_D)          # tuft
+    # eyes
+    if happy:
+        d.arc([128 * k, 88 * k, 158 * k, 118 * k], 200, 340, fill=DARK, width=int(7 * k))
+        d.arc([172 * k, 88 * k, 202 * k, 118 * k], 200, 340, fill=DARK, width=int(7 * k))
     else:
-        E((378, 80, 414, 116), WHITE)
-        E((390, 92, 408, 110), DARK)
-        E((394, 95, 401, 102), WHITE)
-    # ---- mouth ----
+        E((134, 90, 152, 110), DARK)
+        E((176, 90, 194, 110), DARK)
+        E((138, 93, 145, 100), WHITE)
+        E((180, 93, 187, 100), WHITE)
+    # mouth
     if mouth > 0.05:
-        P([(462, 130), (462, 132 + 46 * mouth), (414, 132 + 23 * mouth)], (86, 38, 50))
+        E((146, 110, 190, 110 + 34 * mouth), (118, 40, 44))
     else:
-        d.line(K(462, 148, 436, 152), fill=col_d, width=int(5 * k))
+        d.arc([146 * k, 110 * k, 190 * k, 140 * k], 20, 160, fill=MONKEY_D, width=int(6 * k))
+
+    # arms: the LEFT arm hangs (a small swing), the RIGHT arm reaches out to the right
+    a2 = arm if arm2 is None else arm2
+    for (sh, hx, hy) in (((104, 176), 104 - 30 * arm, 176 + 78 - 20 * arm),
+                         ((214, 176), 214 + 132 * a2, 176 + 76 - 126 * a2)):
+        d.line([sh[0] * k, sh[1] * k, hx * k, hy * k], fill=MONKEY, width=int(30 * k))
+        E((hx - 17, hy - 17, hx + 17, hy + 17), MONKEY_L)
     return im.resize((w, h), Image.LANCZOS)
 
 
-def draw_fish(img, x, y, pal, scale=FISH_SCALE, wag=0.0, mouth=0.0, dead=False,
-              alpha=1.0, rot=0.0):
-    spr = _fish_parts(scale, *pal, wag=wag, mouth=mouth, dead=dead)
-    if rot:
-        spr = spr.rotate(rot, resample=Image.BICUBIC, expand=True)
-    if alpha < 0.99:
-        spr.putalpha(spr.getchannel("A").point(lambda v: int(v * alpha)))
-    blit(img, spr, x, y)
+def draw_monkey(img, cx, bottom, scale=0.62, arm=0.0, arm2=None, mouth=0.0,
+                happy=False, flip=False):
+    spr = _monkey_parts(scale, arm, arm2, mouth, happy)
+    if flip:
+        spr = spr.transpose(Image.FLIP_LEFT_RIGHT)
+    blit(img, spr, cx, bottom - spr.height / 2)
     return spr
 
 
-def _fisher_parts(scale, arm=0.0, walk=0.0):
-    """A village fisherman silhouette.  Box 200 x 320, feet on the bottom edge."""
-    w, h = int(200 * scale), int(320 * scale)
+def draw_tail(img, p0, p1, p2, w=30, col=MONKEY):
+    """a tail as a tapered chain of discs along a quadratic bezier"""
+    d = ImageDraw.Draw(img, "RGBA")
+    for i in range(26):
+        u = i / 25.0
+        x = (1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0]
+        y = (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]
+        r = w / 2 * (1.0 - 0.45 * u)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+
+
+def _carpenter_parts(scale, arm=0.0, walk=0.0, saw=0.0):
+    """A village carpenter with a hand saw.  Box 240 x 420, feet on the bottom."""
+    w, h = int(240 * scale), int(420 * scale)
     im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     k = SS * scale
@@ -319,133 +379,113 @@ def _fisher_parts(scale, arm=0.0, walk=0.0):
     def P(pts, c):
         d.polygon([(x * k, y * k) for (x, y) in pts], fill=c)
 
-    sw = 9 * walk
-    P([(72 + sw, 206), (100 + sw, 206), (98 + sw, 320), (70 + sw, 320)], FISHER_COL)
-    P([(102 - sw, 206), (130 - sw, 206), (132 - sw, 320), (104 - sw, 320)], FISHER_COL)
-    P([(64, 108), (136, 108), (146, 216), (54, 216)], FISHER_COL)
-    P([(64, 108), (136, 108), (132, 126), (68, 126)], FISHER_L)
-    # the arm — arm=0 hangs down, arm=1 points out to the right
-    ax = 126 + 86 * arm
-    ay = 150 - 44 * arm
-    d.line(S(122, 130, ax, ay), fill=FISHER_COL, width=int(18 * SS))
-    E((ax - 14, ay - 14, ax + 14, ay + 14), FISHER_COL)
-    # head and head-cloth
-    E((70, 34, 130, 100), FISHER_COL)
-    P([(66, 56), (100, 20), (134, 56), (128, 64), (72, 64)], FISHER_L)
+    sw = 16 * walk
+    # legs + dhoti
+    P([(78 + sw, 300), (112 + sw, 300), (110 + sw, 418), (74 + sw, 418)], SKIN)
+    P([(126 - sw, 300), (160 - sw, 300), (164 - sw, 418), (128 - sw, 418)], SKIN)
+    P([(70, 236), (170, 236), (176, 330), (64, 330)], DHOTI)
+    P([(70, 236), (170, 236), (168, 252), (72, 252)], dk(DHOTI, 0.86))
+    # torso
+    P([(72, 118), (170, 118), (178, 244), (64, 244)], SHIRT)
+    P([(64, 232), (178, 232), (178, 246), (64, 246)], SHIRT_D)
+    # head + turban
+    E((88, 40, 152, 108), SKIN)
+    P([(78, 56), (120, 12), (164, 56), (156, 66), (88, 66)], TURBAN)
+    P([(150, 30), (186, 16), (188, 40), (154, 48)], TURBAN)
+    E((112, 68, 124, 80), DARK)
+    E((134, 68, 146, 80), DARK)
+    d.line([100 * k, 92 * k, 140 * k, 92 * k], fill=dk(SKIN, 0.6), width=int(5 * k))
+    # the arm and the saw
+    ax = 150 + 60 * arm
+    ay = 170 + 40 * arm
+    d.line([140 * k, 140 * k, ax * k, ay * k], fill=SHIRT, width=int(26 * k))
+    E((ax - 15, ay - 15, ax + 15, ay + 15), SKIN)
+    sx = ax + 74 + 48 * saw
+    sy = ay + 46
+    P([(ax + 6, ay - 22), (sx + 96, sy - 34), (sx + 104, sy + 18), (ax + 6, ay + 22)], SAW)
+    P([(ax + 6, ay + 8), (sx + 100, sy + 4), (sx + 104, sy + 20), (ax + 6, ay + 24)], SAW_D)
+    for j in range(6):                       # the saw teeth
+        P([(sx + 8 + j * 15, sy + 16), (sx + 16 + j * 15, sy + 16), (sx + 12 + j * 15, sy + 30)], SAW_D)
+    E((ax - 8, ay - 26, ax + 26, ay + 2), (150, 96, 56))
     return im.resize((w, h), Image.LANCZOS)
 
 
-def draw_fisher(img, x, foot, scale=0.84, arm=0.0, walk=0.0, alpha=1.0):
-    spr = _fisher_parts(scale, arm, walk)
-    if alpha < 0.99:
-        spr.putalpha(spr.getchannel("A").point(lambda v: int(v * alpha)))
-    blit(img, spr, x, foot - spr.height / 2)
+def draw_carpenter(img, cx, foot, scale=0.78, arm=0.0, walk=0.0, saw=0.0):
+    spr = _carpenter_parts(scale, arm, walk, saw)
+    blit(img, spr, cx, foot - spr.height / 2)
     return spr
 
 
-NET_RX, NET_RY = 330, 300
-
-
-def net_sprite(alpha=255):
-    """a fishing net: a mesh inside an oval, with a rope rim"""
-    w, h = NET_RX * 2, NET_RY * 2
-    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    step = 44
-    for i in range(-h, w + h, step):
-        d.line((i, 0, i + h, h), fill=NET_C + (alpha,), width=5)
-        d.line((i, 0, i - h, h), fill=NET_C + (alpha,), width=5)
-    m = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(m).ellipse((0, 0, w - 1, h - 1), fill=255)
-    lay.putalpha(ImageChops.multiply(lay.getchannel("A"), m))
-    d2 = ImageDraw.Draw(lay, "RGBA")
-    d2.ellipse((0, 0, w - 1, h - 1), outline=ROPE + (alpha,), width=13)
-    return lay
-
-
-NET = net_sprite()
-
-
 # ------------------------------------------------------------ moving bits
-CLOUDS = [(60, 380, 1.0), (560, 250, 0.86), (900, 500, 0.92)]
+CLOUDS = [(70, 300, 1.0), (560, 210, 0.84), (940, 470, 0.9)]
 
 
 def draw_clouds(img, t):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     for (x0, y, sc) in CLOUDS:
-        x = (x0 + t * 11) % (W + 460) - 230
+        x = (x0 + t * 12) % (W + 460) - 230
         for (dx, dy, rx, ry) in [(0, 0, 120, 30), (-90, 12, 84, 22), (94, 10, 80, 20),
                                  (18, -22, 70, 24)]:
             d.ellipse((x + dx * sc - rx * sc, y + dy * sc - ry * sc,
                        x + dx * sc + rx * sc, y + dy * sc + ry * sc),
-                      fill=(255, 226, 214, 70))
+                      fill=(255, 244, 220, 78))
     img.alpha_composite(lay)
 
 
 def birds(img, t):
     d = ImageDraw.Draw(img, "RGBA")
     for k in range(3):
-        x = (140 + k * 150 + t * 30) % (W + 300) - 150
-        y = 560 + k * 52 + 10 * math.sin(t * 1.4 + k)
+        x = (160 + k * 150 + t * 26) % (W + 300) - 150
+        y = 500 + k * 46 + 10 * math.sin(t * 1.4 + k)
         s = 15 + k * 3
-        d.line((x - s, y, x, y - s * 0.7), fill=(74, 66, 110, 170), width=4)
-        d.line((x, y - s * 0.7, x + s, y), fill=(74, 66, 110, 170), width=4)
+        d.line((x - s, y, x, y - s * 0.7), fill=(70, 76, 90, 160), width=4)
+        d.line((x, y - s * 0.7, x + s, y), fill=(70, 76, 90, 160), width=4)
 
 
 def sun_glow(img, t):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay, "RGBA")
-    a = int(26 + 16 * (0.5 + 0.5 * math.sin(t * 1.1)))
+    a = int(24 + 14 * (0.5 + 0.5 * math.sin(t * 1.1)))
     d.ellipse((SUN_X - SUN_R * 2.2, SUN_Y - SUN_R * 2.2,
                SUN_X + SUN_R * 2.2, SUN_Y + SUN_R * 2.2), fill=SUN + (a,))
     img.alpha_composite(lay)
 
 
-def shimmer(img, t):
-    """short light glints drifting across the pond"""
+def motes(img, t):
+    """sawdust drifting in the sunlight"""
     d = ImageDraw.Draw(img, "RGBA")
-    for k in range(22):
-        p = (t * 0.16 + k * 0.137) % 1.0
-        y = WATER_TOP + 60 + ((k * 71) % 640)
-        x = (k * 173 + p * 260) % (W + 200) - 100
-        ww = 26 + (k % 5) * 10
-        a = int(90 * math.sin(math.pi * p))
-        if a > 4:
-            d.rounded_rectangle((x - ww, y - 4, x + ww, y + 4), radius=4,
-                                fill=GLINT + (a,))
-
-
-def ripples(img, t):
-    """two slow sets of expanding rings on the pond"""
-    d = ImageDraw.Draw(img, "RGBA")
-    for (cx, cy, per, ph) in ((250, 1500, 3.4, 0.0), (860, 1680, 4.0, 1.6)):
-        p = ((t + ph) % per) / per
-        rx = 30 + p * 190
-        ry = rx * 0.30
-        a = int(150 * (1 - p))
+    for k in range(26):
+        p = (t * 0.12 + k * 0.137) % 1.0
+        x = (k * 191 + p * 180) % (W + 120) - 60
+        y = 980 + ((k * 83) % 620) - 90 * p
+        r = 3 + (k % 3)
+        a = int(110 * math.sin(math.pi * p))
         if a > 6:
-            d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry),
-                      outline=(255, 242, 224, a), width=5)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=GLINT + (a,))
 
 
-def bubbles(img, sources, t, live=True):
-    if not live:
-        return
+def leaf_fall(img, t):
     d = ImageDraw.Draw(img, "RGBA")
-    for (sx, sy, ph) in sources:
-        for k in range(3):
-            p = (t * 0.62 + ph + k * 0.34) % 1.0
-            x = sx + 20 * math.sin(p * 6.0 + ph)
-            y = sy - p * 150
-            r = 5 + 7 * p
-            a = int(165 * (1 - p))
-            if a > 8:
-                d.ellipse((x - r, y - r, x + r, y + r),
-                          outline=(244, 250, 255, a), width=3)
+    for k in range(3):
+        p = (t * 0.11 + k * 0.33) % 1.0
+        x = 220 + k * 210 + 60 * math.sin(p * 9.0 + k)
+        y = 640 + p * 620
+        a = int(190 * math.sin(math.pi * p))
+        if a > 8:
+            ang = p * 7.0 + k
+            dx, dy = 16 * math.cos(ang), 16 * math.sin(ang)
+            d.polygon([(x - dx, y - dy), (x + 6, y - 14), (x + dx, y + dy), (x - 6, y + 14)],
+                      fill=(120, 164, 96, a))
 
 
-VEIL = Image.new("RGBA", (W, H), (44, 30, 58, 200))
+def log_shake(t):
+    """a tiny shake after the split snaps shut"""
+    for bt in (BEAT_T[2][0] + 1.70, BEAT_T[2][0] + 2.60):
+        dd = t - bt
+        if 0 <= dd < 0.30:
+            return math.sin(dd * 60.0) * 7 * (1 - dd / 0.30)
+    return 0.0
 
 
 def camera(img, t):
@@ -475,13 +515,13 @@ def line_layer(lines, size=72):
 
 
 TEXT = {
-    "b1": ["நாளை மீனவன் வருவான்!", "யார் தப்பிப்பார்?"],
-    "b2": ["நாளை காலை", "வலை வீசுவோம் என்றனர்"],
-    "b3": ["இன்றே போனவன் தப்பினான்", "தயங்கியவன் வலையில் சிக்கினான்"],
-    "b4": ["வருமுன் காப்பதே", "அறிவு!"],
+    "b1": ["ஆப்பை இழுத்த குரங்கு!", "என்ன ஆச்சு தெரியுமா?"],
+    "b2": ["தச்சன் மரத்தை பாதி அறுத்தான்", "ஆப்பு வைத்து சாப்பிடப் போனான்"],
+    "b3": ["ஆப்பு வெளியே — பிளவு மூடியது!", "குரங்கின் வால் சிக்கியது"],
+    "b4": ["தேவையில்லாத வேலையில்", "தலை வைக்காதே!"],
 }
-END_CREAM = (255, 246, 224)
-END_STROKE = (20, 12, 32)
+END_CREAM = (255, 248, 226)
+END_STROKE = (26, 18, 12)
 END_ACCENT = (255, 226, 140)
 
 
@@ -495,16 +535,48 @@ E1 = end_layer(["New Shorts daily on YouTube"], 62, END_CREAM)
 E2 = end_layer(["@bossbaby449"], 62, END_ACCENT)
 E3 = end_layer(["Follow on Instagram"], 52, END_CREAM)
 E4 = end_layer(["@bossbaby25567"], 58, END_ACCENT)
-E5 = end_layer(["தினமும் புதிய கதைகள்"], 54, (232, 220, 255), path=base.TAM_B)
+E5 = end_layer(["தினமும் புதிய கதைகள்"], 54, (238, 226, 200), path=base.TAM_B)
 
 L1 = hook_layer(TEXT["b1"], 92)
 L2 = line_layer(TEXT["b2"], 72)
 L3 = line_layer(TEXT["b3"], 70)
 L4 = line_layer(TEXT["b4"], 92)
 
-BUB_A = [(AX + 130, AY - 40, 0.0)]
-BUB_B = [(BX + 130, BY - 40, 1.4)]
-BUB_C = [(CX + 130, CY - 40, 2.6)]
+POP = base.layer_from_lines(["கீ கீ!"], base.TAM_B, 84, (255, 236, 150),
+                            stroke=11, stroke_fill=STROKE)
+
+VEIL = Image.new("RGBA", (W, H), (34, 24, 16, 196))
+
+
+def draw_log(img, gap, shake=0.0, wedge_lift=None, wedge_rot=0.0, wedge_alpha=1.0,
+             wedge_dx=0.0):
+    """the two halves of the log (gap px apart) and the wedge in the gap"""
+    w = LOG_X1 - LOG_X0
+    up = half_sprite(w, HALF, True)
+    lo = half_sprite(w, HALF, False)
+    y_up = CY - HALF - gap / 2.0 + shake
+    y_lo = CY + gap / 2.0 + shake
+    blit_tl(img, up, LOG_X0, y_up)
+    blit_tl(img, lo, LOG_X0, y_lo)
+    if wedge_lift is not None:
+        ws = wedge_sprite()
+        if wedge_rot:
+            ws = ws.rotate(wedge_rot, resample=Image.BICUBIC, expand=True)
+        if wedge_alpha < 0.99:
+            ws = ws.copy()
+            ws.putalpha(ws.getchannel("A").point(lambda v: int(v * wedge_alpha)))
+        blit(img, ws, WEDGE_X + wedge_dx, CY - wedge_lift + shake)
+    return y_up
+
+
+def trestles(img, shake=0.0):
+    d = ImageDraw.Draw(img, "RGBA")
+    for cx in (300, 800):
+        for sgn in (-1, 1):
+            d.line((cx, CY + HALF + 26 + shake, cx + sgn * 74, GROUND_Y), fill=BARK_D,
+                   width=22)
+        d.line((cx - 60, GROUND_Y - 46, cx + 60, GROUND_Y - 46), fill=BARK, width=18)
+        d.line((cx - 90, GROUND_Y + 4, cx + 90, GROUND_Y + 4), fill=dk(BARK_D, 0.85), width=12)
 
 
 def frame(i):
@@ -514,121 +586,131 @@ def frame(i):
     birds(img, t)
     sun_glow(img, t)
     img.alpha_composite(BG_FG)
-    shimmer(img, t)
-    ripples(img, t)
+    motes(img, t)
+    leaf_fall(img, t)
+
+    sh = log_shake(t)
 
     if t < BEAT_T[1][0]:                       # ---------- 1 hook
-        p = t / BEAT_T[1][0]
-        for (bx, by, pal, ph) in ((AX, AY, FISH_A, 0.0), (BX, BY, FISH_B, 1.7),
-                                  (CX, CY, FISH_C, 3.1)):
-            x = bx + 96 * p + 16 * math.sin(t * 1.6 + ph)
-            y = by + 12 * math.sin(t * 2.2 + ph)
-            draw_fish(img, x, y, pal, wag=math.sin(t * 7.0 + ph), mouth=0.45)
-            bubbles(img, [(x + 130, y - 40, ph)], t)
+        gap = GAP_OPEN
+        m_top = CY - HALF - gap / 2.0
+        trestles(img, sh)
+        draw_log(img, gap, sh, wedge_lift=0.0)
+        # the tail hangs down the face of the log and lies in the open split
+        draw_tail(img, (TAIL_X - 15, m_top - 64), (TAIL_X + 92, CY - 140),
+                  (TAIL_X, CY + 6), w=32)
+        draw_monkey(img, TAIL_X - 46, m_top + 10, 0.62,
+                    arm=0.10, arm2=0.28 + 0.06 * math.sin(t * 3.0), mouth=0.30)
         img = camera(img, t)
         base.centered(img, L1, TEXT_AT)        # frame 0 is the thumbnail: no fade
 
     elif t < BEAT_T[2][0]:                     # ---------- 2 setup
         tl = t - BEAT_T[1][0]
-        q = base.ease_out(min(1.0, tl / 1.3))
-        walk = (1 - q) * math.sin(tl * 13.0)
-        draw_fisher(img, 1200 + (770 - 1200) * q, FISHER_FOOT, scale=0.86,
-                    arm=0.0, walk=walk)
-        draw_fisher(img, 1330 + (910 - 1330) * q, FISHER_FOOT + 10, scale=0.82,
-                    arm=0.9 if tl > 1.6 else 0.0, walk=-walk)
-        # the three fish bob up, listening
-        for (bx, by, pal, ph) in ((AX, AY, FISH_A, 0.0), (BX, BY, FISH_B, 1.7),
-                                  (CX, CY, FISH_C, 3.1)):
-            x = bx + 40 + 14 * math.sin(tl * 1.8 + ph)
-            y = by - 22 * base.ease_out(min(1.0, tl / 1.2)) + 10 * math.sin(tl * 2.4 + ph)
-            draw_fish(img, x, y, pal, wag=0.55 * math.sin(tl * 5.0 + ph), mouth=0.6)
-            bubbles(img, [(x + 130, y - 40, ph)], t)
+        gap = GAP_OPEN
+        m_top = CY - HALF - gap / 2.0
+        trestles(img, sh)
+        draw_log(img, gap, sh, wedge_lift=0.0)
+        draw_tail(img, (TAIL_X - 15, m_top - 64), (TAIL_X + 92, CY - 140),
+                  (TAIL_X, CY + 6), w=32)
+        # the monkey watches, leaning to peek at the wedge
+        draw_monkey(img, TAIL_X - 46 + 8 * math.sin(tl * 1.2), m_top + 10, 0.62,
+                    arm=0.08, arm2=0.42 + 0.10 * math.sin(tl * 2.0), mouth=0.16)
+
+        # the carpenter saws at the right end, then walks off to the right
+        if tl < 2.70:
+            saw = math.sin(tl * 9.0)
+            draw_carpenter(img, 900, GROUND_Y - 4, 0.80,
+                           arm=0.30 + 0.16 * saw, walk=0.0, saw=saw)
+        else:
+            q = base.ease_out(min(1.0, (tl - 2.70) / 1.9))
+            draw_carpenter(img, 900 + 440 * q, GROUND_Y - 4, 0.80,
+                           arm=0.05, walk=math.sin(tl * 13.0) * (1 - q), saw=0.0)
         img = base.fade_in(camera(img, t), tl)
         base.beat_text(img, L2, TEXT_AT + 10, tl)
 
     elif t < BEAT_T[3][0]:                     # ---------- 3 turn
         tl = t - BEAT_T[2][0]
-        # the fishermen haul the net in from the bank
-        draw_fisher(img, 770, FISHER_FOOT, scale=0.86, arm=0.55)
-        draw_fisher(img, 910, FISHER_FOOT + 10, scale=0.82, arm=0.75)
-
-        # --- fish A (முன்யோசனை) has already gone: darts off to the left
-        if tl < 1.05:
-            qa = ease_in(tl / 1.05)
-            draw_fish(img, AX - 700 * qa, AY, FISH_A, wag=math.sin(tl * 16.0),
-                      mouth=0.3)
-
-        # --- the net drops in, then lifts away with fish C in it
-        if tl < 0.55:
-            net_y = None
-        elif tl < 1.90:
-            e = base.ease_out((tl - 0.55) / 1.35)
-            net_y = 880 + (1620 - 880) * e
-        elif tl < 3.05:
-            net_y = 1620 + 12 * math.sin(tl * 3.0)
+        # the split snaps shut at 1.70 s
+        if tl < 1.70:
+            gap = GAP_OPEN
+        elif tl < 1.86:
+            gap = GAP_OPEN * (1 - base.ease_out((tl - 1.70) / 0.16))
         else:
-            e = base.ease_out(min(1.0, (tl - 3.05) / 1.4))
-            net_y = 1620 - 300 * e
+            gap = 0.0
+        m_top = CY - HALF - gap / 2.0
 
-        # --- fish B (சமயோசிதம்) plays dead, then slips out and darts off
-        if tl < 1.50:
-            b_rot = 0.0
-        elif tl < 2.00:
-            b_rot = 180 * base.ease_out((tl - 1.50) / 0.50)
-        elif tl < 3.05:
-            b_rot = 180.0
-        elif tl < 3.45:
-            b_rot = 180 * (1 - base.ease_out((tl - 3.05) / 0.40))
+        trestles(img, sh)
+
+        # the wedge: lifted out from 0.60 s, flies away at 1.60 s
+        if tl < 0.60:
+            wl, wr, wa, wdx = 0.0, 0.0, 1.0, 0.0
+        elif tl < 1.60:
+            q = base.ease_out((tl - 0.60) / 1.0)
+            wl, wr, wa, wdx = 96 * q, 0.0, 1.0, 0.0
+        elif tl < 2.05:
+            q = (tl - 1.60) / 0.45
+            wl, wr, wa, wdx = 96 + 260 * q, 160 * q, max(0.0, 1 - q * 1.15), 300 * q
         else:
-            b_rot = 0.0
-        b_dead = 1.50 <= tl < 3.05
-        if tl < 3.05:
-            bx_ = BX + 12 * math.sin(tl * 1.4)
-            by_ = BY - 30 * base.ease_out(min(1.0, max(0.0, (tl - 1.5) / 0.6))) \
-                  + 8 * math.sin(tl * 2.0)
+            wl, wr, wa, wdx = None, 0.0, 0.0, 0.0
+        draw_log(img, gap, sh, wedge_lift=wl, wedge_rot=wr, wedge_alpha=wa, wedge_dx=wdx)
+
+        # the monkey: reaches (0-0.6), pulls (0.6-1.6), then is caught and jumps
+        if tl < 1.70:
+            arm = 0.26 + 0.72 * base.ease_out(min(1.0, tl / 0.60))
+            my = m_top + 10
+            mouth = 0.20 + 0.35 * min(1.0, tl / 1.4)
         else:
-            qb = ease_in((tl - 3.05) / 1.25)
-            bx_ = BX - 900 * qb
-            by_ = BY + 20 * qb
-        if tl < 4.30:
-            draw_fish(img, bx_, by_, FISH_B, wag=0.0 if b_dead else math.sin(tl * 12.0),
-                      mouth=0.0 if b_dead else 0.4, dead=b_dead, rot=b_rot)
-            if not b_dead:
-                bubbles(img, [(bx_ + 130, by_ - 40, 1.4)], t)
+            u = tl - 1.70
+            hop = math.sin(min(1.0, u / 0.55) * math.pi)
+            my = m_top + 10 - 130 * hop
+            arm = 0.95
+            mouth = 1.0 if u < 1.6 else 0.45
+        # the tail: still in the split until it snaps, then pinched at the seam
+        draw_tail(img, (TAIL_X - 15, my - 64), (TAIL_X + 92, CY - 140),
+                  (TAIL_X, CY + 6), w=32)
+        draw_monkey(img, TAIL_X - 46, my, 0.62, arm=0.10, arm2=arm, mouth=mouth)
 
-        # --- fish C (பார்ப்போம்) is caught in the net and wriggles
-        if net_y is not None:
-            cx_ = CX + 26 * math.sin(tl * 2.4)
-            cy_ = CY - max(0.0, 1620 - net_y)        # it rises only with the net
-            draw_fish(img, cx_, cy_, FISH_C, wag=math.sin(tl * 15.0), mouth=0.75)
-            # the net lies over the fish
-            blit(img, NET, 520, net_y)
-
+        if tl > 1.80:                          # the cry, popping in and wobbling
+            e = base.ease_out(min(1.0, (tl - 1.80) / 0.18))
+            wob = 1.0 + 0.06 * math.sin((tl - 1.80) * 16.0)
+            lay = POP
+            if e < 0.99 or abs(wob - 1.0) > 0.01:
+                lay = POP.resize((max(2, int(POP.width * (0.6 + 0.4 * e) * wob)),
+                                  max(2, int(POP.height * (0.6 + 0.4 * e) * wob))),
+                                 Image.LANCZOS)
+            img.alpha_composite(lay, (int(806 - lay.width / 2), int(1110 - lay.height / 2)))
         img = base.fade_in(camera(img, t), tl)
         base.beat_text(img, L3, TEXT_AT + 10, tl)
 
     elif t < BEAT_T[4][0]:                     # ---------- 4 moral
         tl = t - BEAT_T[3][0]
-        xa = -80 + 460 * base.ease_out(min(1.0, tl / 1.5))
-        xb = -260 + 900 * base.ease_out(min(1.0, max(0.0, tl - 0.25) / 1.6))
-        ya = AY + 14 * math.sin(tl * 2.2)
-        yb = BY + 14 * math.sin(tl * 2.0 + 1.4)
-        draw_fish(img, xa, ya, FISH_A, wag=math.sin(tl * 8.0), mouth=0.4)
-        bubbles(img, [(xa + 130, ya - 40, 0.0)], t)
-        draw_fish(img, xb, yb, FISH_B, wag=math.sin(tl * 8.0 + 1.4), mouth=0.4)
-        bubbles(img, [(xb + 130, yb - 40, 1.4)], t)
+        gap = 0.0
+        m_top = CY - HALF
+        trestles(img, sh)
+        draw_log(img, gap, sh, wedge_lift=None)
+        mx = 392
+        draw_tail(img, (mx + 44, m_top - 74), (mx + 236, m_top - 214),
+                  (mx + 128, m_top - 366), w=32)
+        draw_monkey(img, mx, m_top + 10, 0.62, arm=0.10, arm2=0.22,
+                    mouth=0.0, happy=True)
+        # the carpenter, back, standing at the end of the log
+        draw_carpenter(img, 898, GROUND_Y - 4, 0.76, arm=0.06, walk=0.0, saw=0.0)
         img = base.fade_in(camera(img, t), tl)
         base.beat_text(img, L4, TEXT_AT + 20, tl)
 
     else:                                      # ---------- 5 end card
         tl = t - BEAT_T[4][0]
-        draw_fish(img, 340 + 26 * math.sin(tl * 1.4), AY + 16 * math.sin(tl * 1.8),
-                  FISH_A, wag=0.5 * math.sin(tl * 5.0), mouth=0.3)
-        draw_fish(img, 640 + 26 * math.sin(tl * 1.2 + 1.0),
-                  BY + 16 * math.sin(tl * 1.6 + 1.2), FISH_B,
-                  wag=0.5 * math.sin(tl * 5.0 + 1.0), mouth=0.3)
+        gap = 0.0
+        m_top = CY - HALF
+        trestles(img, 0.0)
+        draw_log(img, gap, 0.0, wedge_lift=None)
+        mx = 392 + 10 * math.sin(tl * 1.4)
+        draw_tail(img, (mx + 44, m_top - 74), (mx + 236, m_top - 214),
+                  (mx + 128, m_top - 366), w=32)
+        draw_monkey(img, mx, m_top + 10, 0.60, arm=0.10, arm2=0.18,
+                    mouth=0.0, happy=True)
         img = base.fade_in(camera(img, t), tl)
-        img.alpha_composite(VEIL)              # the pond stays, veiled, behind the card
+        img.alpha_composite(VEIL)              # the yard stays, veiled, behind the card
         e = base.ease_out(tl / 0.35)
         base.centered(img, E1, 205, dy=int(30 * (1 - e)), alpha=e)
         e2 = base.ease_out((tl - 0.25) / 0.30)
@@ -706,11 +788,11 @@ def encode():
 # together with TEXT above. `python3 render_friend.py voice` synthesises
 # out/f1..f5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "நாளை மீனவன் வருவான்! யார் தப்பிப்பார்?",
-    "மீனவர்கள் நாளை காலை வலை வீசுவோம் என்றார்கள்.",
-    "இன்றே போன மீன் தப்பியது. நடித்ததும் தப்பியது. தயங்கியதோ சிக்கியது.",
-    "வருமுன் காப்பதே அறிவு.",
-    "தினமும் கதை. சப்ஸ்கிரைப் பண்ணுங்க!",
+    "ஆப்பை இழுத்த குரங்கு! என்ன ஆச்சு தெரியுமா?",
+    "தச்சன் ஒரு மரத்தை பாதி அறுத்து, ஆப்பு வைத்து, சாப்பிடப் போனான்.",
+    "குரங்கு வந்து ஆப்பை இழுத்தது. பிளவு பட் என்று மூடி, வால் சிக்கியது!",
+    "தேவையில்லாத வேலையில் தலை வைக்காதே.",
+    "தினமும் கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
 
 
