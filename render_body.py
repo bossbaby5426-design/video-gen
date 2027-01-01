@@ -4,10 +4,10 @@ render_body.py - a 40-second Tamil pixel-art body-explainer Short.
 
 Drawn on a 270x480 low-res canvas with PIL and blown up 4x with NEAREST, so
 the anatomy, the HUD and the Tamil type are all chunky pixel art.  Today's
-topic: why does the stomach growl?  The stomach and gut squeeze and relax
-(peristalsis) to push food, liquid and gas along -> that moving squeeze makes
-the rumbling sound -> an empty stomach is hollow, so the same sound echoes
-louder -> after eating it quiets down.
+topic: why do we shiver in the cold?
+
+    cold skin -> signal to the brain -> the brain tells the muscles to
+    shiver -> fast small contractions make heat -> the body warms up.
 
     python3 render_body.py still 0 1.5 8 15 22 30 37
     python3 render_body.py frames
@@ -30,55 +30,53 @@ TAM_B = "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf"
 LAT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # ------------------------------------------------------------------ palette
-# 2026-12-31: a warm plum night (30/12 teal-navy, 29/12 violet-navy, 28/12 indigo)
-# plus a warm lamp-glow pool of light behind the gut.
-BG_PAL = [(18, 8, 26), (26, 12, 36), (38, 18, 46), (52, 26, 56),
-          (68, 36, 60), (86, 48, 62)]
-BG_SCAN = (50, 24, 56)
-BG_DOT = (10, 4, 16)
-BG_STAR = (126, 100, 134)
-OUTL = (8, 6, 18)
-FLESH = (132, 40, 56)
-FLESH_D = (96, 24, 40)
-SKIN = (214, 158, 100)
-STOM = (252, 190, 132)
-STOM_D = (188, 112, 66)
-STOM_HI = (255, 228, 184)
-GUT = (246, 172, 166)
-GUT_D = (182, 92, 108)
-GUT_HI = (255, 220, 212)
-COL = (228, 150, 176)
-COL_D = (154, 80, 112)
-COL_HI = (255, 208, 226)
-CHUNK = (128, 92, 48)
-CHUNK_D = (74, 50, 22)
-GAS = (176, 240, 255)
-GAS_HI = (240, 254, 255)
+# 2027-01-01: a FROST-BLUE cold palette (31/12 plum night, 30/12 teal-navy,
+# 29/12 violet-navy, 28/12 indigo) with a warm HEATER glow that grows behind
+# the body as the muscles make heat.
+BG_PAL = [(8, 14, 30), (12, 22, 44), (18, 34, 62), (26, 50, 86),
+          (38, 70, 110), (54, 94, 134)]
+BG_SCAN = (20, 34, 58)
+BG_DOT = (5, 9, 20)
+BG_STAR = (150, 205, 236)
+OUTL = (8, 8, 20)
+SKIN = (232, 196, 156)
+SKIN_D = (198, 156, 120)
+HAIR = (46, 32, 44)
+MUSC = (206, 62, 66)
+MUSC_D = (128, 30, 44)
+MUSC_HI = (255, 146, 124)
+BRAIN = (238, 152, 172)
+BRAIN_D = (186, 92, 124)
+NERVE = (255, 226, 96)
+COLD = (150, 216, 246)
+COLD_HI = (226, 246, 255)
+HEAT = (255, 150, 64)
+HEAT_HI = (255, 222, 150)
 YELLOW = (255, 226, 96)
 WHITE = (246, 246, 240)
 RED = (226, 44, 38)
-AIR = (120, 232, 255)
-AIR_HI = (238, 252, 255)
+MERCOLD = (120, 200, 255)
 
 # ------------------------------------------------------------------ timeline
-B = [0.0, 5.2, 13.2, 20.4, 27.6, 35.4, 40.0]     # 6 beats
-VO_AT = [0.15, 5.40, 13.40, 20.60, 27.80, 35.60]  # voice clip start per beat
-# every growl: the gut squeezes hard, the body jolts, the counter ticks
-GROWL = [0.8, 2.4, 4.0, 5.8, 7.4, 9.0, 10.6, 12.2, 13.8, 15.6, 17.4, 19.0,
-         21.0, 22.6, 24.2, 26.0, 28.6, 31.4, 33.8]
+B = [0.0, 5.2, 13.2, 20.4, 27.6, 35.4, 40.0]      # 6 beats
+VO_AT = [0.15, 5.40, 13.40, 20.60, 27.80, 35.60]   # voice clip start per beat
+# every shiver burst: the muscles squeeze hard, the body jolts, the counter ticks
+SHIVER = [0.8, 2.6, 4.2, 6.0, 7.8, 9.6, 11.4, 13.8, 15.6, 17.6, 19.4,
+          21.2, 23.2, 25.2, 27.0, 29.2, 31.4, 33.6]
 
 # ------------------------------------------------------------------ text
 TEXT = {
-    "b1": ["வயிறு ஏன் சத்தம் போடுது?", "கும்முன்னு கேக்குதே!"],
-    "b2": ["வயிறும் குடலும் சுருங்கி", "விரியும் — உணவை தள்ளும்"],
-    "b3": ["உணவு, நீர், காற்று உள்ளே", "நகர்ந்தா சத்தம் வரும்!"],
-    "b4": ["வயிறு காலியா இருந்தா", "அதே சத்தம் அதிகமா கேக்கும்!"],
-    "b5": ["சாப்பிட்டா கொஞ்சம் அமைதி", "வயிறு பேசுவது இயல்பு தான்"],
-    "tags": ["ஏன்?", "அசைவு", "சத்தம்", "எதிரொலி", "இயல்பு"],
-    "count": "கும்மும்",
-    "label_sto": "வயிறு",
-    "label_gut": "குடல்",
-    "pop": "கும்மும்!",
+    "b1": ["குளிரில் ஏன் நடுங்குறோம்?", "உடம்பே தானா சூடு பண்ணுது!"],
+    "b2": ["சருமம் குளிரை உணரும்", "மூளைக்கு சிக்னல் போகும்"],
+    "b3": ["மூளை: தசைகளே, வேகமா", "சுருங்கி விரியுங்க!"],
+    "b4": ["அந்த அதிர்வே சூடு!", "நடுங்குறது உடம்பின் ஹீட்டர்"],
+    "b5": ["கம்பளி போர்த்தா சூடு தங்கும்", "நடுங்குறது நல்ல அறிகுறி"],
+    "tags": ["ஏன்?", "சிக்னல்", "தசை", "சூடு", "போர்வை"],
+    "count": "நடுக்கம்",
+    "label_brain": "மூளை",
+    "label_musc": "தசை",
+    "gauge": "சூடு",
+    "pop": "விறு!",
     "end1": "New Shorts daily on YouTube",
     "end2": "@bossbaby449",
     "end3": "Follow on Instagram",
@@ -131,52 +129,72 @@ def text_layer(lines, size, fill, stroke=2, stroke_fill=OUTL,
 
 
 # ------------------------------------------------------------------ geometry
-# a front-view torso cutaway: esophagus -> stomach (top right) -> small
-# intestine coil (centre) -> colon framing it.  The gut tube itself pinches
-# and swells as a peristaltic wave travels along it.
-TORSO = [(92, 148), (178, 148), (192, 166), (202, 210), (204, 270),
-         (200, 330), (194, 390), (188, 440), (178, 452), (82, 452),
-         (72, 440), (66, 390), (60, 330), (56, 270), (58, 210), (68, 166)]
-CX = 131
+# a full standing figure: head (with the brain inside), neck, shoulders,
+# torso, two arms, two legs.  The MUSCLES are the hero: chest, upper arms,
+# thighs and calves are red muscle bands that contract fast on every shiver.
+CX = 135
 
-ESO = [(136, 146), (136, 176), (137, 200), (141, 208)]
-ESO_R = 7.0
+HEAD_B = (115, 132, 155, 174)
+HAIR_B = (114, 128, 156, 151)
+NECK = (127, 168, 143, 192)
+TORSO = [(102, 190), (118, 180), (152, 180), (168, 190), (172, 212),
+         (168, 252), (163, 300), (107, 300), (102, 252), (98, 212)]
+ARM_L = ((100, 196), (89, 296))
+ARM_R = ((170, 196), (181, 296))
+HAND_L = (82, 292, 99, 312)
+HAND_R = (171, 292, 188, 312)
+LEG_L = [(108, 298), (132, 298), (129, 452), (111, 452)]
+LEG_R = [(138, 298), (162, 298), (159, 452), (141, 452)]
+FOOT_L = (105, 446, 134, 461)
+FOOT_R = (136, 446, 165, 461)
 
-STO = [(146, 206), (160, 214), (170, 232), (172, 250), (165, 266),
-       (152, 274), (138, 274)]
-STO_ANCH = [(0.0, 12), (0.14, 17), (0.32, 21), (0.52, 21), (0.72, 18),
-            (0.88, 14), (1.0, 10)]
+MUSCLES = [
+    # (p0, p1, r0, phase)  - chest, arms, thighs, calves
+    ((110, 216), (132, 216), 11.0, 0.0),
+    ((138, 216), (160, 216), 11.0, 0.4),
+    ((98, 204), (90, 284), 8.0, 0.9),
+    ((172, 204), (180, 284), 8.0, 1.3),
+    ((119, 316), (119, 412), 11.5, 0.2),
+    ((151, 316), (151, 412), 11.5, 0.6),
+    ((120, 418), (120, 448), 8.0, 1.0),
+    ((150, 418), (150, 448), 8.0, 1.4),
+    ((120, 250), (130, 250), 9.0, 0.3),
+    ((150, 250), (140, 250), 9.0, 0.7),
+    ((120, 276), (130, 276), 8.0, 0.5),
+    ((150, 276), (140, 276), 8.0, 0.9),
+]
 
-SI = [(138, 274), (128, 290), (112, 304), (108, 322), (166, 322),
-      (166, 344), (108, 344), (108, 366), (166, 366), (166, 388),
-      (108, 388), (108, 410), (156, 410), (166, 420)]
-SI_R = 7.0
+BRAIN_B = (124, 139, 146, 159)
+SPINE = [(135, 168), (135, 300)]
+NERVE_BRANCH = [((135, 196), (99, 204)), ((135, 196), (171, 204)),
+                ((135, 300), (119, 316)), ((135, 300), (151, 316))]
 
-COLON = [(88, 440), (88, 316), (94, 304), (104, 302), (176, 302),
-         (186, 306), (186, 318), (186, 440)]
-COL_R = 8.5
+GAUGE = (26, 190, 46, 330)          # thermometer tube
+BULB_C = (36, 342)
+BULB_R = 11
 
 SAFE_L, SAFE_R, SAFE_T, SAFE_B = 11, 259, 14, 466   # camera-safe canvas box
 
 BASE = None
 L = None
 TEXT_Y = 66
+POP_X, POP_Y = 12, 372
 
 
 def dithered_bg():
-    """Warm plum gradient with a lamp-glow pool of light behind the gut,
-    Bayer 4x4 ordered dither via the MIT `dithering` package; falls back to
-    the flat plum if the package is missing."""
+    """Frost-blue gradient with a warm heater glow behind the body, Bayer 4x4
+    ordered dither via the MIT `dithering` package; falls back to the flat
+    blue if the package is missing."""
     try:
         import dithering
-        top = np.array([64, 32, 70], np.float32)
-        bot = np.array([18, 8, 26], np.float32)
+        top = np.array([46, 84, 122], np.float32)
+        bot = np.array([8, 14, 30], np.float32)
         g = np.linspace(0, 1, LH, dtype=np.float32)[:, None, None]
         arr = top * (1 - g) + bot * g
         yy, xx = np.mgrid[0:LH, 0:LW].astype(np.float32)
-        d2 = ((xx - 135) / 96.0) ** 2 + ((yy - 322) / 150.0) ** 2
-        glow = np.exp(-d2 * 1.6)[:, :, None]
-        arr = arr + glow * np.array([46, 20, 6], np.float32)
+        d2 = ((xx - 135) / 92.0) ** 2 + ((yy - 330) / 150.0) ** 2
+        glow = np.exp(-d2 * 1.7)[:, :, None]
+        arr = arr + glow * np.array([54, 22, 4], np.float32)
         arr = np.clip(arr, 0, 255).astype(np.uint8)
         out = dithering.dither(arr, "bayer4", palette=BG_PAL)
         im = Image.fromarray(out, "RGB")
@@ -215,9 +233,10 @@ def build_layers():
     d["b5"] = text_layer(TEXT["b5"], 19, WHITE, stroke=2, max_w=238)
     d["tag"] = [text_layer([t], 11, YELLOW, stroke=1, max_w=200) for t in TEXT["tags"]]
     d["count"] = text_layer([TEXT["count"]], 11, WHITE, stroke=1, max_w=120)
-    d["label_sto"] = text_layer([TEXT["label_sto"]], 11, YELLOW, stroke=1, max_w=120)
-    d["label_gut"] = text_layer([TEXT["label_gut"]], 11, YELLOW, stroke=1, max_w=120)
-    d["pop"] = text_layer([TEXT["pop"]], 22, YELLOW, stroke=3, max_w=150)
+    d["label_brain"] = text_layer([TEXT["label_brain"]], 11, YELLOW, stroke=1, max_w=120)
+    d["label_musc"] = text_layer([TEXT["label_musc"]], 11, YELLOW, stroke=1, max_w=120)
+    d["gauge"] = text_layer([TEXT["gauge"]], 14, COLD_HI, stroke=2, max_w=120)
+    d["pop"] = text_layer([TEXT["pop"]], 20, YELLOW, stroke=3, max_w=150)
     d["end1"] = text_layer([TEXT["end1"]], 13, WHITE, stroke=2, font=LAT_B, max_w=230)
     d["end2"] = text_layer([TEXT["end2"]], 15, YELLOW, stroke=2, font=LAT_B, max_w=230)
     d["end3"] = text_layer([TEXT["end3"]], 12, WHITE, stroke=2, font=LAT_B, max_w=230)
@@ -274,7 +293,7 @@ def label_box(img, layer, x, y, alpha=1.0):
     d = ImageDraw.Draw(img, "RGBA")
     a = int(235 * alpha)
     d.rounded_rectangle((x - 3, y - 2, x + layer.width + 3, y + layer.height + 1),
-                        radius=3, fill=(18, 8, 28, a),
+                        radius=3, fill=(10, 14, 28, a),
                         outline=YELLOW + (int(255 * alpha),), width=1)
     lay = layer
     if alpha < 0.99:
@@ -295,165 +314,227 @@ def arrow_label(img, x0, y0, x1, y1, alpha=1.0):
                fill=YELLOW + (a,), width=2)
 
 
-# ------------------------------------------------------------------ paths
-def build_path(pts, step=2.0):
-    out = []
-    s = 0.0
-    for i in range(len(pts) - 1):
-        x0, y0 = pts[i]
-        x1, y1 = pts[i + 1]
-        L_ = math.hypot(x1 - x0, y1 - y0)
-        n = max(1, int(round(L_ / step)))
-        for k in range(n):
-            u = k / n
-            out.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, s + L_ * u))
-        s += L_
-    out.append((pts[-1][0], pts[-1][1], s))
-    return out, s
+# ------------------------------------------------------------------ helpers
+def path2(p0, p1, step=3.0):
+    x0, y0 = p0
+    x1, y1 = p1
+    L_ = math.hypot(x1 - x0, y1 - y0)
+    n = max(2, int(round(L_ / step)))
+    return [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, k / n)
+            for k in range(n + 1)]
 
 
-def radius_curve(total, anchors):
-    def f(s):
-        u = max(0.0, min(1.0, s / total))
-        for i in range(len(anchors) - 1):
-            a0, r0 = anchors[i]
-            a1, r1 = anchors[i + 1]
-            if u <= a1:
-                k = (u - a0) / (a1 - a0) if a1 > a0 else 0.0
-                return r0 + (r1 - r0) * max(0.0, min(1.0, k))
-        return anchors[-1][1]
-    return f
-
-
-ESO_PATH, ESO_TOT = build_path(ESO, 2.0)
-STO_PATH, STO_TOT = build_path(STO, 2.0)
-SI_PATH, SI_TOT = build_path(SI, 2.0)
-COL_PATH, COL_TOT = build_path(COLON, 2.0)
-STO_R = radius_curve(STO_TOT, STO_ANCH)
-
-
-def pinch(s, phase, period, width):
-    dd = ((s - phase + period / 2.0) % period) - period / 2.0
-    return math.exp(-(dd / width) ** 2)
-
-
-def draw_tube(d, path, rfun, phase, period, width, amp, fill, hi, outl,
-              sq=1.0):
-    """draw a tube along path: outline, fill, then a highlight stripe.
-    rfun(s) is the base radius; the travelling pinch squeezes it."""
-    for (x, y, s) in path:
-        r = rfun(s) * sq * (1.0 - amp * pinch(s, phase, period, width))
-        if r < 1.2:
-            r = 1.2
+def draw_muscle(d, p0, p1, r0, sq, fill, hi, outl):
+    """a muscle band drawn as a tapering capsule; sq squeezes its radius"""
+    pts = path2(p0, p1)
+    for (x, y, u) in pts:
+        r = max(1.2, r0 * sq * (0.55 + 0.45 * math.sin(math.pi * u)))
         d.ellipse((x - r - 2, y - r - 2, x + r + 2, y + r + 2), fill=outl)
-    for (x, y, s) in path:
-        r = rfun(s) * sq * (1.0 - amp * pinch(s, phase, period, width))
-        if r < 1.2:
-            r = 1.2
+    for (x, y, u) in pts:
+        r = max(1.2, r0 * sq * (0.55 + 0.45 * math.sin(math.pi * u)))
         d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
-    for (x, y, s) in path:
-        r = rfun(s) * sq * (1.0 - amp * pinch(s, phase, period, width))
+    for (x, y, u) in pts:
+        r = max(1.2, r0 * sq * (0.55 + 0.45 * math.sin(math.pi * u)))
         if r < 3.0:
             continue
-        hx = x - r * 0.30
-        hy = y - r * 0.34
-        hr = r * 0.42
+        hx = x - r * 0.26
+        hy = y - r * 0.30
+        hr = r * 0.36
         d.ellipse((hx - hr, hy - hr, hx + hr, hy + hr), fill=hi)
 
 
-def growl_env(t):
+def shiver_env(t):
     e = 0.0
-    for g in GROWL:
+    for g in SHIVER:
         dt = t - g
-        if -0.05 <= dt < 0.75:
-            if dt < 0.10:
-                v = smooth((dt + 0.05) / 0.15)
+        if -0.05 <= dt < 0.62:
+            if dt < 0.09:
+                v = smooth((dt + 0.05) / 0.14)
             else:
-                v = max(0.0, 1 - (dt - 0.10) / 0.65)
+                v = max(0.0, 1 - (dt - 0.09) / 0.53)
             e = max(e, v)
     return e
 
 
-def growl_count(t):
-    return sum(1 for g in GROWL if g <= t)
+def shiver_count(t):
+    return sum(1 for g in SHIVER if g <= t)
 
 
-def growl_strength(g):
-    """after eating (beat 5) the growl is quieter"""
-    return 1.0 if g < B[4] else 0.55
+def warmth(t):
+    """the heater gauge climbs through the Short"""
+    return max(0.0, min(1.0, 0.14 + 0.66 * (t / 34.0)))
 
 
 # ------------------------------------------------------------------ drawing
-def draw_organs(anat, t, env, empty):
-    d = ImageDraw.Draw(anat, "RGBA")
-    breath = 0.5 + 0.5 * math.sin(2 * math.pi * t / 4.2)
-    sq_all = 1.0 - 0.055 * env - 0.012 * breath
+def body_shapes(d, jx, jy, outline):
+    """the whole figure; outline=True draws the dark rim pass, then the
+    colour pass covers every inner seam"""
+    col = OUTL if outline else None
+    g = 2 if outline else 0
 
-    # esophagus — food slips down into the stomach
-    draw_tube(d, ESO_PATH, lambda s: ESO_R, 0.0, 1e9, 1.0, 0.0,
-              GUT, GUT_HI, OUTL)
-    if not empty:
+    def ell(b, fill):
+        d.ellipse((b[0] - g + jx, b[1] - g + jy, b[2] + g + jx, b[3] + g + jy),
+                  fill=fill)
+
+    def poly(pts, fill):
+        p = [(x + jx, y + jy) for (x, y) in pts]
+        if g:
+            d.line(p + [p[0]], fill=fill, width=2 * g + 2, joint="curve")
+        d.polygon(p, fill=fill)
+
+    def seg(p0, p1, w, fill):
+        d.line((p0[0] + jx, p0[1] + jy, p1[0] + jx, p1[1] + jy),
+               fill=fill, width=w + 2 * g)
+        if g:
+            for q in (p0, p1):
+                d.ellipse((q[0] + jx - (w // 2 + g), q[1] + jy - (w // 2 + g),
+                           q[0] + jx + (w // 2 + g), q[1] + jy + (w // 2 + g)),
+                          fill=fill)
+
+    legs = LEG_L + LEG_R
+    # legs
+    poly(LEG_L, col or SKIN)
+    poly(LEG_R, col or SKIN)
+    ell(FOOT_L, col or SKIN_D)
+    ell(FOOT_R, col or SKIN_D)
+    # torso
+    poly(TORSO, col or SKIN)
+    if not outline:
+        inner = [(CX + (x - CX) * 0.86, 296 + (y - 296) * 0.92) for (x, y) in TORSO]
+        d.polygon([(x + jx, y + jy) for (x, y) in inner], fill=SKIN_D)
+    # arms + hands
+    seg(ARM_L[0], ARM_L[1], 15, col or SKIN)
+    seg(ARM_R[0], ARM_R[1], 15, col or SKIN)
+    ell(HAND_L, col or SKIN)
+    ell(HAND_R, col or SKIN)
+    # neck
+    d.rectangle((NECK[0] + jx, NECK[1] + jy, NECK[2] + jx, NECK[3] + jy),
+                fill=col or SKIN_D)
+    if g:
+        d.rectangle((NECK[0] + jx - g, NECK[1] + jy - g,
+                     NECK[2] + jx + g, NECK[3] + jy + g), fill=col)
+    # head + hair
+    ell(HAIR_B, col or HAIR)
+    ell(HEAD_B, col or SKIN)
+
+
+def draw_brain(d, t, env):
+    """the brain inside the head: a bumpy blob that flashes on every burst"""
+    cx, cy = 135, 148
+    bumps = [(-8, -3, 7), (0, -6, 8), (8, -3, 7), (-9, 4, 7), (0, 6, 8), (9, 4, 7)]
+    k = min(1.0, env * 1.2) * 0.45
+    fill = mix(BRAIN, (255, 226, 214), k)
+    for (dx, dy, r) in bumps:
+        d.ellipse((cx + dx - r - 2, cy + dy - r - 2,
+                   cx + dx + r + 2, cy + dy + r + 2), fill=OUTL)
+    for (dx, dy, r) in bumps:
+        d.ellipse((cx + dx - r, cy + dy - r, cx + dx + r, cy + dy + r), fill=fill)
+    # the two halves and a squiggle fold
+    d.line((cx, cy - 9, cx, cy + 9), fill=BRAIN_D, width=1)
+    d.arc((cx - 10, cy - 5, cx - 2, cy + 3), 200, 340, fill=BRAIN_D, width=1)
+    d.arc((cx + 2, cy - 5, cx + 10, cy + 3), 200, 340, fill=BRAIN_D, width=1)
+    d.arc((cx - 6, cy + 1, cx + 4, cy + 8), 20, 150, fill=BRAIN_D, width=1)
+
+
+def draw_nerve(d, t, beat, env):
+    """the signal line: brain -> spine -> arms and thighs, with pulses
+    travelling down it"""
+    bright = 0.35 if beat == 0 else (1.0 if beat in (1, 2) else 0.45)
+    a = int(255 * bright)
+    for (p0, p1) in NERVE_BRANCH:
+        d.line((p0[0], p0[1], p1[0], p1[1]), fill=NERVE + (a // 2,), width=1)
+    d.line((SPINE[0][0], SPINE[0][1], SPINE[1][0], SPINE[1][1]),
+           fill=NERVE + (a,), width=1)
+    # pulses running down the spine, then out along the branches
+    for k in range(3):
+        u = (t * 1.35 + k / 3.0) % 1.0
+        y = SPINE[0][1] + (SPINE[1][1] - SPINE[0][1]) * u
+        x = SPINE[0][0]
+        d.rectangle((x - 2, y - 2, x + 2, y + 2), fill=YELLOW + (a,))
+    if beat in (1, 2):
         for k in range(2):
-            u = ((t * 0.55 + k * 0.5) % 1.0)
-            i = int(u * (len(ESO_PATH) - 1))
-            x, y, _ = ESO_PATH[i]
-            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=CHUNK,
-                      outline=CHUNK_D)
+            u = (t * 1.1 + k * 0.5) % 1.0
+            for (p0, p1) in NERVE_BRANCH:
+                x = p0[0] + (p1[0] - p0[0]) * u
+                y = p0[1] + (p1[1] - p0[1]) * u
+                d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=COLD_HI + (a,))
 
-    # colon (frames the coil) — a slow pinch wave
-    draw_tube(d, COL_PATH, lambda s: COL_R, (t * 38.0) % 130.0, 130.0, 16.0,
-              0.34, COL, COL_HI, OUTL, sq=sq_all)
 
-    # small intestine coil — the fast peristaltic pinch that really travels
-    draw_tube(d, SI_PATH, lambda s: SI_R, (t * 64.0) % 98.0, 98.0, 10.0,
-              0.52, GUT, GUT_HI, OUTL, sq=sq_all)
+def draw_heat(d, t, beat):
+    """warm heat dots lifting off the sides of the body once the muscles
+    make heat"""
+    heat = max(0.0, min(1.0, 0.15 + 0.70 * (t / 34.0)))
+    n = 14
+    for k in range(n):
+        u = ((t * 0.34 + k / n) % 1.0)
+        side = k % 2
+        x = (58 + (k * 13) % 26) if side == 0 else (188 + (k * 17) % 28)
+        y = 452 - u * 300
+        x += 5 * math.sin(2 * math.pi * (u * 1.6 + k * 0.31))
+        r = 1 + (k % 2)
+        a = int(255 * (0.30 + 0.70 * heat) * math.sin(math.pi * u))
+        if a > 12:
+            d.ellipse((x - r - 1, y - r - 1, x + r + 1, y + r + 1),
+                      fill=HEAT + (a // 2,))
+            d.ellipse((x - r, y - r, x + r, y + r), fill=HEAT + (a,))
+            if a > 130:
+                d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=HEAT_HI + (a,))
 
-    # stomach — a J-shaped sac that squeezes on every growl
-    draw_tube(d, STO_PATH, STO_R, (t * 46.0) % 76.0, 76.0, 13.0, 0.20,
-              STOM, STOM_HI, OUTL, sq=sq_all - 0.14 * env)
 
-    # food chunks travelling along the small intestine
-    if not empty:
-        n = 7
-        for i in range(n):
-            s = (t * 44.0 + i * SI_TOT / n) % SI_TOT
-            idx = min(len(SI_PATH) - 1, int(s / 2.0))
-            x, y, _ = SI_PATH[idx]
-            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=CHUNK,
-                      outline=CHUNK_D)
+def draw_cold(img, t):
+    """cold wind streaks and snowflakes, behind the body"""
+    d = ImageDraw.Draw(img, "RGBA")
+    for k in range(14):
+        seed = k * 37.7
+        x = (t * 78 + seed * 3) % (LW + 80) - 40
+        y = 126 + int((seed * 7) % 330)
+        ln = 10 + (k % 3) * 9
+        a = 80 + 70 * (k % 2)
+        d.line((x, y, x + ln, y - 2), fill=COLD + (a,), width=1)
+    for k in range(34):
+        x = (k * 53) % LW
+        y = (t * 20 + k * 67) % (LH + 24) - 12
+        x += 4 * math.sin(2 * math.pi * (t * 0.25 + k * 0.17))
+        r = 1 + (k % 2)
+        d.rectangle((x, y, x + r, y + r), fill=COLD_HI + (150 + 60 * (k % 2),))
 
-    # gas bubbles rising inside the stomach (more of them when it is empty)
-    nb = 9 if empty else 5
-    for i in range(nb):
-        u = ((t * 0.42 + i / nb) % 1.0)
-        by = 280 - u * 66
-        bx = 160 + 12 * math.sin(2 * math.pi * (u * 1.3 + i * 0.37))
-        rr = 2 + (i % 2)
-        d.ellipse((bx - rr, by - rr, bx + rr, by + rr),
-                  outline=GAS + (255,), width=1, fill=GAS_HI + (60,))
 
-    # sound arcs from the gut on every growl (bigger when the gut is empty)
-    if env > 0.05:
-        a = int(230 * min(1.0, env * 1.4))
-        k = 1.35 if empty else 1.0
-        for j in range(3):
-            r = (54 + 15 * j) * k + 4 * env
-            for (a0, a1) in ((150, 210), (-30, 30)):
-                d.arc((CX - r, 356 - r, CX + r, 356 + r), a0, a1,
-                      fill=AIR + (a,), width=2)
+def draw_gauge(img, t, env):
+    """the thermometer on the left: the mercury climbs as the body warms"""
+    d = ImageDraw.Draw(img, "RGBA")
+    x0, y0, x1, y1 = GAUGE
+    d.rounded_rectangle((x0 - 3, y0 - 3, x1 + 3, y1 + 3), radius=6,
+                        fill=(10, 14, 28, 235), outline=COLD + (255,), width=1)
+    d.rectangle((x0, y0, x1, y1), fill=(22, 30, 50, 255))
+    w = warmth(t)
+    h = int((y1 - y0 - 4) * w)
+    colr = mix(mix(MERCOLD, (250, 248, 232), min(1.0, w * 2.1)),
+                HEAT, max(0.0, (w - 0.48) / 0.52))
+    d.rectangle((x0 + 2, y1 - 2 - h, x1 - 2, y1 - 2), fill=colr + (255,))
+    for ty in range(y0 + 8, y1 - 4, 18):
+        d.line((x1 - 7, ty, x1 - 2, ty), fill=COLD_HI + (150,), width=1)
+    bx, by = BULB_C
+    d.ellipse((bx - BULB_R - 2, by - BULB_R - 2, bx + BULB_R + 2, by + BULB_R + 2),
+              fill=(10, 14, 28, 235), outline=COLD + (255,), width=1)
+    d.ellipse((bx - BULB_R, by - BULB_R, bx + BULB_R, by + BULB_R),
+              fill=colr + (255,))
+    d.ellipse((bx - 4, by - 5, bx + 1, by), fill=WHITE + (150,))
+    lab = L["gauge"]
+    img.alpha_composite(lab, (x0 + (x1 - x0 - lab.width) // 2,
+                              y0 - lab.height - 6))
 
 
 def hud(img, beat, tl, t, cnt, flash):
     d = ImageDraw.Draw(img, "RGBA")
     tag = L["tag"][min(beat, 4)]
     d.rounded_rectangle((8, 8, 8 + tag.width + 8, 8 + tag.height + 4), radius=4,
-                        fill=(18, 8, 28, 235), outline=YELLOW + (255,), width=1)
+                        fill=(10, 14, 28, 235), outline=YELLOW + (255,), width=1)
     img.alpha_composite(tag, (12, 10))
 
     bx0, by0, bx1, by1 = counter_box()
     d.rounded_rectangle((bx0, by0, bx1, by1), radius=4,
-                        fill=(18, 8, 28, 235),
-                        outline=(YELLOW if flash else (130, 120, 180)) + (255,),
+                        fill=(10, 14, 28, 235),
+                        outline=(YELLOW if flash else (110, 140, 180)) + (255,),
                         width=1)
     lab = L["count"]
     img.alpha_composite(lab, (bx0 + (bx1 - bx0 - lab.width) // 2, by0 + 4))
@@ -466,21 +547,21 @@ def hud(img, beat, tl, t, cnt, flash):
 
 
 def pop_text(img, t):
-    """the 'கும்மும்!' that pops on every growl, kept inside the safe area"""
-    for g in GROWL:
+    """the 'விறு!' that pops on every shiver burst, in the free bottom-left"""
+    for g in SHIVER:
         dt = t - g
-        if 0.04 <= dt < 0.66:
-            k = 1.25 if dt < 0.18 else 1.0
+        if 0.04 <= dt < 0.60:
+            k = 1.25 if dt < 0.16 else 1.0
             lay = L["pop"]
             if k != 1.0:
                 lay = lay.resize((int(lay.width * k), int(lay.height * k)),
                                  Image.NEAREST)
-            a = 1.0 if dt < 0.40 else max(0.0, 1 - (dt - 0.40) / 0.26)
+            a = 1.0 if dt < 0.36 else max(0.0, 1 - (dt - 0.36) / 0.24)
             if a < 0.99:
                 lay = lay.copy()
                 lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
-            px = max(SAFE_L + 2, min(SAFE_R - lay.width - 2, 14))
-            py = max(SAFE_T + 2, min(SAFE_B - lay.height - 2, 196))
+            px = max(SAFE_L + 2, min(SAFE_R - lay.width - 2, POP_X))
+            py = max(SAFE_T + 2, min(SAFE_B - lay.height - 2, POP_Y))
             img.alpha_composite(lay, (int(px), int(py)))
 
 
@@ -510,43 +591,76 @@ def frame(i):
             beat = k
     tl = t - B[beat]
 
-    env = growl_env(t)
-    empty = B[3] <= t < B[4]
+    env = shiver_env(t)
 
     img = BASE.convert("RGBA")
+    draw_cold(img, t)
+
+    # the heater glow grows behind the body as the muscles make heat
+    wm = warmth(t)
+    glow = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for (rr, al) in ((150, 16), (108, 20), (72, 24)):
+        gd.ellipse((CX - rr, 300 - rr * 1.5, CX + rr, 300 + rr * 1.5),
+                   fill=HEAT + (int(al * wm),))
+    img.alpha_composite(glow)
+
+    # ---- the figure, shaking: fast tremor, bigger on a shiver burst --------
+    amp = 0.7 + 2.6 * env
+    jx = int(round(amp * math.sin(2 * math.pi * 9.0 * t)))
+    jy = int(round(amp * 0.6 * math.sin(2 * math.pi * 9.0 * t + 1.1)))
+    if env > 0.45:                       # a sharp jolt on the burst itself
+        jx += 1 if int(t * 60) % 2 else -1
+        jy += 1
+
     anat = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
     d = ImageDraw.Draw(anat, "RGBA")
 
-    # torso, breathing slightly
-    sx = 1.0 + 0.012 * (0.5 + 0.5 * math.sin(2 * math.pi * t / 4.2)) + 0.02 * env
-    tp = [(CX + (x - CX) * sx, y) for (x, y) in TORSO]
-    d.polygon(tp, fill=FLESH)
-    d.line(tp + [tp[0]], fill=SKIN, width=3)
-    inner = [(CX + (x - CX) * 0.90 * sx, 300 + (y - 300) * 0.94) for (x, y) in TORSO]
-    d.polygon(inner, fill=FLESH_D)
+    body_shapes(d, jx, jy, outline=True)
+    body_shapes(d, jx, jy, outline=False)
 
-    draw_organs(anat, t, env, empty)
+    # ---- the muscles: the organ that really moves -------------------------
+    for (p0, p1, r0, ph) in MUSCLES:
+        c = 0.5 + 0.5 * math.sin(2 * math.pi * 9.0 * t + ph)     # contraction
+        sq = 1.0 - 0.17 * c - 0.11 * env
+        fill = mix(MUSC, MUSC_HI, 0.22 * env)
+        draw_muscle(d, (p0[0] + jx, p0[1] + jy), (p1[0] + jx, p1[1] + jy),
+                    r0, sq, fill, MUSC_HI, OUTL)
+        # a fibre line down the middle of the band
+        d.line((p0[0] + jx, p0[1] + jy + 2, p1[0] + jx, p1[1] + jy - 2),
+               fill=MUSC_D, width=1)
 
-    # the whole body jolts on every growl
-    jolt = int(round(3 * env)) if env > 0.35 else 0
-    jolt_y = -int(round(2 * env)) if env > 0.5 else 0
-    img.alpha_composite(anat, (jolt, jolt_y))
+    # shake marks beside the arms while the burst is strong
+    if env > 0.25:
+        a = int(220 * min(1.0, env * 1.3))
+        for (mx, s) in ((70, 1), (200, -1)):
+            for k in range(3):
+                yy = 210 + k * 26 + int(4 * math.sin(t * 22 + k))
+                d.line((mx, yy, mx + 8 * s, yy - 4), fill=COLD_HI + (a,), width=1)
 
-    # ---------------- scene-space labels (they follow the anatomy) --------
+    draw_brain(d, t, env)
+    draw_nerve(d, t, beat, env)
+    draw_heat(d, t, beat)
+
+    img.alpha_composite(anat)
+
+    # ---- scene-space labels (they follow the anatomy) ----------------------
     if beat == 1:
         a = ease_out((tl - 0.30) / 0.40)
         if a > 0:
-            lay = L["label_sto"]
-            lx = SAFE_R - lay.width - 4
-            label_box(img, lay, lx + int(10 * (1 - a)), 196, a)
-            arrow_label(img, lx - 7, 204, 176, 226, a)
+            lay = L["label_brain"]
+            lx = 12 - int(10 * (1 - a))
+            label_box(img, lay, lx, 136, a)
+            arrow_label(img, lx + lay.width + 7, 145, 124, 150, a)
     elif beat == 2:
         a = ease_out((tl - 0.30) / 0.40)
         if a > 0:
-            lay = L["label_gut"]
-            label_box(img, lay, 12 - int(10 * (1 - a)), 356, a)
-            arrow_label(img, 12 + lay.width + 7, 364, 100, 366, a)
+            lay = L["label_musc"]
+            lx = SAFE_R - lay.width - 4
+            label_box(img, lay, lx + int(10 * (1 - a)), 232, a)
+            arrow_label(img, lx - 7, 240, 186, 250, a)
 
+    draw_gauge(img, t, env)
     pop_text(img, t)
 
     # ---------------- camera on the scene only -----------------------------
@@ -554,8 +668,8 @@ def frame(i):
 
     # ---------------- screen-space overlay: HUD, beat text, end card -------
     ov = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    cnt = growl_count(t)
-    flash = any(0 <= t - g < 0.32 for g in GROWL)
+    cnt = shiver_count(t)
+    flash = any(0 <= t - g < 0.30 for g in SHIVER)
     hud(ov, beat, tl, t, cnt, flash)
 
     if beat == 0:
@@ -570,7 +684,7 @@ def frame(i):
         beat_text(ov, L["b5"], TEXT_Y, tl)
     else:
         d2 = ImageDraw.Draw(ov, "RGBA")
-        d2.rectangle((0, 0, LW, LH), fill=(14, 6, 22, 214))
+        d2.rectangle((0, 0, LW, LH), fill=(8, 12, 26, 214))
         e1 = ease_out(tl / 0.35)
         put(ov, L["end1"], 150, dy=int(20 * (1 - e1)), alpha=e1)
         e2 = ease_out((tl - 0.25) / 0.30)
@@ -636,24 +750,34 @@ def music_bed(n, sr):
     return y
 
 
-def growl_sfx(n, sr):
-    """a low stomach rumble on every growl: filtered noise + a wobbling
-    low tone, plus a little bubble blip"""
+def shiver_sfx(n, sr):
+    """a chattering 'brrr' on every shiver burst: a short buzz tremolo at
+    about 11 Hz, and two cold wind gusts"""
     rng = np.random.default_rng(7)
     y = np.zeros(n, np.float32)
-    dur = int(0.62 * sr)
+    dur = int(0.40 * sr)
     seg = np.arange(dur, dtype=np.float32) / sr
-    env = np.sin(np.pi * np.clip(seg / 0.62, 0, 1)) ** 1.1
+    env = np.sin(np.pi * np.clip(seg / 0.40, 0, 1)) ** 0.9
     noise = rng.standard_normal(dur).astype(np.float32)
-    noise = np.convolve(noise, np.ones(70) / 70.0, mode="same")
-    f = 62 + 26 * np.sin(2 * np.pi * 3.1 * seg + 0.4) + 10 * np.sin(2 * np.pi * 7.3 * seg)
-    ph = 2 * np.pi * np.cumsum(f) / sr
-    tone = 0.70 * np.sin(ph) + 0.30 * np.sin(2 * ph) + 0.14 * np.sin(3 * ph)
-    swell = (noise * 2.4 + tone * 0.55) * env
-    for g in GROWL:
+    noise = np.convolve(noise, np.ones(48) / 48.0, mode="same")
+    trem = 0.45 + 0.55 * np.sign(np.sin(2 * np.pi * 11.0 * seg))
+    tone = 0.5 * np.sin(2 * np.pi * 96 * seg) + 0.25 * np.sin(2 * np.pi * 192 * seg)
+    swell = (noise * 1.9 + tone * 0.35) * env * trem
+    for g in SHIVER:
         i0 = int(g * sr)
         if i0 + dur <= n:
-            y[i0:i0 + dur] += swell.astype(np.float32) * growl_strength(g)
+            y[i0:i0 + dur] += swell.astype(np.float32) * 0.55
+    # cold wind gusts: at the top of the hook and at the signal beat
+    gd = int(1.1 * sr)
+    gs = np.arange(gd, dtype=np.float32) / sr
+    ge = np.sin(np.pi * np.clip(gs / 1.1, 0, 1)) ** 1.4
+    wn = rng.standard_normal(gd).astype(np.float32)
+    wn = np.convolve(wn, np.ones(180) / 180.0, mode="same")
+    gust = wn * ge * 3.2
+    for g0 in (0.10, 13.20):
+        i0 = int(g0 * sr)
+        if i0 + gd <= n:
+            y[i0:i0 + gd] += gust.astype(np.float32) * 0.55
     return y
 
 
@@ -680,7 +804,7 @@ def build_audio():
     track = track / peak * 0.75 * 32767.0
     bed = music_bed(len(track), sr)
     track = track + bed * (vrms / peak) * 0.75 * 32767.0 * MUSIC_GAIN
-    track = track + growl_sfx(len(track), sr) * 0.75 * 32767.0 * 0.30
+    track = track + shiver_sfx(len(track), sr) * 0.75 * 32767.0 * 0.30
     track = np.clip(track, -32767, 32767)
     w = wave.open(str(OUT / "vo.wav"), "wb")
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
@@ -708,11 +832,11 @@ def encode():
 # --------------------------------------------------------------- the voice
 # The 6 spoken Tamil lines (one per beat).
 VO = [
-    "வயிறு ஏன் சத்தம் போடுது? அதுக்கு பின்னாடி ஒரு காரணம் இருக்கு!",
-    "வயிறும் குடலும் சுருங்கி விரியும். அது உணவை முன்னால தள்ளும்.",
-    "உள்ளே உணவு, நீர், காற்று இருக்கும். அவை நகர்ந்தா தான் சத்தம் வரும்!",
-    "வயிறு காலியா இருந்தா, அதே சத்தம் அதிகமா எதிரொலிக்கும்!",
-    "சாப்பிட்டதும் கொஞ்சம் அமைதியாகும். வயிறு பேசுவது இயல்பு தான்!",
+    "குளிரில் ஏன் நடுங்குறோம்? உடம்பே தானா சூடு பண்ணுது!",
+    "சருமம் குளிரை உணர்ந்ததும், மூளைக்கு சிக்னல் போகும்.",
+    "மூளை சொல்றது: தசைகளே, வேகமா சுருங்கி விரியுங்க!",
+    "அந்த அதிர்வே சூடு. நடுங்குறது உடம்போட ஹீட்டர்!",
+    "கம்பளி போர்த்தா சூடு தங்கும். நடுங்குறது நல்ல அறிகுறி.",
     "தினமும் புதிய தகவல். சப்ஸ்கிரைப் பண்ணுங்க!",
 ]
 
