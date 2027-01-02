@@ -674,12 +674,20 @@ def frame(i):
         beat_text(ov, L["b5"], TEXT_Y, tl)
     else:
         d2 = ImageDraw.Draw(ov, "RGBA")
-        d2.rectangle((0, 0, LW, LH), fill=(8, 14, 24, 234))
+        d2.rectangle((0, 0, LW, LH), fill=(8, 14, 24, 236))
+        # snow keeps falling on the end card, so it is never a frozen frame
+        for k in range(30):
+            sx = (k * 53) % LW
+            sy = (tl * 46 + k * 67) % (LH + 24) - 12
+            sx += 5 * math.sin(2 * math.pi * (tl * 0.25 + k * 0.17))
+            sr = 1 + (k % 2)
+            d2.rectangle((sx, sy, sx + sr, sy + sr),
+                         fill=COLD_HI + (110 + 60 * (k % 2),))
         e1 = ease_out(tl / 0.35)
         put(ov, L["end1"], 150, dy=int(20 * (1 - e1)), alpha=e1)
         e2 = ease_out((tl - 0.25) / 0.30)
         if e2 > 0:
-            kk2 = 0.9 + 0.1 * e2 + 0.02 * math.sin(tl * 5.0) * e2
+            kk2 = 0.9 + 0.1 * e2 + 0.05 * math.sin(tl * 4.5) * e2
             pw, ph = int(128 * kk2), int(30 * kk2)
             lay = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
             dl = ImageDraw.Draw(lay)
