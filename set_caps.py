@@ -304,6 +304,8 @@ def cap_shape(cv, x, y, z, col, s=0.52):
 
 def bundle(cv, t):
     """the cap bundle on the ground: 5 caps stacked, one by one removed by the monkeys"""
+    if t >= 35.2:                      # he picks the stack up and carries it away
+        return
     x, y = BUNDLE
     n = 5
     if t >= 15.9:
@@ -495,7 +497,7 @@ def raman(cv, t):
         cv.cube(x + 0.46, y - 0.42, body_z + 0.72, 0.30, CAP_RED)
         cv.cube(x + 0.44, y - 0.40, body_z + 1.02, 0.30, CAP_YEL)
         cv.cube(x + 0.42, y - 0.38, body_z + 1.32, 0.30, CAP_BLU)
-    if walking and t >= 35.2:
+    if t >= 35.2:
         # carrying the re-stacked caps away
         cv.cube(x + 0.46, y - 0.42, body_z + 0.72, 0.30, CAP_YEL)
         cv.cube(x + 0.44, y - 0.40, body_z + 1.02, 0.30, CAP_GRN)
