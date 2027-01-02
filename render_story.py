@@ -78,7 +78,7 @@ PALETTES = {
         text="ink",
     ),
     "golden": dict(
-        sky_top=(248, 172, 100), sky_bot=(255, 228, 170),
+        sky_top=(234, 140, 82), sky_bot=(255, 222, 166),
         celestial="sun", celestial_col=(255, 250, 224), celestial_pos=(300, 830, 105),
         star=0.0, cloud=(255, 226, 196),
         hill1=(176, 126, 96), hill2=(150, 104, 82),
@@ -118,7 +118,7 @@ PALETTES = {
     ),
 }
 
-PALETTE = os.environ.get("STORY_PALETTE", "night")   # dawn | day | golden | dusk | night
+PALETTE = os.environ.get("STORY_PALETTE", "golden")   # dawn | day | golden | dusk | night
 if PALETTE not in PALETTES:
     raise SystemExit(f"unknown palette {PALETTE!r} - use one of {list(PALETTES)}")
 P = PALETTES[PALETTE]
@@ -165,8 +165,8 @@ ACCENT = (122, 40, 40) if TEXT_INK else (255, 226, 140)
 SOFT = (70, 64, 80) if TEXT_INK else (210, 214, 240)
 TEXT_AT = 250               # the top of the text block; move it to vary the layout
 
-BEAT_T = [(0.0, 2.95), (2.95, 8.35), (8.35, 13.55), (13.55, 17.00), (17.00, 20.00)]
-VO_AT = [0.00, 2.95, 8.35, 13.55, 17.00]
+BEAT_T = [(0.0, 2.75), (2.75, 8.35), (8.35, 14.30), (14.30, 16.90), (16.90, 20.00)]
+VO_AT = [0.00, 2.75, 8.35, 14.30, 16.90]
 
 # ------------------------------------------------------------------ fonts
 _fc = {}
@@ -394,8 +394,8 @@ def build_cloud_layer():
     rnd = random.Random(77)
     for k in range(8):
         cx = rnd.randint(60, CLOUD_W - 60)
-        cy = rnd.randint(34, 196)
-        s = rnd.uniform(0.62, 1.0)
+        cy = rnd.randint(74, 128)
+        s = rnd.uniform(0.40, 0.62)
         for dx, dy, rr in ((-70, 14, 44), (0, 0, 60), (68, 14, 42), (26, 24, 38), (-30, 26, 38)):
             d.ellipse((cx + dx * s - rr * s, cy + dy * s - rr * s,
                        cx + dx * s + rr * s, cy + dy * s + rr * s),
@@ -504,288 +504,494 @@ def grass_tuft(d, x, y, s, col):
                width=int(5 * SS))
 
 
-# ------------------------------------------- the night street of the watchman
-# Story: "உன் நிம்மதி இரவு, யாரோ ஒருவரின் விழிப்பு" - a Tamil village night.
-# The தலையாரி (night watchman) walks the dark street beating his தம்பட்டம்
-# drum every night. One night fever keeps him home; the street falls silent,
-# the village wakes, and one by one the doors and windows light up.
-# NIGHT light: crescent moon top-RIGHT (clear of the caption), a 110-star
-# field, hill silhouettes, a temple gopuram, two thatched huts, a banyan tree
-# on the left and a moonlit dust road with pebbles, tufts and a doorstep slab.
+# ------------------------------------------- the golden temple courtyard
+# Story: "உழைக்கும் கையே கடவுளின் கை" - a Tamil temple courtyard at golden hour.
+# The temple bell hangs from the mandapa beam on the right; the sweeper Velayi
+# sweeps the courtyard under it every evening before the bell; the priest
+# Rangasari stands at the rope with his grandson. The boy asks who God is, the
+# priest says "the one who keeps everything clean" - and the bell rings.
+# GOLDEN light: a low sun on the RIGHT behind the mandapa, warm hills, a
+# gopuram on the LEFT, the compound wall with a lit doorway, a stone courtyard
+# with slabs, a kolam and a brass pot, and sun shafts through the sweeping dust.
 
-STREET_Y = 1254
-MOON_C = (896, 140, 54)
-STARS_M = [p for p in star_field(29, 112, 1240)
-           if not (100 < p[0] < 980 and p[1] < 520)]
-NLEAF = (26, 54, 48)
-NLEAF_L = (40, 78, 66)
-NLEAF_D = (16, 36, 34)
+GROUND_Y = 1256
+SUN_C = (846, 782, 76)
+GOP_X0, GOP_X1 = 116, 424
+WALL_Y = 1146
+BEAM_Y = 838
+BELL_X = 946
 
-_RS = random.Random(20270101)
-PEB = [(_RS.randint(20, W - 20), _RS.randint(STREET_Y + 60, H - 24),
-        _RS.randint(4, 9)) for _ in range(48)]
-TUF = [(50 + k * 78, STREET_Y + 34 + (k % 3) * 34, 0.36 + (k % 3) * 0.08)
-       for k in range(13)]
-
-HUT1 = (296, 520, 1256)
-HUT2 = (552, 776, 1256)
-GOP = (804, 992, 1256)
-TREE_BX = 146
-
-# the doorways and windows that light up in the moral beat
-LIGHTS = [(362, 1140, 454, 1256, 1), (618, 1140, 710, 1256, 1),
-          (424, 1156, 476, 1208, 0), (680, 1156, 732, 1208, 0),
-          (868, 1172, 928, 1256, 1)]
-
-
-def street(d):
-    """the moonlit dust road: a graded band, a pale widening path, ruts,
-    pebbles and grass tufts so the bottom third is never a flat colour."""
-    for y in range(STREET_Y, H):
-        p = (y - STREET_Y) / (H - STREET_Y)
-        c = tuple(min(255, int(GROUND[i] * (0.92 + 0.22 * p)
-                               + GROUND_EDGE[i] * (0.18 * (1 - p)))) for i in range(3))
-        d.rectangle((0, y * SS, W * SS, (y + 1) * SS + 1), fill=c)
-    d.polygon(S(300, STREET_Y + 4, 640, STREET_Y + 4, 1000, H, 30, H),
-              fill=shade(GROUND_EDGE, 1.02))
-    d.polygon(S(368, STREET_Y + 4, 604, STREET_Y + 4, 810, H, 176, H),
-              fill=shade(GROUND_EDGE, 1.18))
-    rnd = random.Random(71)
-    for k in range(9):
-        y = STREET_Y + 66 + k * 82
-        d.line(S(40, y, 1030, y + rnd.randint(-9, 9)), fill=shade(GROUND, 0.78),
-               width=int(4 * SS))
-    for (x, y, r) in PEB:
-        d.ellipse(S(x - r, y - r * 0.6, x + r, y + r * 0.6),
-                  fill=shade(GROUND_EDGE, 0.84))
-    for (x, y, s) in TUF:
-        grass_tuft(d, x, y, s, shade(GROUND, 0.58))
-
-
-def hut(d, box):
-    """a thatched village hut with a dark doorway and a shuttered window"""
-    x0, x1, base = box
-    wall_top = base - 152
-    mid = (x0 + x1) // 2
-    d.polygon(S(x0 - 26, wall_top + 10, mid, wall_top - 104, x1 + 26, wall_top + 10),
-              fill=HUT_ROOF)
-    d.polygon(S(x0 - 26, wall_top + 10, mid, wall_top - 104, mid, wall_top + 10),
-              fill=shade(HUT_ROOF, 0.80))
-    for k in range(4):
-        yy = wall_top + 2 - k * 24
-        fr = max(0.0, (yy - (wall_top - 104)) / 112.0)
-        half = 8 + fr * ((x1 - x0) / 2 + 22)
-        d.line(S(mid - half, yy, mid + half, yy), fill=shade(HUT_ROOF, 0.64),
-               width=int(4 * SS))
-    d.rectangle(S(x0, wall_top + 10, x1, base), fill=HUT_WALL)
-    d.rectangle(S(x0, wall_top + 10, x1, wall_top + 26), fill=shade(HUT_WALL, 0.80))
-    d.rectangle(S(x0, base - 16, x1, base), fill=shade(HUT_WALL, 0.78))
-    d.rounded_rectangle(S(mid - 46, base - 116, mid + 46, base), radius=12 * SS,
-                        fill=HUT_DOOR)
-    d.rectangle(S(x1 - 96, wall_top + 52, x1 - 44, wall_top + 104), fill=WIN_DARK)
-    d.rectangle(S(x1 - 96, wall_top + 52, x1 - 44, wall_top + 104),
-                outline=shade(HUT_WALL, 0.66), width=int(4 * SS))
-    d.rectangle(S(mid - 66, base - 6, mid + 66, base + 14), fill=shade(GROUND_EDGE, 1.0))
+_RS = random.Random(20270102)
+PEB = [(_RS.randint(16, W - 16), _RS.randint(GROUND_Y + 40, H - 18),
+        _RS.randint(4, 9)) for _ in range(40)]
+PETAL = [(_RS.randint(40, W - 40), _RS.randint(GROUND_Y + 30, H - 40),
+          _RS.randint(7, 12), _RS.choice([0, 1])) for _ in range(22)]
 
 
 def gopuram(d):
-    """the little temple gopuram on the right, its kalasam catching the moon"""
-    x0, x1, base = GOP
+    """the temple gopuram on the LEFT, its kalasam catching the low sun"""
+    x0, x1, base = GOP_X0, GOP_X1, GROUND_Y
     mid = (x0 + x1) // 2
     w0 = (x1 - x0) / 2
     y = base
     for k in range(5):
         ww = w0 * (1.0 - k * 0.15)
-        d.rectangle(S(mid - ww, y - 56, mid + ww, y),
+        d.rectangle(S(mid - ww, y - 62, mid + ww, y),
                     fill=GOP_BAND if k % 2 else GOP_DARK)
-        d.rectangle(S(mid - ww, y - 56, mid + ww, y - 48), fill=shade(GOP_DARK, 0.70))
-        y -= 56
-    d.rectangle(S(mid - w0 * 0.24, y - 30, mid + w0 * 0.24, y), fill=GOP_DARK)
-    d.line(S(mid, y - 52, mid, y - 78), fill=GOLD, width=int(5 * SS))
-    d.ellipse(S(mid - 11, y - 66, mid + 11, y - 40), fill=GOLD)
-    d.rounded_rectangle(S(mid - 30, base - 84, mid + 30, base), radius=10 * SS,
-                        fill=shade(GOP_DARK, 0.88))
+        d.rectangle(S(mid - ww, y - 62, mid + ww, y - 52), fill=shade(GOP_DARK, 0.70))
+        y -= 62
+    d.rectangle(S(mid - w0 * 0.24, y - 34, mid + w0 * 0.24, y), fill=GOP_DARK)
+    d.line(S(mid, y - 58, mid, y - 92), fill=GOLD, width=int(6 * SS))
+    d.ellipse(S(mid - 13, y - 78, mid + 13, y - 46), fill=GOLD)
+    d.rounded_rectangle(S(mid - 46, base - 126, mid + 46, base), radius=12 * SS,
+                        fill=shade(GOP_DARK, 0.86))
 
 
-def banyan(d):
-    """the old banyan on the left, its crown a dark three-tone mass"""
-    cx, base = TREE_BX, 1256
-    trunk = shade(HUT_WALL, 0.70)
-    d.polygon(S(cx - 30, base, cx - 16, base - 190, cx + 16, base - 190, cx + 30, base),
-              fill=trunk)
+def comp_wall(d):
+    """the temple compound wall with pilasters and a doorway lit from inside"""
+    d.rectangle(S(GOP_X1 - 24, WALL_Y, W, GROUND_Y), fill=GOP_DARK)
+    d.rectangle(S(GOP_X1 - 24, WALL_Y, W, WALL_Y + 20), fill=GOP_BAND)
+    d.rectangle(S(GOP_X1 - 24, WALL_Y + 20, W, WALL_Y + 28), fill=shade(GOP_DARK, 0.76))
+    for x in range(GOP_X1 + 46, W, 148):
+        d.rectangle(S(x - 10, WALL_Y + 28, x + 10, GROUND_Y), fill=shade(GOP_BAND, 0.98))
+    # the doorway, warm light inside
+    d.rounded_rectangle(S(596, WALL_Y + 40, 744, GROUND_Y), radius=26 * SS, fill=DOOR_DARK)
+    d.rounded_rectangle(S(596, WALL_Y + 40, 744, GROUND_Y), radius=26 * SS,
+                        outline=GOP_BAND, width=int(7 * SS))
+    d.rounded_rectangle(S(624, WALL_Y + 78, 716, GROUND_Y), radius=20 * SS, fill=DOOR_LIT)
+
+
+def steps(d):
+    """three worn stone steps in front of the doorway"""
     for k in range(3):
-        x = cx - 12 + k * 12
-        d.line(S(x, base - 12, x + (k - 1) * 8, base - 186), fill=shade(trunk, 0.84),
-               width=int(3 * SS))
-    for dx, dy, rr in ((-72, -244, 96), (0, -290, 108), (76, -248, 92), (0, -222, 86)):
-        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr), fill=NLEAF)
-    for dx, dy, rr in ((-42, -292, 66), (40, -320, 62), (64, -252, 54)):
-        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr),
-                  fill=NLEAF_L)
-    for dx, dy, rr in ((-64, -214, 56), (52, -210, 50)):
-        d.ellipse(S(cx + dx - rr, base + dy - rr, cx + dx + rr, base + dy + rr),
-                  fill=NLEAF_D)
-    for k in range(4):
-        x = cx - 40 + k * 26
-        d.line(S(x, base - 190, x + 3, base - 136), fill=shade(trunk, 0.94),
-               width=int(2 * SS))
+        y0 = GROUND_Y - 6 + k * 24
+        d.rectangle(S(566 - k * 30, y0, 774 + k * 30, y0 + 26),
+                    fill=shade(PLATFORM, 1.02 - 0.06 * k))
+        d.rectangle(S(566 - k * 30, y0 + 20, 774 + k * 30, y0 + 26),
+                    fill=shade(PLATFORM, 0.84))
 
 
-def street_bg():
+def mandapa(d):
+    """two pillars and a beam on the RIGHT - the bell hangs from the beam"""
+    for x in (860, 1022):
+        d.rectangle(S(x - 21, BEAM_Y, x + 21, GROUND_Y), fill=PILLAR)
+        d.rectangle(S(x - 21, BEAM_Y, x - 6, GROUND_Y), fill=shade(PILLAR, 1.10))
+        d.rectangle(S(x - 32, GROUND_Y - 30, x + 32, GROUND_Y), fill=shade(PILLAR, 0.84))
+        d.rectangle(S(x - 32, BEAM_Y, x + 32, BEAM_Y + 26), fill=shade(PILLAR, 0.90))
+    d.rectangle(S(824, BEAM_Y - 42, W, BEAM_Y), fill=shade(HUT_WALL, 0.90))
+    d.rectangle(S(824, BEAM_Y - 42, W, BEAM_Y - 30), fill=shade(HUT_ROOF, 0.92))
+
+
+def kolam(d, cx, cy, r):
+    """a rice-flour kolam: three loops of dots in front of the temple steps"""
+    for k in range(3):
+        rr = r * (1.0 - k * 0.30)
+        for i in range(30):
+            a = i * 2 * math.pi / 30
+            x = cx + math.cos(a) * rr
+            y = cy + math.sin(a) * rr * 0.46
+            d.ellipse(S(x - 4, y - 4, x + 4, y + 4), fill=(255, 250, 236))
+
+
+def brass_pot(d, cx, base):
+    """a brass kudam with a coconut at the far right of the courtyard"""
+    d.ellipse(S(cx - 62, base - 14, cx + 62, base + 14), fill=(66, 42, 26, 90))
+    d.ellipse(S(cx - 52, base - 96, cx + 52, base + 2), fill=BRASS)
+    d.ellipse(S(cx - 52, base - 96, cx - 8, base + 2), fill=shade(BRASS, 1.14))
+    d.rounded_rectangle(S(cx - 26, base - 128, cx + 26, base - 84), radius=10 * SS,
+                        fill=BRASS_D)
+    d.ellipse(S(cx - 34, base - 140, cx + 34, base - 116), fill=shade(BRASS, 1.06))
+    d.ellipse(S(cx - 24, base - 168, cx + 24, base - 130), fill=(150, 104, 62))
+
+
+def courtyard(d):
+    """warm stone slabs: graded band, slab joints that widen toward the camera,
+    a worn lighter strip to the steps, pebbles, marigold petals, tufts."""
+    for y in range(GROUND_Y, H):
+        p = (y - GROUND_Y) / (H - GROUND_Y)
+        c = tuple(min(255, int(GROUND[i] * (0.94 + 0.18 * p)
+                               + GROUND_EDGE[i] * (0.20 * (1 - p)))) for i in range(3))
+        d.rectangle((0, y * SS, W * SS, (y + 1) * SS + 1), fill=c)
+    d.polygon(S(520, GROUND_Y + 4, 820, GROUND_Y + 4, 980, H, 240, H),
+              fill=shade(GROUND_EDGE, 1.02))
+    d.polygon(S(600, GROUND_Y + 4, 760, GROUND_Y + 4, 830, H, 420, H),
+              fill=shade(GROUND_EDGE, 1.14))
+    ys = [GROUND_Y + 6]
+    step = 30
+    while ys[-1] < H:
+        ys.append(min(H, ys[-1] + step))
+        step *= 1.26
+    for i in range(len(ys) - 1):
+        y = ys[i]
+        d.line(S(0, y, W, y), fill=shade(GROUND, 0.80), width=int(3 * SS))
+        x = 30 + (i % 2) * 96
+        while x < W:
+            d.line(S(x, y, x, ys[i + 1]), fill=shade(GROUND, 0.86), width=int(3 * SS))
+            x += 196
+    for (x, y, r) in PEB:
+        d.ellipse(S(x - r, y - r * 0.6, x + r, y + r * 0.6), fill=shade(GROUND_EDGE, 0.86))
+    for (x, y, r, k) in PETAL:
+        col = (240, 168, 48) if k else (228, 108, 44)
+        d.ellipse(S(x - r, y - r * 0.55, x + r, y + r * 0.55), fill=col)
+    for x in (60, 470, 700, 1058):
+        grass_tuft(d, x, GROUND_Y + 22, 0.34, shade(GROUND, 0.62))
+
+
+def corner_cloud(d, cx, cy, s):
+    """one small cloud tucked in a top corner, clear of the caption block"""
+    for dx, dy, rr in ((-70, 14, 44), (0, 0, 60), (68, 14, 42), (26, 24, 38), (-30, 26, 38)):
+        d.ellipse(S(cx + dx * s - rr * s, cy + dy * s - rr * s,
+                    cx + dx * s + rr * s, cy + dy * s + rr * s), fill=CLOUD_COL)
+
+
+def flagpole(d):
+    """the temple kodimaram: a tall gold-banded pole in front of the doorway"""
+    x = 560
+    d.rectangle(S(x - 9, 700, x + 9, GROUND_Y), fill=shade(HUT_WALL, 0.82))
+    d.rectangle(S(x - 12, 700, x - 4, GROUND_Y), fill=shade(HUT_WALL, 1.04))
+    for y in (760, 900, 1050, 1190):
+        d.rectangle(S(x - 13, y, x + 13, y + 16), fill=GOLD)
+    d.ellipse(S(x - 20, 676, x + 20, 712), fill=GOLD)
+    d.rectangle(S(x - 24, GROUND_Y - 26, x + 24, GROUND_Y), fill=shade(PLATFORM, 0.92))
+
+
+def courtyard_bg():
     im, d = new_art()
-    celestial(d, *MOON_C)
-    d.polygon(S(0, STREET_Y, 0, 1148, 150, 1112, 330, 1152, 520, 1120, 700, 1156,
-                880, 1124, 1080, 1150, 1080, STREET_Y), fill=HILL1)
-    d.polygon(S(0, STREET_Y, 0, 1206, 190, 1178, 400, 1210, 620, 1184, 820, 1212,
-                1080, 1188, 1080, STREET_Y), fill=HILL2)
+    celestial(d, *SUN_C)
+    corner_cloud(d, 148, 62, 0.62)
+    corner_cloud(d, 946, 54, 0.55)
+    d.polygon(S(0, GROUND_Y, 0, 1128, 150, 1092, 330, 1134, 520, 1104, 700, 1138,
+                880, 1106, 1080, 1132, 1080, GROUND_Y), fill=HILL1)
+    d.polygon(S(0, GROUND_Y, 0, 1196, 190, 1168, 400, 1200, 620, 1176, 820, 1202,
+                1080, 1180, 1080, GROUND_Y), fill=HILL2)
     gopuram(d)
-    hut(d, HUT1)
-    hut(d, HUT2)
-    banyan(d)
-    street(d)
+    flagpole(d)
+    comp_wall(d)
+    mandapa(d)
+    steps(d)
+    courtyard(d)
+    kolam(d, 524, 1806, 132)
+    brass_pot(d, 1042, 1836)
     return done(im)
 
 
-# ------------------------------------------------- the night watchman
-VESHTI = (240, 234, 214)
-TURBAN = (250, 246, 236)
-TOWEL = (248, 240, 216)
-STICK = (124, 82, 46)
-DRUM_B = (226, 206, 164)
-DRUM_R = (150, 36, 44)
-W_HAT = (232, 240, 252)
+# ------------------------------------------------- the courtyard people
+SAREE = (34, 118, 106)
+SAREE_HI = (58, 150, 134)
+BLOUSE = (152, 52, 60)
+GREY_HAIR = (192, 188, 190)
+VESHTI = (250, 246, 236)
+ANGAV = (255, 252, 240)
+ROPE = (188, 148, 86)
+BRASS = (228, 178, 86)
+BRASS_D = (146, 102, 38)
+THATCH = (180, 142, 78)
+BROOM = (136, 92, 48)
 
-WCX, WBASE, WS = 520, 1712, 1.72
-BEAT_P = 0.62          # one drum stroke every 0.62 s
-BEAT_PH0 = 0.35        # the first stroke lands here
-
-
-def w_arm_ang(t):
-    """the stick arm's angle over its stroke cycle (0 = straight down,
-    0.47 = on the drum, 2.35 = raised up on the right)"""
-    ph = ((t - BEAT_PH0) % BEAT_P) / BEAT_P
-    if ph < 0.12:
-        return 0.47 + 1.88 * (ph / 0.12)
-    if ph < 0.72:
-        return 2.35 - 0.15 * ((ph - 0.12) / 0.60)
-    return 2.20 - 1.73 * (((ph - 0.72) / 0.28) ** 1.7)
+VCX, VBASE, VS = 322, 1792, 1.62      # Velayi the sweeper
+RCX, RBASE, RS_ = 884, 1746, 1.58     # Rangasari the priest
+BCX, BBASE, BS = 664, 1770, 0.92      # the grandson
 
 
-def watchman(lay, cx, base, s=1.7, t=0.0, ang=0.0, step=0.0, fever=False):
-    """the தலையாரி: white veshti, bare chest, cream towel, big white turban
-    with a maroon band, moustache, a தம்பட்டம் drum hung from a shoulder
-    strap, a stick in the right hand. Returns the drum centre."""
+def velayi(lay, cx, base, s, t, sw, look=0.0):
+    """the sweeper: saree, grey bun, both hands on a thatch broom.
+    sw is the broom sweep (-1..1), look tilts her head up to the bell."""
     d = ImageDraw.Draw(lay, "RGBA")
     u = s
-    # his shadow on the road
-    d.ellipse((cx - 78 * u, base - 14 * u, cx + 78 * u, base + 22 * u), fill=(0, 0, 0, 110))
-    # feet, stepping
-    for sgn, ph in ((-1, step), (1, -step)):
-        fx = cx + sgn * 30 * u + ph * 20 * u
-        d.ellipse((fx - 17 * u, base - 10 * u, fx + 17 * u, base + 8 * u), fill=SKIN)
-    # the veshti (white dhoti) with its maroon border
-    d.polygon([(cx - 46 * u, base - 152 * u), (cx + 46 * u, base - 152 * u),
-               (cx + 60 * u, base - 12 * u), (cx - 60 * u, base - 12 * u)], fill=VESHTI)
-    d.rectangle((cx - 58 * u, base - 34 * u, cx + 58 * u, base - 16 * u), fill=MAROON)
-    d.line((cx - 6 * u, base - 150 * u, cx - 12 * u, base - 36 * u),
-           fill=(212, 204, 184), width=int(4 * u))
-    # torso
-    d.polygon([(cx - 44 * u, base - 150 * u), (cx - 50 * u, base - 264 * u),
-               (cx + 50 * u, base - 264 * u), (cx + 44 * u, base - 150 * u)], fill=SKIN)
-    d.rectangle((cx - 15 * u, base - 280 * u, cx + 15 * u, base - 258 * u), fill=SKIN)
-    # the cream towel over his left shoulder
-    d.polygon([(cx - 52 * u, base - 268 * u), (cx - 14 * u, base - 268 * u),
-               (cx - 20 * u, base - 158 * u), (cx - 58 * u, base - 158 * u)], fill=TOWEL)
-    # head
-    d.ellipse((cx - 27 * u, base - 322 * u, cx + 27 * u, base - 262 * u), fill=SKIN)
-    # the big white turban, maroon band, knot
-    d.ellipse((cx - 40 * u, base - 344 * u, cx + 40 * u, base - 286 * u), fill=TURBAN)
-    d.rounded_rectangle((cx - 39 * u, base - 312 * u, cx + 39 * u, base - 296 * u),
-                        radius=8 * u, fill=MAROON)
-    d.ellipse((cx - 54 * u, base - 328 * u, cx - 30 * u, base - 304 * u), fill=TURBAN)
-    # eyes and moustache, kept clear of the turban band above them
+    lean = 9 * u * sw
+    d.ellipse((cx - 118 * u, base - 18 * u, cx + 118 * u, base + 22 * u),
+              fill=(84, 50, 30, 84))
+    # saree body
+    d.polygon(S1(cx - 46 * u, base - 152 * u, cx + 46 * u, base - 152 * u,
+                 cx + 68 * u, base, cx - 68 * u, base), fill=SAREE)
+    d.polygon(S1(cx - 68 * u, base - 26 * u, cx + 68 * u, base - 26 * u,
+                 cx + 68 * u, base, cx - 68 * u, base), fill=(214, 168, 74))
+    d.polygon(S1(cx - 46 * u, base - 152 * u, cx - 16 * u, base - 152 * u,
+                 cx - 26 * u, base, cx - 68 * u, base), fill=SAREE_HI)
+    # blouse and pallu
+    d.rounded_rectangle(S1(cx - 34 * u, base - 216 * u, cx + 34 * u, base - 148 * u),
+                        radius=int(14 * u), fill=BLOUSE)
+    d.polygon(S1(cx - 34 * u, base - 212 * u, cx - 6 * u, base - 212 * u,
+                 cx + 40 * u, base - 146 * u, cx + 12 * u, base - 146 * u),
+              fill=SAREE)
+    d.line(S1(cx - 4 * u, base - 210 * u, cx + 40 * u, base - 148 * u),
+           fill=(224, 180, 86), width=max(2, int(5 * u)))
+    # neck and head
+    d.rectangle(S1(cx - 12 * u, base - 234 * u, cx + 12 * u, base - 210 * u), fill=SKIN)
+    hx, hy = cx + lean * 0.5, base - 258 * u - 4 * u * look
+    d.ellipse(S1(hx - 33 * u, hy - 33 * u, hx + 33 * u, hy + 33 * u), fill=SKIN)
+    d.ellipse(S1(hx - 40 * u, hy - 20 * u, hx - 16 * u, hy + 6 * u), fill=GREY_HAIR)
+    d.pieslice(S1(hx - 34 * u, hy - 38 * u, hx + 34 * u, hy + 20 * u), 180, 360,
+               fill=GREY_HAIR)
     for sgn in (-1, 1):
-        d.ellipse((cx + sgn * 12 * u - 4.5 * u, base - 290 * u,
-                   cx + sgn * 12 * u + 4.5 * u, base - 281 * u), fill=DARK)
-    d.rounded_rectangle((cx - 16 * u, base - 274 * u, cx + 16 * u, base - 265 * u),
-                        radius=4 * u, fill=HAIR)
-    # the drum, hung at his front-right from a shoulder strap
-    dx, dy = cx + 86 * u, base - 172 * u
-    d.line((cx - 44 * u, base - 262 * u, dx - 6 * u, dy - 44 * u), fill=(196, 164, 96),
-           width=int(8 * u))
-    d.rounded_rectangle((dx - 40 * u, dy - 44 * u, dx + 40 * u, dy + 44 * u),
-                        radius=18 * u, fill=DRUM_B)
-    d.ellipse((dx - 40 * u, dy - 60 * u, dx + 40 * u, dy - 30 * u), fill=DRUM_R)
-    d.ellipse((dx - 40 * u, dy + 30 * u, dx + 40 * u, dy + 60 * u), fill=DRUM_R)
-    d.ellipse((dx - 30 * u, dy - 52 * u, dx + 30 * u, dy - 34 * u), fill=(232, 214, 172))
-    for k in range(5):
-        x0 = dx - 32 * u + k * 16 * u
-        d.line((x0, dy - 34 * u, x0 + 8 * u, dy + 30 * u), fill=GOLD_D,
-               width=int(4 * u))
-        d.line((x0 + 8 * u, dy - 34 * u, x0, dy + 30 * u), fill=GOLD_D,
-               width=int(4 * u))
-    # the arm that steadies the drum
-    d.line((cx - 44 * u, base - 254 * u, cx - 16 * u, base - 190 * u), fill=SKIN,
-           width=int(17 * u))
-    d.ellipse((cx - 26 * u, base - 200 * u, cx - 6 * u, base - 180 * u), fill=SKIN)
-    # the stick arm
-    sx, sy = cx + 44 * u, base - 254 * u
-    hx, hy = sx + 88 * u * math.sin(ang), sy + 88 * u * math.cos(ang)
-    d.line((sx, sy, hx, hy), fill=SKIN, width=int(17 * u))
-    d.ellipse((sx - 12 * u, sy - 12 * u, sx + 12 * u, sy + 12 * u), fill=SKIN)
-    d.ellipse((hx - 11 * u, hy - 11 * u, hx + 11 * u, hy + 11 * u), fill=SKIN)
-    tx, ty = hx + 74 * u * math.sin(ang + 0.30), hy + 74 * u * math.cos(ang + 0.30)
-    d.line((hx, hy, tx, ty), fill=STICK, width=int(9 * u))
-    return dx, dy
+        d.ellipse(S1(hx + sgn * 13 * u - 4 * u, hy - 2 * u, hx + sgn * 13 * u + 4 * u,
+                     hy + 5 * u), fill=DARK)
+    d.arc(S1(hx - 12 * u, hy + 6 * u, hx + 12 * u, hy + 22 * u), 20, 160,
+          fill=MAROON_D, width=max(2, int(3 * u)))
+    d.ellipse(S1(hx - 3 * u, hy + 6 * u, hx + 3 * u, hy + 14 * u), fill=shade(SKIN, 0.86))
+    # the broom: handle from the hands to the floor, a thatch fan at the tip
+    hand = (cx + 26 * u + lean, base - 176 * u)
+    tip = (cx + (66 + 104 * sw) * u, base + 2 * u)
+    d.line((hand[0], hand[1], tip[0], tip[1]), fill=BROOM, width=max(3, int(10 * u)))
+    for k in range(7):
+        a = -0.60 + k * 0.20
+        ex = tip[0] + math.sin(a) * 58 * u
+        ey = tip[1] + math.cos(a) * 20 * u
+        d.line((tip[0], tip[1], ex, ey), fill=THATCH, width=max(2, int(5 * u)))
+    d.ellipse(S1(tip[0] - 10 * u, tip[1] - 8 * u, tip[0] + 10 * u, tip[1] + 8 * u),
+              fill=THATCH)
+    # arms to the broom
+    d.line((cx - 30 * u, base - 200 * u, hand[0], hand[1]), fill=SKIN,
+           width=max(3, int(15 * u)))
+    d.line((cx + 30 * u, base - 200 * u, hand[0] + 4 * u, hand[1] + 16 * u), fill=SKIN,
+           width=max(3, int(15 * u)))
+    d.ellipse(S1(hand[0] - 11 * u, hand[1] - 11 * u, hand[0] + 11 * u, hand[1] + 11 * u),
+              fill=SKIN)
+    # bangles
+    for k in range(2):
+        d.line(S1(cx + 4 * u + k * 8 * u, base - 206 * u, cx + 10 * u + k * 8 * u,
+                  base - 184 * u), fill=(236, 196, 96), width=max(2, int(4 * u)))
+    return tip
 
 
-def drum_rings(img, t, cx, cy, s, on=True):
-    """the sound of the drum: two expanding rings and a warm flash per stroke"""
-    if not on:
+def priest(lay, cx, base, s, t, pull, look=0.0):
+    """the temple priest: white veshti, bare chest with an angavastram, kudumi,
+    vibhuthi on the forehead, right arm up on the bell rope."""
+    d = ImageDraw.Draw(lay, "RGBA")
+    u = s
+    d.ellipse((cx - 110 * u, base - 18 * u, cx + 110 * u, base + 22 * u),
+              fill=(84, 50, 30, 84))
+    # veshti with a fold
+    d.polygon(S1(cx - 50 * u, base - 138 * u, cx + 50 * u, base - 138 * u,
+                 cx + 62 * u, base, cx - 62 * u, base), fill=VESHTI)
+    for k in (-18, 6, 30):
+        d.line(S1(cx + k * u, base - 134 * u, cx + (k + 6) * u, base),
+               fill=shade(VESHTI, 0.90), width=max(2, int(3 * u)))
+    d.line(S1(cx - 50 * u, base - 24 * u, cx + 62 * u, base - 24 * u),
+           fill=shade(VESHTI, 0.86), width=max(2, int(4 * u)))
+    # torso
+    d.rounded_rectangle(S1(cx - 40 * u, base - 246 * u, cx + 40 * u, base - 132 * u),
+                        radius=int(16 * u), fill=SKIN)
+    # angavastram over the left shoulder
+    d.polygon(S1(cx - 40 * u, base - 244 * u, cx - 6 * u, base - 244 * u,
+                 cx + 26 * u, base - 150 * u, cx - 12 * u, base - 150 * u), fill=ANGAV)
+    d.line(S1(cx - 14 * u, base - 242 * u, cx + 30 * u, base - 154 * u),
+           fill=(226, 190, 120), width=max(2, int(4 * u)))
+    # neck and head
+    d.rectangle(S1(cx - 12 * u, base - 262 * u, cx + 12 * u, base - 238 * u), fill=SKIN)
+    hx, hy = cx + 2 * u, base - 288 * u - 3 * u * look
+    d.ellipse(S1(hx - 32 * u, hy - 32 * u, hx + 32 * u, hy + 32 * u), fill=SKIN)
+    d.pieslice(S1(hx - 33 * u, hy - 38 * u, hx + 33 * u, hy + 20 * u), 180, 360, fill=HAIR)
+    d.ellipse(S1(hx - 12 * u, hy - 52 * u, hx + 12 * u, hy - 26 * u), fill=HAIR)
+    for sgn in (-1, 1):
+        d.ellipse(S1(hx + sgn * 13 * u - 4 * u, hy - 4 * u, hx + sgn * 13 * u + 4 * u,
+                     hy + 3 * u), fill=DARK)
+    for k in range(3):
+        yy = hy - 16 * u + k * 7 * u
+        d.line(S1(hx - 13 * u, yy, hx + 13 * u, yy), fill=(250, 248, 240),
+               width=max(2, int(3 * u)))
+    d.arc(S1(hx - 11 * u, hy + 6 * u, hx + 11 * u, hy + 22 * u), 20, 160,
+          fill=MAROON_D, width=max(2, int(3 * u)))
+    # left arm down, right arm up on the rope
+    d.line(S1(cx - 40 * u, base - 232 * u, cx - 54 * u, base - 152 * u), fill=SKIN,
+           width=max(3, int(15 * u)))
+    d.ellipse(S1(cx - 65 * u, base - 158 * u, cx - 43 * u, base - 134 * u), fill=SKIN)
+    ang = 0.52 + 0.34 * pull
+    sx, sy = cx + 38 * u, base - 232 * u
+    ex = sx + math.sin(ang) * 92 * u
+    ey = sy - math.cos(ang) * 92 * u
+    d.line((sx, sy, ex, ey), fill=SKIN, width=max(3, int(15 * u)))
+    d.ellipse(S1(ex - 11 * u, ey - 11 * u, ex + 11 * u, ey + 11 * u), fill=SKIN)
+    return ex, ey
+
+
+def boy(lay, cx, base, s, t, ask=0.0):
+    """the grandson: short veshti, a tuft, looking up at the priest"""
+    d = ImageDraw.Draw(lay, "RGBA")
+    u = s
+    d.ellipse((cx - 62 * u, base - 12 * u, cx + 62 * u, base + 14 * u),
+              fill=(84, 50, 30, 80))
+    d.polygon(S1(cx - 30 * u, base - 80 * u, cx + 30 * u, base - 80 * u,
+                 cx + 36 * u, base, cx - 36 * u, base), fill=VESHTI)
+    d.line(S1(cx - 30 * u, base - 18 * u, cx + 36 * u, base - 18 * u),
+           fill=shade(VESHTI, 0.86), width=max(2, int(4 * u)))
+    d.rounded_rectangle(S1(cx - 26 * u, base - 138 * u, cx + 26 * u, base - 78 * u),
+                        radius=int(10 * u), fill=SKIN)
+    d.rectangle(S1(cx - 8 * u, base - 150 * u, cx + 8 * u, base - 134 * u), fill=SKIN)
+    hx, hy = cx, base - 178 * u - 5 * u * ask
+    d.ellipse(S1(hx - 28 * u, hy - 28 * u, hx + 28 * u, hy + 28 * u), fill=SKIN)
+    d.pieslice(S1(hx - 29 * u, hy - 33 * u, hx + 29 * u, hy + 18 * u), 180, 360, fill=HAIR)
+    d.ellipse(S1(hx - 9 * u, hy - 46 * u, hx + 9 * u, hy - 22 * u), fill=HAIR)
+    for sgn in (-1, 1):
+        d.ellipse(S1(hx + sgn * 11 * u - 4 * u, hy - 6 * u - 3 * u * ask,
+                     hx + sgn * 11 * u + 4 * u, hy + 1 * u - 3 * u * ask), fill=DARK)
+    d.arc(S1(hx - 9 * u, hy + 4 * u, hx + 9 * u, hy + 18 * u), 20, 160,
+          fill=MAROON_D, width=max(2, int(3 * u)))
+    # the arm that points up at the bell in the question beat
+    a = 0.55 + 0.95 * ask
+    sx, sy = cx + 24 * u, base - 128 * u
+    ex = sx + math.sin(a) * 62 * u
+    ey = sy - math.cos(a) * 62 * u
+    d.line((sx, sy, ex, ey), fill=SKIN, width=max(2, int(12 * u)))
+    d.ellipse(S1(ex - 9 * u, ey - 9 * u, ex + 9 * u, ey + 9 * u), fill=SKIN)
+    d.line(S1(cx - 24 * u, base - 128 * u, cx - 34 * u, base - 84 * u), fill=SKIN,
+           width=max(2, int(12 * u)))
+    return ex, ey
+
+
+def S1(*v):
+    """plain 1x tuple for the per-frame character layers"""
+    return tuple(int(x) for x in v)
+
+
+# ------------------------------------------------- the bell
+def bell(lay, px, py, ang, s=1.0):
+    """the brass bell on its rope, swinging from the beam pivot (px, py)"""
+    d = ImageDraw.Draw(lay, "RGBA")
+    u = s
+    bx = px + math.sin(ang) * 150 * u
+    by = py + math.cos(ang) * 150 * u
+    d.line((px, py, bx, by), fill=ROPE, width=max(3, int(8 * u)))
+    d.ellipse(S1(bx - 13 * u, by - 16 * u, bx + 13 * u, by + 12 * u), fill=BRASS_D)
+    d.polygon(S1(bx - 16 * u, by + 6 * u, bx + 16 * u, by + 6 * u,
+                 bx + 44 * u, by + 116 * u, bx - 44 * u, by + 116 * u), fill=BRASS)
+    d.polygon(S1(bx - 16 * u, by + 6 * u, bx - 2 * u, by + 6 * u,
+                 bx - 12 * u, by + 116 * u, bx - 44 * u, by + 116 * u),
+              fill=shade(BRASS, 1.14))
+    d.rounded_rectangle(S1(bx - 52 * u, by + 104 * u, bx + 52 * u, by + 136 * u),
+                        radius=int(14 * u), fill=shade(BRASS, 0.92))
+    d.rectangle(S1(bx - 52 * u, by + 104 * u, bx + 52 * u, by + 112 * u),
+                fill=shade(BRASS, 1.18))
+    for k in range(3):
+        d.line(S1(bx - 30 * u + k * 30 * u, by + 20 * u, bx - 36 * u + k * 34 * u,
+                  by + 100 * u), fill=shade(BRASS, 0.86), width=max(2, int(3 * u)))
+    d.ellipse(S1(bx - 14 * u, by + 132 * u, bx + 14 * u, by + 160 * u), fill=BRASS_D)
+    return bx, by + 130 * u
+
+
+def ring_waves(img, t, cx, cy, t0, period=1.15, s=1.0):
+    """the sound of the bell: an expanding ring on every swing"""
+    if t < t0:
         return
-    age = (t - BEAT_PH0) % BEAT_P
-    if age > 0.50:
+    age = (t - t0) % period
+    if age > 0.62:
         return
-    k = 1.0 - age / 0.50
-    r0 = 30 * s + age * 250
+    k = 1.0 - age / 0.62
+    r0 = 40 * s + age * 320
     d = ImageDraw.Draw(img, "RGBA")
-    for n, rr in enumerate((r0, r0 * 0.60)):
+    for n, rr in enumerate((r0, r0 * 0.62)):
         a = int(150 * k * (1.0 - n * 0.35))
-        d.ellipse((cx - rr, cy - rr * 0.82, cx + rr, cy + rr * 0.82),
-                  outline=(255, 226, 150, a), width=max(3, int(9 * k)))
-    add_glow(img, GLOW_S, cx, cy, 0.40 * k)
+        d.ellipse((cx - rr, cy - rr * 0.9, cx + rr, cy + rr * 0.9),
+                  outline=(255, 240, 190, a), width=max(3, int(10 * k)))
+    add_glow(img, GLOW_S, cx, cy, 0.34 * k)
 
 
-def lit_houses(img, t):
-    """in the moral beat the village lights its own doors and windows, one by one"""
-    k0 = BEAT_T[3][0]
-    if t < k0:
-        return
+def dust_puff(img, t, cx, cy, k=1.0, s=1.0):
+    """the dust Velayi lifts: puffs that rise and drift left in the sun"""
     d = ImageDraw.Draw(img, "RGBA")
-    for n, (x0, y0, x1, y1, isdoor) in enumerate(LIGHTS):
-        k = ease_out((t - (k0 + 0.14 + n * 0.26)) / 0.36)
-        if k <= 0.0:
-            continue
-        flick = 0.90 + 0.10 * math.sin(t * 6.0 + n * 1.7)
-        col = WINDOW if isdoor else (255, 222, 146)
-        d.rounded_rectangle((x0, y0, x1, y1), radius=14 if isdoor else 6,
-                            fill=col + (int(216 * k * flick),))
-        add_glow(img, GLOW_S, (x0 + x1) // 2, (y0 + y1) // 2, 0.30 * k)
+    for i in range(6):
+        p = ((t * 0.55) + i / 6) % 1.0
+        x = cx - p * 90 * s + math.sin(p * 6.0 + i) * 12 * s
+        y = cy - p * 120 * s
+        r = (6 + p * 18) * s
+        a = int(74 * k * (1 - p) * (0.55 + 0.45 * math.sin(t * 3 + i * 1.4)))
+        if a > 0:
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 232, 190, a))
 
 
-def dusk_flies(img, t, n=12):
-    """slow glowing fireflies over the street in the night palettes"""
-    if STAR_A < 0.01:
-        return
+def flag(img, t):
+    """the small saffron pennant on the flagpole, rippling in the evening air"""
+    d = ImageDraw.Draw(img, "RGBA")
+    x, y = 560, 706
+    pts = []
+    for k in range(9):
+        p = k / 8.0
+        pts.append((x + 10 + p * 132, y + 6 + p * 16 + math.sin(t * 5.2 - p * 4.2) * 13 * p))
+    for k in range(8, -1, -1):
+        p = k / 8.0
+        pts.append((x + 10 + p * 132, y + 70 + p * 8 + math.sin(t * 5.2 - p * 4.2) * 13 * p))
+    d.polygon([(int(a), int(b)) for a, b in pts], fill=(226, 96, 44))
+    d.line([(int(a), int(b)) for a, b in pts[:9]], fill=(246, 186, 84), width=6)
+
+
+def motes(img, t, n=26):
+    """golden dust motes drifting through the light"""
     d = ImageDraw.Draw(img, "RGBA")
     for k in range(n):
-        x = (k * 137 + math.sin(t * 0.6 + k * 1.3) * 40 + t * 9) % W
-        y = 800 + (k * 61) % 620 + math.sin(t * 0.9 + k * 2.1) * 26
-        a = 40 + 70 * (0.5 + 0.5 * math.sin(t * 2.2 + k * 1.7))
-        r = 2 + (k % 2)
-        d.ellipse((x - r * 2.2, y - r * 2.2, x + r * 2.2, y + r * 2.2),
-                  fill=(255, 236, 150, int(a * 0.20)))
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 246, 190, int(a)))
+        x = (k * 173 + t * (9 + (k % 5) * 3) + math.sin(t * 0.7 + k) * 26) % W
+        y = 520 + (k * 97) % 1180 + math.sin(t * 0.9 + k * 1.9) * 22 - t * 4
+        a = 40 + 80 * (0.5 + 0.5 * math.sin(t * 2.0 + k * 1.3))
+        r = 2 + (k % 3)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 244, 210, int(a)))
+
+
+def ambient(img, t):
+    motes(img, t)
+
+
+# ------------------------------------------------- the sun shafts (god rays)
+# Technique: light_shafts() from github.com/nanayax3/lampblack (MIT) - march
+# each pixel back toward the sun through an occlusion mask, so the beams are
+# the gaps the temple leaves. Built once at quarter resolution, added per frame.
+SHAFT = None
+SHAFT_GAIN = 0.95
+
+
+def _sample_toward(a, sx, sy, scale):
+    h, w = a.shape[:2]
+    yy = np.arange(h, dtype=np.float32)[:, None]
+    xx = np.arange(w, dtype=np.float32)[None, :]
+    px = sx + (xx - sx) * scale
+    py = sy + (yy - sy) * scale
+    x0 = np.clip(np.floor(px), 0, w - 1).astype(np.int32)
+    y0 = np.clip(np.floor(py), 0, h - 1).astype(np.int32)
+    x1 = np.clip(x0 + 1, 0, w - 1)
+    y1 = np.clip(y0 + 1, 0, h - 1)
+    fx = np.clip(px - x0, 0, 1)
+    fy = np.clip(py - y0, 0, 1)
+    top = a[y0, x0] * (1 - fx) + a[y0, x1] * fx
+    bot = a[y1, x0] * (1 - fx) + a[y1, x1] * fx
+    return top * (1 - fy) + bot * fy
+
+
+def light_shafts(occlusion, source, density=0.70, decay=0.94, weight=0.30,
+                 exposure=1.0, samples=40, tint=(1.0, 0.92, 0.72)):
+    h, w = occlusion.shape[:2]
+    sx, sy = source
+    acc = np.zeros((h, w), np.float32)
+    illum = np.clip(occlusion.astype(np.float32), 0.0, 1.0)
+    step_scale = 1.0 - density / float(samples)
+    scale, fade = 1.0, 1.0
+    for _ in range(samples):
+        acc += _sample_toward(illum, sx, sy, scale) * fade
+        scale *= step_scale
+        fade *= decay
+    acc *= weight * exposure / float(samples)
+    yy = (np.arange(h, dtype=np.float32)[:, None] - sy) / max(h, w)
+    xx = (np.arange(w, dtype=np.float32)[None, :] - sx) / max(h, w)
+    acc *= 1.0 / (1.0 + 2.2 * (xx * xx + yy * yy))
+    return acc[..., None] * np.asarray(tint, np.float32)
+
+
+def build_shafts():
+    """sky = where the light gets through; the temple and the wall block it"""
+    global SHAFT
+    q = 4
+    hh, ww = H // q, W // q
+    small = np.asarray(BG["wide"].convert("RGB").resize((ww, hh), Image.BILINEAR)).astype(np.float32)
+    rows = (np.arange(hh, dtype=np.float32) * q)[:, None]
+    tt = np.clip(rows / HORIZON, 0.0, 1.0)
+    top = np.array(SKY_TOP, np.float32)[None, None, :]
+    bot = np.array(SKY_BOT, np.float32)[None, None, :]
+    exp = top * (1 - tt[..., None]) + bot * tt[..., None]
+    diff = np.abs(small - exp).mean(axis=2)
+    occl = np.clip(1.0 - diff / 26.0, 0.0, 1.0)
+    occl[int(GROUND_Y / q):] *= 0.0
+    sh = light_shafts(occl, (SUN_C[0] / q, SUN_C[1] / q))
+    sh = np.asarray(Image.fromarray((np.clip(sh, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR),
+                    np.float32) / 255.0
+    SHAFT = (sh * SHAFT_GAIN * 255.0).astype(np.float32)
+
 
 
 def hook_layer(lines, size=96):
@@ -825,18 +1031,18 @@ def ease_io(x):
 
 # --------------------------------------------------------------- the Short
 TEXT = {
-    "b1": ["இரவு பன்னிரண்டு மணி", "ஊரே தூங்குது"],
-    "b2": ["தலையாரி மாரியப்பன்", "தம்பட்டம் அடிப்பான்"],
-    "b3": ["அன்று அவனுக்கு காய்ச்சல்", "தம்பட்டம் ஒலிக்கவில்லை"],
-    "b4": ["உன் நிம்மதி இரவு", "யாரோ ஒருவரின் விழிப்பு"],
+    "b1": ["மணி அடிக்கும் முன்", "தெருவைப் பெருக்குறா!"],
+    "b2": ["ரங்கசாரி கோயில் பூசாரி", "தினமும் மணி அடிப்பாரு"],
+    "b3": ["பேரன்: கடவுள்னா யாரு?", "பூசாரி: சுத்தம் செய்றவன்"],
+    "b4": ["உழைக்கும் கையே", "கடவுளின் கை"],
     "b5": ["New Shorts daily on YouTube"],
 }
 
 L = {
     "hook": hook_layer(TEXT["b1"], 80),
-    "b2": line_layer(TEXT["b2"], 68),
-    "b3": line_layer(TEXT["b3"], 66),
-    "b4": line_layer(TEXT["b4"], 82, fill=ACCENT),
+    "b2": line_layer(TEXT["b2"], 66),
+    "b3": line_layer(TEXT["b3"], 64),
+    "b4": line_layer(TEXT["b4"], 84, fill=ACCENT),
     "end1": latin_layer(["New Shorts daily on YouTube"], 62),
     "end2": latin_layer(["@bossbaby449"], 62, fill=ACCENT),
     "end3": latin_layer(["Follow on Instagram"], 52),
@@ -869,7 +1075,10 @@ VEIL_END = (Image.new("RGBA", (W, H), (252, 236, 200, 208)) if TEXT_INK
 
 
 def build_bgs():
-    BG["wide"] = street_bg()
+    BG["wide"] = courtyard_bg()
+    build_cloud_layer()
+    build_shafts()
+
 
 # ------------------------------------------------------- the paper finish
 # A fine paper tooth + a soft vignette over the finished frame (own numpy code).
@@ -891,57 +1100,76 @@ def build_look():
     _VIG = np.clip(1.0 - 0.30 * np.clip(r - 0.55, 0, 1) ** 1.3, 0.82, 1.0).astype(np.float32)
 
 
-def paper_finish(img):
+def paper_finish(img, t=0.0):
     if _GRAIN is None:
         build_look()
     arr = np.asarray(img.convert("RGB")).astype(np.float32)
     arr = arr * _VIG[..., None] + _GRAIN[..., None]
+    if SHAFT is not None:                      # the low sun's shafts, breathing slowly
+        arr = arr + SHAFT * (0.86 + 0.14 * math.sin(t * 0.8))
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+
+
+RING_T = 13.30          # the bell starts to ring in the turn beat
 
 
 def frame(i):
     t = i / FPS
     img = BG["wide"].copy()
-    stars(img, t, STARS_M)
 
     b2t, b3t, b4t, b5t = BEAT_T[1][0], BEAT_T[2][0], BEAT_T[3][0], BEAT_T[4][0]
-    fever = b3t <= t < b4t          # the fever beat: the drum is silent
-    beat_on = (t < b3t) or (t >= b4t)
 
-    # he walks the street while he is well; in the fever beat he stands still
-    if t < b3t:
-        wcx = WCX + 8.0 * t
-    elif t < b4t:
-        wcx = WCX + 8.0 * b3t
+    # the bell: a small idle sway, then the real swing from RING_T
+    if t < RING_T:
+        ang = 0.035 * math.sin(t * 2.1)
+        pull = 0.0
     else:
-        wcx = WCX + 8.0 * b3t + 8.0 * (t - b4t)
-    if fever:
-        wcx += math.sin(t * 23.0) * 1.5
-    step = 0.0 if fever else math.sin(t * 4.6)
-    ang = w_arm_ang(t) if beat_on else 0.18
+        dt = t - RING_T
+        ang = 0.30 * math.exp(-dt * 0.26) * math.sin(2 * math.pi * dt / 1.15)
+        pull = max(0.0, math.sin(2 * math.pi * dt / 1.15)) * math.exp(-dt * 0.16)
 
-    lit_houses(img, t)
+    # Velayi sweeps all through, then slows and looks up in the moral beat
+    if t < b4t:
+        sw = math.sin(t * 2.55)
+        look = 0.0
+    else:
+        k = min(1.0, (t - b4t) / 0.55)
+        sw = math.sin(b4t * 2.55) * (1 - k)
+        look = k
+    ask = 0.0 if t < b3t else min(1.0, (t - b3t - 0.45) / 0.6)
+
+    add_glow(img, GLOW_L, 670, 1226, 0.26 + 0.06 * math.sin(t * 7.3))
+
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    dx, dy = watchman(lay, wcx, WBASE, WS, t, ang, step=step, fever=fever)
+    tip = velayi(lay, VCX, VBASE, VS, t, sw, look)
+    hx, hy = priest(lay, RCX, RBASE, RS_, t, pull, look)
+    boy(lay, BCX, BBASE, BS, t, ask)
     img.alpha_composite(lay)
-    drum_rings(img, t, dx, dy, WS, on=beat_on)
+
+    d = ImageDraw.Draw(img, "RGBA")
+    d.line((BELL_X, BEAM_Y, hx, hy), fill=ROPE, width=9)
+    bx, by = bell(img, BELL_X, BEAM_Y, ang, 1.0)
+    ring_waves(img, t, bx, by, RING_T)
+    dust_puff(img, t, tip[0], tip[1], k=1.0 - 0.85 * look)
+    flag(img, t)
+    draw_clouds(img, t)
     ambient(img, t)
 
-    if t < b2t:                              # 1 hook - the drum already beating
+    if t < b2t:                              # 1 hook - the sweeper under the bell
         img = camera(boil(img, i), t)
         centered(img, L["hook"], TEXT_AT)
 
-    elif t < b3t:                            # 2 setup - the watchman walks
+    elif t < b3t:                            # 2 setup - the priest and his rope
         tl = t - b2t
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b2"], TEXT_AT + 10, tl)
 
-    elif t < b4t:                            # 3 turn - fever, the drum is silent
+    elif t < b4t:                            # 3 turn - the boy asks, the bell rings
         tl = t - b3t
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b3"], TEXT_AT + 10, tl)
 
-    elif t < b5t:                            # 4 moral - the village lights up
+    elif t < b5t:                            # 4 moral - the sweeper looks up
         tl = t - b4t
         img = camera(fade_in(boil(img, i), tl), t)
         beat_text(img, L["b4"], TEXT_AT + 30, tl)
@@ -968,7 +1196,7 @@ def frame(i):
         if e5 > 0:
             centered(img, L["end5"], 772, dy=int(24 * (1 - e5)), alpha=e5)
 
-    return paper_finish(img)
+    return paper_finish(img, t)
 
 
 def render_frames(a=0, b=NF):
@@ -1099,13 +1327,13 @@ def encode():
 # together with TEXT above. `python3 render_story.py voice` synthesises
 # out/b1..b5.wav with the local indic-tiny-tts model (CC-BY 4.0, CPU).
 VO = [
-    "இரவு பன்னிரண்டு மணி! ஊரே தூங்குது.",
-    "தலையாரி மாரியப்பன் தம்பட்டம் அடிச்சு தெருவெல்லாம் சுத்துவான். இரவு முழுக்க அவன் காவல்.",
-    "அன்னைக்கு அவனுக்கு காய்ச்சல். தம்பட்டம் ஒலிக்கவே இல்லை. ஊரே விழித்துக் கொண்டது.",
-    "நீ நிம்மதியா தூங்குற ஒவ்வொரு இரவும், யாரோ ஒருத்தரோட விழிப்பு.",
+    "மணி அடிக்கும் முன்னே, தெருவைப் பெருக்குறா!",
+    "ரங்கசாரி கோயில் பூசாரி. தினமும் மணி அடிப்பாரு. வேலாயி வந்து கோயிலைச் சுத்தம் செய்வா.",
+    "பேரன் கேட்டான்: கடவுள்னா யாரு? பூசாரி: எல்லாத்தையும் சுத்தம் செய்றவன். அப்ப நம்ம வேலாயி மாதிரியா?",
+    "உழைக்கும் கையே கடவுளின் கை.",
     "தினமும் புதிய கதை. சப்ஸ்கிரைப் பண்ணுங்கள்!",
 ]
-VO_SPEED = [1.12, 1.12, 1.06, 1.14, 1.05]
+VO_SPEED = [1.12, 1.12, 1.10, 1.14, 1.05]
 
 
 def voice():
