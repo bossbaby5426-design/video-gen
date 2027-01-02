@@ -487,9 +487,9 @@ WATER_NEAR = mixc(HILL1, (26, 20, 52), 0.42)
 WATER_MID = mixc(WATER_FAR, WATER_NEAR, 0.55)
 WATER_HI = mixc(SKY_BOT, (255, 236, 190), 0.55)
 
-DONKEY = (156, 132, 128)
-DONKEY_D = (112, 92, 96)
-DONKEY_L = (188, 164, 158)
+DONKEY = (140, 116, 118)
+DONKEY_D = (96, 78, 88)
+DONKEY_L = (176, 150, 148)
 MUZZLE = (222, 196, 178)
 HOOF = (52, 38, 50)
 MANE = (72, 54, 62)
@@ -974,8 +974,8 @@ def seller(lay, cx, foot, s, t, arm=0.0, shake=0.0, point=0.0):
     d.ellipse(S1(hcx - 48 * u, hcy - 24 * u, hcx - 24 * u, hcy + 22 * u), fill=HAIR)
     d.ellipse(S1(hcx + 24 * u, hcy - 24 * u, hcx + 48 * u, hcy + 22 * u), fill=HAIR)
     # eyes, brows, nose, moustache, mouth
-    d.ellipse(S1(hcx - 20 * u, hcy - 4 * u, hcx - 6 * u, hcy + 10 * u), fill=DARK)
-    d.ellipse(S1(hcx + 6 * u, hcy - 4 * u, hcx + 20 * u, hcy + 10 * u), fill=DARK)
+    d.ellipse(S1(hcx - 18 * u, hcy - 2 * u, hcx - 7 * u, hcy + 9 * u), fill=DARK)
+    d.ellipse(S1(hcx + 5 * u, hcy - 2 * u, hcx + 16 * u, hcy + 9 * u), fill=DARK)
     d.line(S1(hcx - 22 * u, hcy - 12 * u, hcx - 4 * u, hcy - 14 * u), fill=HAIR, width=int(5 * u))
     d.line(S1(hcx + 4 * u, hcy - 14 * u, hcx + 22 * u, hcy - 12 * u), fill=HAIR, width=int(5 * u))
     d.line(S1(hcx, hcy + 8 * u, hcx, hcy + 22 * u), fill=shade(SKIN, 0.78), width=int(6 * u))
@@ -1198,16 +1198,20 @@ def frame(i):
         shake = math.sin((t - FALL2) * 7.0) * 0.9 * ease_io(ramp(t, FALL2 + 0.8, FALL2 + 1.4))
     if t >= b4t:
         shake *= max(0.0, 1 - ramp(t, b4t, b4t + 0.9))
-    seller(lay, MCX, MFOOT, 1.0, t, arm=arm, shake=shake, point=point)
-
     img.alpha_composite(lay)
 
-    # ---------------- the water in front, ripples, splashes, shimmer
+    # ---------------- the water in front of the donkey, ripples, splashes
     water_veil(img, t)
     ripples(img, t, dx, WL + 20, k=1.0)
     splash(img, t, FALL1, dx, WL + 10, k=1.0)
     splash(img, t, FALL2, dx, WL + 10, k=1.0)
     shimmer(img, t)
+
+    # the seller stands ON the near bank, so he is drawn after the water
+    slay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    seller(slay, MCX, MFOOT, 1.0, t, arm=arm, shake=shake, point=point)
+    img.alpha_composite(slay)
+
     stars(img, t, STARS1)
     draw_clouds(img, t)
     fireflies(img, t)
