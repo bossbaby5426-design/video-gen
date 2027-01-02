@@ -1137,11 +1137,14 @@ def frame(i):
     else:
         sink = 192 + 14 * ease_io(ramp(t, b4t, b4t + 0.8))    # settles lower
 
-    # salt: shrinks as it dissolves (beat 1-2), gone by the swap
+    # salt: shrinks as it dissolves (beat 1-2), then fades out as the seller
+    # lifts the empty sacks off at the swap
     salt_k = 1.0 - 0.56 * ease_io(ramp(t, 0.0, b3t + 0.4))
-    salt_on = t < SWAP_T
-    # cotton: dropped on at the swap, swells when wet
-    cot_k = 0.60 + 0.40 * ease_out(ramp(t, SWAP_T, SWAP_T + 0.55))
+    salt_out = 1.0 - ease_io(ramp(t, SWAP_T, SWAP_T + 0.50))
+    salt_k *= salt_out
+    salt_on = t < SWAP_T + 0.52
+    # cotton: dropped on at the swap (a cross-fade, not a cut), swells when wet
+    cot_k = 0.26 + 0.74 * ease_out(ramp(t, SWAP_T, SWAP_T + 0.60))
     wet = ease_io(ramp(t, FALL2 + 0.25, FALL2 + 1.5))
     if wet > 0:
         cot_k += 0.12 * wet
@@ -1174,16 +1177,15 @@ def frame(i):
 
     # the sacks ride on the donkey's back
     back_top = 1296 + sink
+    if t >= SWAP_T:
+        sack(lay, dx - 96, back_top + 24, 120, 112 * cot_k, "cotton", wet=wet)
+        sack(lay, dx + 62, back_top + 24, 120, 112 * cot_k, "cotton", wet=wet)
+        sack(lay, dx - 18, back_top - 40 * cot_k, 116, 106 * cot_k, "cotton", wet=wet)
     if salt_on:
         sk = salt_k
         sack(lay, dx - 96, back_top + 22, 116, 112 * sk + 12, "salt")
         sack(lay, dx + 62, back_top + 22, 116, 112 * sk + 12, "salt")
-        if sk > 0.62:
-            sack(lay, dx - 18, back_top - 46 * sk, 112, 100 * sk + 12, "salt")
-    else:
-        sack(lay, dx - 96, back_top + 24, 120, 112 * cot_k, "cotton", wet=wet)
-        sack(lay, dx + 62, back_top + 24, 120, 112 * cot_k, "cotton", wet=wet)
-        sack(lay, dx - 18, back_top - 40 * cot_k, 116, 106 * cot_k, "cotton", wet=wet)
+        sack(lay, dx - 18, back_top - 46 * sk, 112, 100 * sk + 12, "salt")
 
     # the seller on the near bank: points at the water, then shakes his head
     arm = 0.0
