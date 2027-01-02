@@ -776,6 +776,112 @@
      "t": 30.9
     }
    ]
+  },
+  {
+   "id": "caps_monkeys",
+   "set": "caps",
+   "title": "யோசித்தால் வழி பிறக்கும் 🐒 தொப்பி விற்ற ராமன்",
+   "subject": "Raman the travelling cap seller, three monkeys, and a bundle of caps under a banyan tree on a forest road",
+   "moral": "யோசித்தால் வழி பிறக்கும்.",
+   "cast": [
+    {
+     "id": "raman",
+     "name": "ராமன்",
+     "role": "the travelling cap seller who sleeps under the banyan with his bundle of caps",
+     "look": "orange turban, black moustache, cream kurta, green shawl, bare feet, a bundle of five coloured caps",
+     "voice": "male",
+     "speed": 1.0
+    },
+    {
+     "id": "karuppi",
+     "name": "கருப்பி",
+     "role": "the head monkey who leads the two younger ones and copies Raman's throw",
+     "look": "big dark brown monkey, cream face, long curling tail, red bead collar",
+     "voice": "female",
+     "speed": 1.1
+    },
+    {
+     "id": "chittu",
+     "name": "சிட்டு",
+     "role": "the tiny baby monkey who shouts the plan to grab the caps",
+     "look": "small light brown baby monkey, big cream face, short tail",
+     "voice": "male",
+     "speed": 1.15
+    }
+   ],
+   "beats": [
+    {
+     "screen": [
+      "தூங்கிட்டான்!",
+      "தொப்பியை கவனிக்காம"
+     ],
+     "vo": "அட! இவன் தொப்பியை கவனிக்காம தூங்கிட்டானே!",
+     "speaker": "raman"
+    },
+    {
+     "screen": [
+      "ராமன் தொப்பி விற்பவன்",
+      "மரத்தடியில் ஓய்வு"
+     ],
+     "vo": "நான் ராமன், தொப்பி விற்கிறவன். வெயில் அதிகம், மரத்தடியில் கொஞ்சம் ஓய்வெடுக்கிறேன்.",
+     "speaker": "raman"
+    },
+    {
+     "screen": [
+      "மந்திகள் தொப்பியை",
+      "எடுத்து மரம் ஏறின"
+     ],
+     "vo": "அவன் தூங்குறான்! தொப்பியை எடுங்க, மேலே ஏறுங்க!",
+     "speaker": "chittu"
+    },
+    {
+     "screen": [
+      "யோசித்தான்!",
+      "தன் தொப்பியை வீசினான்"
+     ],
+     "vo": "என் தொப்பியெல்லாம் போச்சே! யோசி ராமா... ஆ! என் தொப்பியை கீழே வீசுறேன்!",
+     "speaker": "raman"
+    },
+    {
+     "screen": [
+      "மந்திகளும் வீசின!",
+      "தொப்பியெல்லாம் கீழே"
+     ],
+     "vo": "அவன் தொப்பியை வீசுறான்! நாமளும் வீசுவோம், வீசுங்க!",
+     "speaker": "karuppi"
+    },
+    {
+     "screen": [],
+     "vo": "யோசித்தால் வழி பிறக்கும். சப்ஸ்கிரைப் பண்ணுங்க!",
+     "speaker": "raman"
+    }
+   ],
+   "sfx": [
+    {
+     "kind": "rustle",
+     "t": 13.6
+    },
+    {
+     "kind": "squeak",
+     "t": 16.9
+    },
+    {
+     "kind": "squeak",
+     "t": 20.2
+    },
+    {
+     "kind": "thud",
+     "t": 28.4
+    },
+    {
+     "kind": "rustle",
+     "t": 30.2
+    },
+    {
+     "kind": "bell",
+     "t": 35.3
+    }
+   ]
   }
  ],
  "planned": [
